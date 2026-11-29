@@ -1,6 +1,6 @@
 {
   config,
-  hostname,
+  useImmurok,
   lib,
   pkgs,
   ...
@@ -19,7 +19,7 @@ let
     install -Dm644 ${packaging}/dbus/immurok.conf "$out/share/dbus-1/system.d/immurok.conf"
   '';
 in
-lib.mkIf (hostname == "personal-dt") {
+lib.mkIf useImmurok {
   environment.systemPackages = [ immurok ];
   hardware.bluetooth.enable = true;
   users.groups.immurok = { };

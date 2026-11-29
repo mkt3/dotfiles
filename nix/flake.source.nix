@@ -105,6 +105,7 @@
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
       commonSpecialArgs = inputs // {
         inputs = inputs;
+        useImmurok = hostname == "personal-dt";
         inherit
           platform
           username
