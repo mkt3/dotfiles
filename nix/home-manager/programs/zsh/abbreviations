@@ -1,6 +1,7 @@
 abbr "ba"="bat"
 abbr "cat"="bat"
 abbr "cdh"="cd ~/"
+abbr "cx"="codex --no-daemon --approve-for-me"
 abbr "dc"="docker compose"
 abbr "df"="duf"
 abbr "diff"="delta"
