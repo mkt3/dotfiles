@@ -624,10 +624,7 @@ nixos = [{ name = "pinta", method = "nix-hm", kind = "package" }]
 ## key remapper
 [keyremap]
 type = "gui"
-darwin = [
-  { name = "karabiner-elements", method = "cask", kind = "package" },
-  { name = "karabiner-elements", method = "nix-hm", kind = "module" },
-]
+darwin = [{ name = "kanata", method = "nix", kind = "module" }]
 nixos = [{ name = "xremap", method = "nix", kind = "module" }]
 
 ## dvd writing

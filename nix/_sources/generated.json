@@ -46,6 +46,36 @@
         },
         "version": "v0.9.4"
     },
+    "kanata": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "kanata",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-97SKTpV9ASfJswbVc+NXWfu+R6Rumuz3HVRmYxqIWDg=",
+            "type": "url",
+            "url": "https://github.com/jtroo/kanata/releases/download/v1.13.0-prerelease-1/macos-binaries-arm64.zip"
+        },
+        "version": "1.13.0-prerelease-1"
+    },
+    "kanata-driverkit": {
+        "cargoLock": null,
+        "date": null,
+        "extract": null,
+        "name": "kanata-driverkit",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "name": null,
+            "sha256": "sha256-vyQW8gCUNG/FQAqbgqWVyoV6pR1oPO7ThvHJG0dmPfg=",
+            "type": "url",
+            "url": "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v8.9.0/Karabiner-DriverKit-VirtualHIDDevice-8.9.0.pkg"
+        },
+        "version": "8.9.0"
+    },
     "omniwm": {
         "cargoLock": null,
         "date": null,

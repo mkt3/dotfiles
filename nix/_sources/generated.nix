@@ -34,6 +34,22 @@
       };
     };
   };
+  kanata = {
+    pname = "kanata";
+    version = "1.13.0-prerelease-1";
+    src = fetchurl {
+      url = "https://github.com/jtroo/kanata/releases/download/v1.13.0-prerelease-1/macos-binaries-arm64.zip";
+      sha256 = "sha256-97SKTpV9ASfJswbVc+NXWfu+R6Rumuz3HVRmYxqIWDg=";
+    };
+  };
+  kanata-driverkit = {
+    pname = "kanata-driverkit";
+    version = "8.9.0";
+    src = fetchurl {
+      url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v8.9.0/Karabiner-DriverKit-VirtualHIDDevice-8.9.0.pkg";
+      sha256 = "sha256-vyQW8gCUNG/FQAqbgqWVyoV6pR1oPO7ThvHJG0dmPfg=";
+    };
+  };
   omniwm = {
     pname = "omniwm";
     version = "v0.8.0";

@@ -1,0 +1,88 @@
+(defcfg process-unmapped-keys yes)
+(defsrc fn)
+(defvirtualkeys
+  context-ready nop0
+  excluded nop0
+  office nop0
+  powerpoint nop0
+  ctrl-g-app nop0
+  finder nop0
+  slack nop0
+  macskk nop0
+)
+(deflayermap (base)
+  fn fn
+  f1 (switch ((input real fn)) f1 break () brdn break)
+  f2 (switch ((input real fn)) f2 break () brup break)
+  f3 (switch ((input real fn)) f3 break () mctl break)
+  f4 (switch ((input real fn)) f4 break () lpad break)
+  f5 (switch ((input real fn)) f5 break () bldn break)
+  f6 (switch ((input real fn)) f6 break () blup break)
+  f7 (switch ((input real fn)) f7 break () prev break)
+  f8 (switch ((input real fn)) f8 break () pp break)
+  f9 (switch ((input real fn)) f9 break () next break)
+  f10 (switch ((input real fn)) f10 break () mute break)
+  f11 (switch ((input real fn)) f11 break () vold break)
+  f12 (switch ((input real fn)) f12 break () volu break)
+  caps lctl
+  102d esc
+  lalt lmet
+  lmet lalt
+  j (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (not (or lsft rsft)) (input virtual context-ready) (input virtual powerpoint) (input virtual macskk))) (unmod (lctl rctl) kana) break
+    () j break)
+  d (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lsft rsft)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) del) break
+    () d break)
+  h (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lsft rsft)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) bspc) break
+    () h break)
+  i (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) tab) break
+    () i break)
+  [ (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (not (or lsft rsft)))) (unmod (lctl rctl) esc) break
+    () [ break)
+  m (switch
+    ((and (or lctl rctl))) (unmod (lctl rctl) ret) break
+    () m break)
+  b (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) left) break
+    () b break)
+  f (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) rght) break
+    () f break)
+  n (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) down) break
+    () n break)
+  p (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) up) break
+    () p break)
+  v (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (not (input virtual excluded)))) (unmod (lctl rctl) pgdn) break
+    () v break)
+  a (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (input virtual office))) (unmod (lctl rctl) home) break
+    () a break)
+  r (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (not (input virtual excluded)))) (multi lmet (unmod (lctl rctl) left)) break
+    () r break)
+  , (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (not (input virtual excluded)))) (multi lmet (unmod (lctl rctl) left)) break
+    () , break)
+  e (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (input virtual office))) (unmod (lctl rctl) end) break
+    () e break)
+  / (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (not (input virtual excluded)))) (multi lmet (unmod (lctl rctl) z)) break
+    () / break)
+  g (switch
+    ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (input virtual context-ready) (input virtual ctrl-g-app))) (unmod (lctl rctl) esc) break
+    () g break)
+  q (switch
+    ((and (or lmet rmet) (not (or lctl rctl)) (not (or lalt ralt)) (not (or lsft rsft)) (input virtual context-ready) (input virtual finder))) w break
+    () q break)
+  t (switch
+    ((and (or lmet rmet) (input virtual context-ready) (input virtual slack))) (multi lsft t) break
+    () t break)
+)
