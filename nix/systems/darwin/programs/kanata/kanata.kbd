@@ -1,5 +1,9 @@
 (defcfg process-unmapped-keys yes)
 (defsrc fn)
+(defvar keyball-id 1)
+(definputdevices
+  $keyball-id ((name "Keyball"))
+)
 (defvirtualkeys
   context-ready nop0
   excluded nop0
@@ -26,8 +30,12 @@
   f12 (switch ((input real fn)) f12 break () volu break)
   caps lctl
   102d esc
-  lalt lmet
-  lmet lalt
+  lalt (switch
+    ((device-history $keyball-id 1)) lalt break
+    () lmet break)
+  lmet (switch
+    ((device-history $keyball-id 1)) lmet break
+    () lalt break)
   j (switch
     ((and (or lctl rctl) (not (or lmet rmet)) (not (or lalt ralt)) (not (or lsft rsft)) (input virtual context-ready) (input virtual powerpoint) (input virtual macskk))) (unmod (lctl rctl) kana) break
     () j break)

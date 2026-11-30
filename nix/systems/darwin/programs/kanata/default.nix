@@ -13,6 +13,10 @@ let
   contextAddress = "127.0.0.1";
   contextPort = "5829";
 
+  runtimeDirectory = "/Library/Application Support/Kanata";
+  runtimeBinary = "${runtimeDirectory}/kanata";
+  runtimeKeymap = "${runtimeDirectory}/kanata.kbd";
+
   driver = sources.kanata-driverkit;
   driverId = "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice";
   driverDaemon = "/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon";
@@ -21,13 +25,6 @@ let
   driverLabel = "org.pqrs.Karabiner-VirtualHIDDevice-Daemon";
   kanataLabel = "dev.kanata.kanata";
 
-  # nix-darwin loads launchd jobs before Homebrew removes obsolete casks.
-  startDriver = pkgs.writeShellScript "start-kanata-driver" ''
-    if [[ -e ${lib.escapeShellArg elementsApp} || ! -x ${lib.escapeShellArg driverDaemon} ]]; then
-      exit 0
-    fi
-    exec ${lib.escapeShellArg driverDaemon}
-  '';
 in
 {
   environment.systemPackages = [ kanata ];
@@ -35,7 +32,17 @@ in
   launchd.daemons = {
     kanata-driverkit.serviceConfig = {
       Label = driverLabel;
-      ProgramArguments = [ "${startDriver}" ];
+      # Use the system shell so this job can start before /nix is mounted.
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        ''
+          if [ -e ${lib.escapeShellArg elementsApp} ] || [ ! -x ${lib.escapeShellArg driverDaemon} ]; then
+            exit 0
+          fi
+          exec ${lib.escapeShellArg driverDaemon}
+        ''
+      ];
       ProcessType = "Interactive";
       RunAtLoad = true;
       KeepAlive.SuccessfulExit = false;
@@ -47,10 +54,10 @@ in
       Label = kanataLabel;
       # macOS attributes privacy permissions to the executable launchd starts.
       ProgramArguments = [
-        (lib.getExe kanata)
+        runtimeBinary
         "--no-wait"
         "--cfg"
-        "${keymap}"
+        runtimeKeymap
         "--port"
         "${contextAddress}:${contextPort}"
       ];
@@ -74,6 +81,31 @@ in
     ThrottleInterval = 10;
   };
 
+  # The system daemon must launch directly for TCC, including before /nix mounts.
+  system.activationScripts.extraActivation.text = lib.mkAfter ''
+    /usr/bin/install -d -o root -g wheel -m 0755 ${lib.escapeShellArg runtimeDirectory}
+
+    installKanataFile() (
+      local staged
+      staged=$(/usr/bin/mktemp ${lib.escapeShellArg "${runtimeDirectory}/.kanata.XXXXXXXX"})
+      trap '/bin/rm -f "$staged"' EXIT
+      /usr/bin/install -o root -g wheel -m "$3" "$1" "$staged"
+      /bin/mv -f "$staged" "$2"
+    )
+
+    kanataBinaryChanged=0
+    kanataKeymapChanged=0
+    if [[ ! -x ${lib.escapeShellArg runtimeBinary} ]] ||
+       ! /usr/bin/cmp -s ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary}; then
+      installKanataFile ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary} 0755
+      kanataBinaryChanged=1
+    fi
+    if ! /usr/bin/cmp -s ${keymap} ${lib.escapeShellArg runtimeKeymap}; then
+      installKanataFile ${keymap} ${lib.escapeShellArg runtimeKeymap} 0644
+      kanataKeymapChanged=1
+    fi
+  '';
+
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if [[ -e ${lib.escapeShellArg elementsApp} ]]; then
       printf '%s\n' 'Karabiner-Elements is still installed. Uninstall its cask and rerun make apply to start Kanata.' >&2
@@ -96,7 +128,17 @@ in
       else
         /bin/launchctl kickstart system/${driverLabel}
       fi
-      /bin/launchctl kickstart system/${kanataLabel}
+      if (( kanataBinaryChanged )); then
+        # Re-register the job so launchd reads the new executable's code signature.
+        if /bin/launchctl print system/${kanataLabel} >/dev/null 2>&1; then
+          /bin/launchctl bootout system/${kanataLabel}
+        fi
+        /bin/launchctl bootstrap system /Library/LaunchDaemons/${kanataLabel}.plist
+      elif (( kanataKeymapChanged )); then
+        /bin/launchctl kickstart -k system/${kanataLabel}
+      else
+        /bin/launchctl kickstart system/${kanataLabel}
+      fi
     fi
   '';
 }
