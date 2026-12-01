@@ -13,8 +13,7 @@ sketchybar --add event omniwm_refresh                              \
 
 # Populate immediately, then start the event-driven watcher. The watcher also
 # requests an initial event, so a state change during startup is not missed.
-# SketchyBar removes dynamic items on reload, so invalidate the persisted item
-# inventory and force refresh.sh to recreate them.
+# Invalidate the click map while SketchyBar recreates its dynamic items.
 mkdir -p "$STATE_DIR"
 rm -f "$STATE_DIR/workspaces.json"
 sketchybar --trigger omniwm_refresh

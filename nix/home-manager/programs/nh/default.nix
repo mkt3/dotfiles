@@ -1,11 +1,14 @@
-{ homeDirectory, ... }:
+{ config, ... }:
 
+let
+  flake = "${config.xdg.configHome}/nix";
+in
 {
   programs.nh = {
     enable = true;
-    flake = "${homeDirectory}/.config/nix";
-    osFlake = "${homeDirectory}/.config/nix";
-    homeFlake = "${homeDirectory}/.config/nix";
-    darwinFlake = "${homeDirectory}/.config/nix";
+    inherit flake;
+    osFlake = flake;
+    homeFlake = flake;
+    darwinFlake = flake;
   };
 }

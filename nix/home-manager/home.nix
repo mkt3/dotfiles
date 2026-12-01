@@ -23,6 +23,18 @@ let
     pkgs.gh
     pkgs.openssh
   ];
+  paperNotesDir = "${homeDirectory}/workspace/ghq/github.com/mkt3/paper-notes";
+  syncPrivateCheckout = label: repository: checkout: ''
+    PATH="${activationPath}:$PATH" \
+      SSH_AUTH_SOCK="${activationAgent}" \
+      ${lib.getExe pkgs.bash} ${./_sync_private_checkout.sh} ${
+        lib.escapeShellArgs [
+          label
+          repository
+          checkout
+        ]
+      }
+  '';
 in
 {
   home = {
@@ -42,23 +54,22 @@ in
   # Keep the Git checkout available to graphical SKK clients on both NixOS and
   # macOS. The script never initiates interactive GitHub authentication.
   home.activation.sharedSKKDictionary = lib.mkIf isGUI (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      PATH="${activationPath}:$PATH" \
-        SSH_AUTH_SOCK="${activationAgent}" \
-        ${lib.getExe pkgs.bash} ${./_setup_skk_dict.sh}
-    ''
+    lib.hm.dag.entryAfter [ "writeBoundary" ] (
+      syncPrivateCheckout "shared SKK dictionary" "mkt3/skk-dict"
+        "${homeDirectory}/workspace/ghq/github.com/mkt3/skk-dict"
+    )
   );
 
   # Keep paper notes available to Zotero, Citar, and Org-roam on GUI hosts.
   # The script never overwrites local changes or starts GitHub authentication.
   home.activation.paperNotes = lib.mkIf isGUI (
     lib.hm.dag.entryAfter [ "sharedSKKDictionary" ] ''
+      ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" paperNotesDir}
       PATH="${activationPath}:$PATH" \
-        SSH_AUTH_SOCK="${activationAgent}" \
         ORG_ROAM_DIR="${homeDirectory}/${
           if os == "darwin" then "GoogleDrive/local_data_dir" else "Nextcloud"
         }/orgnotes/roam" \
-        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh}
+        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArg paperNotesDir}
     ''
   );
 

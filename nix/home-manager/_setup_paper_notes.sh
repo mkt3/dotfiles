@@ -2,28 +2,7 @@
 
 set -euo pipefail
 
-# Clone the private paper-notes repository only when GitHub CLI authentication
-# is already available. Never start an interactive login from Home Manager.
-paper_notes_dir="$HOME/workspace/ghq/github.com/mkt3/paper-notes"
-
-if [[ ! -e "$paper_notes_dir" ]] && command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-  mkdir -p "${paper_notes_dir%/*}"
-  if ! gh repo clone mkt3/paper-notes "$paper_notes_dir"; then
-    echo "paper notes: skipping clone because paper-notes could not be cloned" >&2
-  fi
-fi
-
-if [[ -e "$paper_notes_dir" && ! -d "$paper_notes_dir/.git" ]]; then
-  echo "paper notes: skipping update because paper-notes exists but is not a Git repository" >&2
-elif [[ -d "$paper_notes_dir/.git" ]]; then
-  if [[ -z "$(git -C "$paper_notes_dir" status --porcelain)" ]]; then
-    if ! GIT_TERMINAL_PROMPT=0 git -C "$paper_notes_dir" pull --rebase; then
-      echo "paper notes: skipping pull because paper-notes could not be updated" >&2
-    fi
-  else
-    echo "paper notes: skipping pull because paper-notes has local changes; review, commit, and push them before running make again" >&2
-  fi
-fi
+paper_notes_dir="$1"
 
 if [[ -n "${ORG_ROAM_DIR:-}" && -d "$paper_notes_dir/papers" && -d "$ORG_ROAM_DIR" ]]; then
   paper_link="$ORG_ROAM_DIR/reference/paper"
