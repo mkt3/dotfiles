@@ -1,18 +1,10 @@
 { pkgs, config, ... }:
+let
+  templateDir = "git/git-templates/pre-commit";
+in
 {
   home.packages = [ pkgs.prek ];
 
-  programs.git = {
-    settings = {
-      init = {
-        templatedir = "${config.home.homeDirectory}/.config/git/git-templates/pre-commit";
-      };
-    };
-  };
-
-  xdg.configFile."git/git-templates/pre-commit" = {
-    source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix/home-manager/programs/prek/git-templates/pre-commit";
-    recursive = true;
-  };
-
+  programs.git.settings.init.templatedir = "${config.xdg.configHome}/${templateDir}";
+  xdg.configFile."${templateDir}".source = ./git-templates/pre-commit;
 }
