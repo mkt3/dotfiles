@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-export PATH="@PATH@:/usr/sbin:/usr/bin:/sbin:/bin:${PATH:-}"
-
 IP_ADDRESS=$(scutil --nwi | grep address | sed 's/.*://' | tr -d ' ' | head -1)
 VPN=""
 

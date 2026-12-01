@@ -5,27 +5,64 @@
   pkgs,
   ...
 }:
+let
+  notifyPath = "${config.home.homeDirectory}/.local/bin/notify.sh";
+  notifyCommand =
+    executable: message: "${executable} 'Claude Code' '${message}' >/dev/null 2>&1 || true";
+  managedSettings = (pkgs.formats.json { }).generate "claude-code-notifications.json" {
+    env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
+    notifications =
+      lib.mapAttrs
+        (_: message: {
+          legacyCommand = notifyCommand "~/.local/bin/notify.sh" message;
+          group.hooks = [
+            {
+              type = "command";
+              command = notifyCommand (lib.escapeShellArg notifyPath) message;
+              timeout = 5;
+            }
+          ];
+        })
+        {
+          Stop = "turn complete";
+          PermissionRequest = "approval required";
+        };
+  };
+in
 {
-  home.packages = [
-    llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-  ];
-
-  home.activation.claudeCodeNotifyConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    PATH=${
-      lib.makeBinPath [
-        pkgs.coreutils
-        pkgs.jq
-      ]
-    }:$PATH ${lib.getExe pkgs.bash} ${config.home.homeDirectory}/.local/bin/setup_claude_code_notify.sh
-  '';
-
-  home.file.".local/bin/setup_claude_code_notify.sh" = {
-    source = ./setup_claude_code_notify.sh;
-    executable = true;
+  programs.claude-code = {
+    enable = true;
+    package = llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+    configDir = "${config.xdg.configHome}/claude";
   };
 
-  programs.zsh.envExtra = lib.mkAfter ''
-    # claude code
-    export CLAUDE_CONFIG_DIR="${config.xdg.configHome}/claude"
-  '';
+  # Keep other hooks on the same event when adding the managed notifications.
+  home.activation.claudeCodeNotifyConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      path = "${config.programs.claude-code.configDir}/settings.json";
+      staticSettings = managedSettings;
+      format = "json";
+      empty = "{}";
+      mode = "600";
+      jqOperation = ''
+        def add_notification($notification):
+          map(
+            if any(.hooks[]?; .command == $notification.legacyCommand) then
+              .hooks |= map(select(.command != $notification.legacyCommand))
+              | select(.hooks | length > 0)
+            else
+              .
+            end
+          ) + [$notification.group] | unique;
+
+        $dynamic
+        | .env += $static.env
+        | reduce ($static.notifications | to_entries[]) as $entry (
+            .;
+            .hooks[$entry.key] |= ((. // []) | add_notification($entry.value))
+          )
+      '';
+    }
+  );
 }

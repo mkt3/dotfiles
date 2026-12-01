@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
