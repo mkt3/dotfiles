@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }:
 {
@@ -9,8 +8,5 @@
     (pkgs.azure-cli.withExtensions [ pkgs.azure-cli-extensions.bastion ])
   ];
 
-  programs.zsh.envExtra = lib.mkAfter ''
-    # azure cli
-    export AZURE_CONFIG_DIR="${config.xdg.dataHome}/azure"
-  '';
+  home.sessionVariables.AZURE_CONFIG_DIR = "${config.xdg.dataHome}/azure";
 }
