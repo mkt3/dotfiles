@@ -185,15 +185,20 @@ The supported package source keys are:
 
 The supported install methods are:
 
-- `nix`: install as a regular Nix package
-- `nix-hm`: install through Home Manager, usually for user packages or program modules
+- `nix`: add a package or import a module at the system level on macOS and NixOS, or through Home Manager on Ubuntu
+- `nix-hm`: add a package or import a module through Home Manager on any supported platform
 - `apt`: install through Ubuntu's native package manager
 - `brew`, `cask`, `mas`: rendered into nix-darwin's Homebrew module on macOS
 
-Entries using `mas` must provide an App Store ID separately, for example `{ name = "Xcode", id = 497799835, method = "mas" }`.
+Every entry requires `name`, `method`, and `kind`.
+Use `kind = "package"` for packages and apps, and `kind = "module"` to import a Nix module.
+The `module` kind is supported by `nix` and `nix-hm`.
 
-When a package `name` matches a directory under `nix/home-manager/programs/` or `nix/systems/*/programs/`, it is treated as a module import instead of a plain package name.
-Use `nix-hm` for Home Manager program modules and `nix` for system-level modules when applicable.
+For a module entry, `name` must match a directory under `nix/home-manager/programs/` for Home Manager, or under `nix/systems/<os>/programs/` for a system-level import.
+For example, `{ name = "zsh", method = "nix-hm", kind = "module" }` imports `nix/home-manager/programs/zsh`.
+For `nix` and `nix-hm` package entries, `name` is a nixpkgs attribute path, and a same-named path in the corresponding `programs/` directory causes a validation error.
+
+Entries using `mas` also require a positive integer App Store ID, such as `{ name = "Xcode", method = "mas", kind = "package", id = 497799835 }`.
 
 ### Environment settings
 The installer stores local decisions in:
