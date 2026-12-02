@@ -91,9 +91,9 @@ function format_duration() {
 function _time_and_date_precmd() {
     local timer_end=$SECONDS
     local duration=$(( timer_end - TIMER_START ))
-    local current_time=$(date +"%Y-%m-%d %H:%M:%S")
 
     if [[ -n "$TIMER_START" && "$duration" -gt 300 ]]; then
+        local current_time=$(date +"%Y-%m-%d %H:%M:%S")
         local formatted_duration=$(format_duration $duration)
         printf "\nCommand finished at %s, took %s\n" "$current_time" "$formatted_duration"
     fi
