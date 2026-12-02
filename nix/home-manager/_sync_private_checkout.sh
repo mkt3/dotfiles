@@ -23,6 +23,6 @@ elif ! changes="$(git -C "$checkout" status --porcelain)"; then
   printf '%s: could not check local changes in %s\n' "$label" "$checkout" >&2
 elif [[ -n "$changes" ]]; then
   printf '%s: skipping pull because %s has local changes\n' "$label" "$checkout" >&2
-elif ! GIT_TERMINAL_PROMPT=0 git -C "$checkout" pull --rebase; then
+elif ! GIT_TERMINAL_PROMPT=0 git -C "$checkout" pull --ff-only; then
   printf '%s: could not update %s\n' "$label" "$checkout" >&2
 fi
