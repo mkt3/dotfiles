@@ -9,7 +9,11 @@ let
   notifyPath = "${config.home.homeDirectory}/.local/bin/notify.sh";
   notifyCommand =
     executable: message: "${executable} 'Claude Code' '${message}' >/dev/null 2>&1 || true";
-  managedSettings = (pkgs.formats.json { }).generate "claude-code-notifications.json" {
+  managedSettings = (pkgs.formats.json { }).generate "claude-code-settings.json" {
+    attribution = {
+      commit = "";
+      pr = "";
+    };
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
     notifications =
       lib.mapAttrs
@@ -58,6 +62,7 @@ in
 
         $dynamic
         | .env += $static.env
+        | if .attribution != false then .attribution += $static.attribution else . end
         | reduce ($static.notifications | to_entries[]) as $entry (
             .;
             .hooks[$entry.key] |= ((. // []) | add_notification($entry.value))
