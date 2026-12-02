@@ -21,11 +21,7 @@ canonical_repo_url() {
     printf '%s\n' "$url"
 }
 
-ensure_nix() (
-    if command -v nix >/dev/null 2>&1; then
-        return 0
-    fi
-
+install_nix() (
     installer="$(mktemp)"
     trap 'rm -f "$installer"' EXIT
 
@@ -44,18 +40,22 @@ load_nix() {
         if [ -r "$profile_script" ]; then
             # shellcheck source=/dev/null
             . "$profile_script"
-            break
+            if command -v nix >/dev/null 2>&1; then
+                return 0
+            fi
         fi
     done
 
-    command -v nix >/dev/null 2>&1 || {
-        echo "nix is installed but not available in this shell. Start a new shell and rerun install.sh."
-        exit 1
-    }
+    command -v nix >/dev/null 2>&1
 }
 
-ensure_nix
-load_nix
+if ! load_nix; then
+    install_nix
+    if ! load_nix; then
+        echo "nix is installed but not available in this shell. Start a new shell and rerun install.sh."
+        exit 1
+    fi
+fi
 
 make_target=upgrade
 if [ ! -e "$INSTALL_DIR" ]; then

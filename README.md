@@ -50,8 +50,8 @@ These values are stored in `results/env_settings`.
 ### What `install.sh` does
 `install.sh` performs the following steps:
 
-1. Install Nix if it is not already available.
-2. Load the Nix environment into the current shell.
+1. Load the Nix environment from an existing profile.
+2. Install Nix if it is still unavailable, then load its profile.
 3. Clone this repository into `~/workspace/ghq/github.com/mkt3/dotfiles` if it does not already exist.
 4. Run `make apply` for a new clone or `make upgrade` for an existing checkout.
    - prompts for environment settings if needed
