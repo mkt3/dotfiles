@@ -429,13 +429,6 @@ nixos = [
 ]
 
 ## macos
-[aerospace]
-type = "gui"
-darwin = [
-  # { name = "aerospace", method = "nix-hm", kind = "module" },
-  # { name = "jankyborders", method = "nix-hm", kind = "package" },
-]
-
 [omniwm]
 type = "gui"
 darwin = [
