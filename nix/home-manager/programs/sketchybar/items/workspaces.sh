@@ -11,10 +11,8 @@ sketchybar --add event omniwm_refresh                              \
                                   script="$PLUGIN_DIR/omniwm/refresh.sh" \
            --subscribe omniwm.observer omniwm_refresh
 
-# Populate immediately, then start the event-driven watcher. The watcher also
-# requests an initial event, so a state change during startup is not missed.
-# Invalidate the click map while SketchyBar recreates its dynamic items.
+# Invalidate the click map and request a refresh after installing the observer.
+# The launchd watcher also requests an initial event on connect.
 mkdir -p "$STATE_DIR"
 rm -f "$STATE_DIR/workspaces.json"
 sketchybar --trigger omniwm_refresh
-"$PLUGIN_DIR/omniwm/start.sh"

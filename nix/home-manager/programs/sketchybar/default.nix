@@ -1,5 +1,11 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  omniwm = pkgs.callPackage ../../packages/omniwm { };
   networkPlugin = pkgs.replaceVars ./plugins/network.sh {
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
@@ -27,5 +33,27 @@ in
       gnused
       wireguard-tools
     ];
+  };
+
+  launchd.agents.sketchybar-omniwm-watch = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe' omniwm "omniwmctl")
+        "watch"
+        "workspace-bar"
+        "--reconnect"
+        "--exec"
+        (lib.getExe config.programs.sketchybar.finalPackage)
+        "--trigger"
+        "omniwm_refresh"
+        "OMNIWM_EVENT_CHANNEL=workspace-bar"
+      ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 5;
+      StandardOutPath = "/tmp/sketchybar_omniwm.log";
+      StandardErrorPath = "/tmp/sketchybar_omniwm.log";
+    };
   };
 }
