@@ -9,10 +9,9 @@
       .local/
       **/.git/*
 
-      # for mac
+      # for macos
       Applications/
       Library/
-      NextCloud/
       Movies/
       Music/
       Pictures/
