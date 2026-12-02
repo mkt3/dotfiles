@@ -57,11 +57,9 @@ in
           export GIT_EDITOR=${commonEditor}
         ''
 
-        # Pager, Terminfo, Color
+        # Pager and color
         ''
           export PAGER=less
-          export TERMINFO="${config.xdg.dataHome}/terminfo"
-          export TERMINFO_DIRS="${config.xdg.dataHome}/terminfo:/usr/share/terminfo"
           export COLORTERM="truecolor"
         ''
 
