@@ -116,7 +116,7 @@ check-workflow:
 
 .PHONY: check-flake
 check-flake:
-	@REPO_DIR="$(REPO_DIR)" HOSTNAME_ENV=check-host DEV_ENV=y GUI_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
+	@REPO_DIR="$(REPO_DIR)" HOSTNAME_ENV=check-host DEV_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: check-nixos
 check-nixos:

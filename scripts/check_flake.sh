@@ -5,7 +5,6 @@ set -euo pipefail
 script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 HOSTNAME_ENV="${HOSTNAME_ENV:-check-host}"
 DEV_ENV="${DEV_ENV:-y}"
-GUI_ENV="${GUI_ENV:-y}"
 
 tmp_dir="$(CDPATH='' cd -- "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$tmp_dir"' EXIT
@@ -21,6 +20,10 @@ export XDG_CACHE_HOME="${tmp_dir}/cache"
 export CONFIGS_DIR="${REPO_DIR}/nix"
 
 DISTRO="${CHECK_DISTRO:-$DISTRO}"
+case "$DISTRO" in
+    Ubuntu) GUI_ENV="${GUI_ENV:-n}" ;;
+    *) GUI_ENV="${GUI_ENV:-y}" ;;
+esac
 
 if [ "$DISTRO" = "NixOS" ] && { [ "${USE_SYNTHETIC_NIXOS_HARDWARE:-n}" = "y" ] || [ ! -f /etc/nixos/hardware-configuration.nix ]; }; then
     hardware_config="${tmp_dir}/hardware-configuration.nix"
