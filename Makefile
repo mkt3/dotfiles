@@ -1,5 +1,5 @@
 export
-REPO_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+REPO_DIR := $(shell CDPATH='' cd -- "$$(dirname -- "$(lastword $(MAKEFILE_LIST))")" && pwd)
 RESULTS_DIR := $(REPO_DIR)/results
 TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
@@ -33,9 +33,9 @@ help:
 
 .PHONY: create_env_file
 create_env_file:
-	@if [ ! -f $(ENV_FILE) ]; then \
-		mkdir -p $(RESULTS_DIR); \
-		/usr/bin/env bash $(REPO_DIR)/scripts/setup_env.sh; \
+	@if [ ! -f "$(ENV_FILE)" ]; then \
+		mkdir -p "$(RESULTS_DIR)" && \
+		/usr/bin/env bash "$(REPO_DIR)/scripts/setup_env.sh"; \
 	fi
 
 .PHONY: setup_env
@@ -76,7 +76,7 @@ apply:
 
 .PHONY: update
 update:
-	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 _update
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 update_repository
 
 .PHONY: upgrade
 upgrade:
@@ -85,11 +85,8 @@ upgrade:
 .PHONY: _apply
 _apply: setup_env install_essential_packages install_packages install_git_hooks
 
-.PHONY: _update
-_update: setup_env update_repository
-
 .PHONY: _upgrade
-_upgrade: _update upgrade-nix _apply
+_upgrade: setup_env update_repository upgrade-nix _apply
 
 .PHONY: reset-env
 reset-env:
