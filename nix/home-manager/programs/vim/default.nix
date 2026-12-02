@@ -2,6 +2,7 @@
 {
   programs.vim = {
     enable = true;
+    defaultEditor = true;
     packageConfigurable = pkgs.vim;
     plugins = [ pkgs.vimPlugins.nord-vim ];
     settings = {

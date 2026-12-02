@@ -51,7 +51,6 @@ in
 
         # Editor
         ''
-          export EDITOR=${commonEditor}
           export CVSEDITOR=${commonEditor}
           export SVN_EDITOR=${commonEditor}
           export GIT_EDITOR=${commonEditor}
