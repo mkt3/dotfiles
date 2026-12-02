@@ -6,6 +6,8 @@
   ...
 }:
 let
+  tmux = config.programs.tmux.package;
+  tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
   settings = {
     font = lib.generators.mkLuaInline ''
       wezterm.font_with_fallback {
@@ -40,7 +42,10 @@ in
     enable = true;
     package = if isDarwin then config.lib.appIdentity.stabilizeApp pkgs.wezterm else pkgs.wezterm;
     inherit settings;
-    extraConfig = builtins.readFile ./extra.lua;
+    extraConfig = ''
+      local tmux = ${lib.generators.toLua { } tmuxCommand}
+      ${builtins.readFile ./extra.lua}
+    '';
   };
 
   xdg.configFile."wezterm/ssh.sh".source = ./ssh.sh;

@@ -25,38 +25,6 @@ local function file_exists(path)
   return false
 end
 
-local function current_username()
-  return os.getenv('USER') or (os.getenv('HOME') or ''):match('/([^/]+)$')
-end
-
-local function resolve_tmux_command()
-  local user = current_username()
-  local home = os.getenv('HOME') or ''
-  local candidates = {}
-
-  if user then
-    table.insert(candidates, '/etc/profiles/per-user/' .. user .. '/bin/tmux')
-    table.insert(candidates, '/nix/var/nix/profiles/per-user/' .. user .. '/profile/bin/tmux')
-  end
-
-  if home ~= '' then
-    table.insert(candidates, home .. '/.nix-profile/bin/tmux')
-    table.insert(candidates, home .. '/.local/state/nix/profile/bin/tmux')
-  end
-
-  table.insert(candidates, '/run/current-system/sw/bin/tmux')
-
-  for _, candidate in ipairs(candidates) do
-    if file_exists(candidate) then
-      return candidate
-    end
-  end
-
-  return nil
-end
-
-local tmux = resolve_tmux_command()
-
 local function notify(title, message)
   if is_macos then
     local script = 'display notification '
