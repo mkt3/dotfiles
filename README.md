@@ -53,7 +53,7 @@ These values are stored in `results/env_settings`.
 1. Install Nix if it is not already available.
 2. Load the Nix environment into the current shell.
 3. Clone this repository into `~/workspace/ghq/github.com/mkt3/dotfiles` if it does not already exist.
-4. Run `make`, which:
+4. Run `make apply` for a new clone or `make upgrade` for an existing checkout.
    - prompts for environment settings if needed
    - installs essential non-Nix prerequisites
    - evaluates Nix, Homebrew, and apt package selections directly from `packages.toml`
