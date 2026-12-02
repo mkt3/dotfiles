@@ -52,10 +52,6 @@ _set_prompt_common_1
 setopt prompt_subst
 
 function _vcs_precmd {
-    if [[ "$?" -ne 0 ]]; then
-        sed -i -e '$d' "$HISTFILE"
-    fi
-
     V_ENV="$VIRTUAL_ENV:h:t"
     if [[ "$V_ENV" == "." ]]; then
         V_ENV=""
