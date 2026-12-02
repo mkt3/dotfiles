@@ -8,48 +8,28 @@ if [ "$#" -eq 0 ]; then
 fi
 
 lock_root="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}"
-lock_dir="${lock_root}/mkt3-dotfiles-${UID:-$(id -u)}.lock"
-pid_file="${lock_dir}/pid"
+lock_file="${lock_root}/mkt3-dotfiles-${UID:-$(id -u)}.flock"
 
-release_lock() {
-    if [ -d "$lock_dir" ] && [ "$(cat "$pid_file" 2>/dev/null || true)" = "$$" ]; then
-        rm -f "$pid_file"
-        rmdir "$lock_dir" 2>/dev/null || true
+case "$(uname -s)" in
+    Darwin) lock_command=(/usr/bin/lockf -s -t 0) ;;
+    Linux) lock_command=(flock -n -E 75) ;;
+    *)
+        echo "Unsupported OS for the dotfiles lock." >&2
+        exit 1
+        ;;
+esac
+
+# Keep the file in place so all invocations lock the same inode.
+# The command inherits descriptor 9, so the OS releases it when it closes.
+exec 9>>"$lock_file"
+if "${lock_command[@]}" 9; then
+    exec -- "$@"
+else
+    status=$?
+    if [ "$status" -eq 75 ]; then
+        echo "Another dotfiles operation is already running." >&2
+        exit 1
     fi
-}
-
-acquire_lock() {
-    local owner_pid=""
-
-    if mkdir "$lock_dir" 2>/dev/null; then
-        printf '%s\n' "$$" > "$pid_file"
-        return 0
-    fi
-
-    owner_pid="$(cat "$pid_file" 2>/dev/null || true)"
-    if [ -n "$owner_pid" ] && kill -0 "$owner_pid" 2>/dev/null; then
-        echo "Another dotfiles operation is already running (PID ${owner_pid})." >&2
-        return 1
-    fi
-    if [ -z "$owner_pid" ]; then
-        echo "Another dotfiles operation lock is being initialized: ${lock_dir}" >&2
-        return 1
-    fi
-
-    echo "Removing stale dotfiles operation lock." >&2
-    rm -f "$pid_file"
-    rmdir "$lock_dir" 2>/dev/null || {
-        echo "Unable to remove stale lock: ${lock_dir}" >&2
-        return 1
-    }
-
-    mkdir "$lock_dir"
-    printf '%s\n' "$$" > "$pid_file"
-}
-
-trap release_lock EXIT
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
-acquire_lock
-"$@"
+    printf 'Unable to acquire dotfiles lock: %s\n' "$lock_file" >&2
+    exit "$status"
+fi
