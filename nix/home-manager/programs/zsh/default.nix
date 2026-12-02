@@ -20,6 +20,26 @@ in
     dotDir = "${config.xdg.configHome}/zsh";
     autocd = true;
 
+    setOptions = [
+      "NO_GLOB_DOTS"
+      "NO_IGNORE_EOF"
+      "NO_FLOW_CONTROL"
+      "AUTO_PUSHD"
+      "NO_BEEP"
+      "NO_LIST_BEEP"
+      "AUTO_LIST"
+      "LIST_PACKED"
+      "AUTO_PARAM_KEYS"
+      "AUTO_PARAM_SLASH"
+      "MARK_DIRS"
+      "LIST_TYPES"
+      "AUTO_MENU"
+      "COMPLETE_IN_WORD"
+      "MAGIC_EQUAL_SUBST"
+      "COMPLETE_ALIASES"
+      "EXTENDED_GLOB"
+    ];
+
     envExtra = lib.mkMerge (
       [
         ''
@@ -39,7 +59,6 @@ in
 
         # Pager, Terminfo, Color
         ''
-          export LESS='-g -i -M -R -S -W -x4'
           export PAGER=less
           export TERMINFO="${config.xdg.dataHome}/terminfo"
           export TERMINFO_DIRS="${config.xdg.dataHome}/terminfo:/usr/share/terminfo"

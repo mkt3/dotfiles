@@ -4,6 +4,16 @@
     enable = true;
     packageConfigurable = pkgs.vim;
     plugins = [ pkgs.vimPlugins.nord-vim ];
+    settings = {
+      background = "dark";
+      expandtab = true;
+      hidden = true;
+      ignorecase = true;
+      number = true;
+      shiftwidth = 4;
+      smartcase = true;
+      tabstop = 4;
+    };
     extraConfig = ''
       scriptencoding utf-8
       set encoding=utf-8
@@ -14,17 +24,14 @@
       set nobackup
       set noswapfile
       set autoread
-      set hidden
       set showcmd
       set backspace=indent,eol,start
       set display=lastline
       set pumheight=10
 
       syntax enable
-      set background=dark
       set termguicolors
       colorscheme nord
-      set number
       set cursorline
       "set cursorcolumn
       set virtualedit=onemore
@@ -39,12 +46,7 @@
       inoremap <silent> <C-g> <ESC>
 
       set list listchars=tab:\▸\-
-      set expandtab
-      set tabstop=4
-      set shiftwidth=4
 
-      set ignorecase
-      set smartcase
       set incsearch
       set wrapscan
       set hlsearch

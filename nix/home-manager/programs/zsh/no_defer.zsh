@@ -112,23 +112,4 @@ function _time_and_date_preexec() {
 add-zsh-hook preexec _time_and_date_preexec
 add-zsh-hook precmd _time_and_date_precmd
 
-# Setopt
-unsetopt glob_dots
-unsetopt ignore_eof
-setopt no_flow_control
-setopt auto_pushd
-setopt no_beep
-setopt no_list_beep
-#setopt sh_word_split
-setopt auto_list
-setopt list_packed
-setopt auto_param_keys
-setopt auto_param_slash
-setopt mark_dirs
-setopt list_types
-setopt auto_menu
-setopt complete_in_word
-setopt magic_equal_subst
-setopt complete_aliases
-setopt EXTENDED_GLOB
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
