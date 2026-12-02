@@ -168,25 +168,6 @@ write_synthetic_nixos_hardware_config() {
         '}' > "$destination"
 }
 
-copy_nixos_hardware_config() {
-    local nix_main_flake_dir="$1"
-    local nixos_systems_dir="${nix_main_flake_dir}/systems/nixos"
-    local hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-/etc/nixos/hardware-configuration.nix}"
-
-    if [ "$DISTRO" != "NixOS" ]; then
-        return 0
-    fi
-
-    if [ -d "$nixos_systems_dir" ]; then
-        if [ ! -f "$hardware_config" ]; then
-            error "NixOS hardware configuration not found: $hardware_config"
-        fi
-        cp -f "$hardware_config" "$nixos_systems_dir/hardware-configuration.nix"
-    else
-        warning "Warning: NixOS systems directory not found at $nixos_systems_dir. Skipping hardware config copy."
-    fi
-}
-
 write_host_json() {
     local host_json="$1"
     local nix_platform="$2"
@@ -233,6 +214,7 @@ pre_setup_nix() {
     local nix_main_flake="${nix_main_flake_dir}/flake.nix"
     local host_json="${nix_main_flake_dir}/host.json"
     local host_name="$HOSTNAME_ENV"
+    local hardware_config=""
     local nix_platform=""
     local os_name=""
     local is_gui=""
@@ -241,7 +223,13 @@ pre_setup_nix() {
     nix_platform=$(detect_nix_platform)
     case "$DISTRO" in
         Darwin) os_name="darwin" ;;
-        NixOS) os_name="nixos" ;;
+        NixOS)
+            os_name="nixos"
+            hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-/etc/nixos/hardware-configuration.nix}"
+            if [ ! -f "$hardware_config" ] || [ ! -r "$hardware_config" ]; then
+                error "NixOS hardware configuration missing or unreadable: $hardware_config"
+            fi
+            ;;
         *) os_name="ubuntu" ;;
     esac
     is_gui=$([ "$GUI_ENV" = "y" ] && echo "true" || echo "false")
@@ -250,7 +238,9 @@ pre_setup_nix() {
     sync_flake_sources "$nix_config_dir" "$nix_main_flake_dir"
     cp -f "$nix_source_flake" "$nix_main_flake"
     rm -f "$nix_source_flake"
-    copy_nixos_hardware_config "$nix_main_flake_dir"
+    if [ -n "$hardware_config" ]; then
+        cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
+    fi
     write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$is_gui" "$is_dev"
 
     info "Finished pre-setup for nix"
