@@ -47,9 +47,12 @@ while true; do
         dir=$HOME
         name=main_session
         id=${session_ids[$name]-}
+        [[ -z $id ]] || break
     else
         dir=$selected
         id=${repo_sessions[$dir]-}
+        [[ -z $id ]] || break
+
         name=${dir##*/}
         name=${name//[:.]/_}
         if [[ $name == main_session || -n ${session_ids[$name]-} ]]; then
@@ -64,7 +67,6 @@ while true; do
             done
         fi
     fi
-    [[ -z $id ]] || break
     if id=$(tmux new-session -dP -F '#{session_id}' -s "$name" -c "$dir"); then
         break
     fi
