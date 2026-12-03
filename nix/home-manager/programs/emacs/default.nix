@@ -5,6 +5,7 @@
   isLinux,
   isDarwin,
   isGUI,
+  dotfilesPaths,
   ...
 }:
 let
@@ -109,7 +110,6 @@ let
           "emacs-lisp"))'
     test -s "$out"
   '';
-  sharedSKKDictionary = "${config.home.homeDirectory}/workspace/ghq/github.com/mkt3/skk-dict/SKK-JISYO.shared";
 in
 {
   home.packages = if isDarwin then [ darwinEmacsCli ] else [ configuredEmacs ];
@@ -155,11 +155,21 @@ in
   xdg.configFile = {
     "emacs/README.org".source = ./README.org;
     "emacs/config.el".source = tangledEmacsConfig;
+    "emacs/paths.el".text = ''
+      ;;; paths.el -*- lexical-binding: t; -*-
+
+      (defconst my:d:data-dir ${builtins.toJSON dotfilesPaths.dataDir})
+      (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})
+      (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
+      (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotesDir})
+    '';
     "emacs/early-init.el".source = ./early-init.el;
     "emacs/init.el".source = ./init.el;
     "emacs/templates".source = ./templates;
     "emacs/ddskk.d/init.el".source = ./ddskk.d/init.el;
     "emacs/ddskk.d/SKK-JISYO.lisp".source = ./ddskk.d/SKK-JISYO.lisp;
+    "emacs/SKK-JISYO.shared".source =
+      config.lib.file.mkOutOfStoreSymlink dotfilesPaths.skkDictionaryFile;
 
     "zsh/defer.zsh" = {
       text = lib.mkMerge (
@@ -191,9 +201,6 @@ in
         ]
       );
     };
-  }
-  // {
-    "emacs/SKK-JISYO.shared".source = config.lib.file.mkOutOfStoreSymlink sharedSKKDictionary;
   };
 
   programs.zsh.envExtra = lib.mkAfter (

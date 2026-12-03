@@ -3,15 +3,12 @@
   pkgs,
   lib,
   isDarwin,
+  dotfilesPaths,
   ...
 }:
 
 let
-  dataDir =
-    if isDarwin then
-      "${config.home.homeDirectory}/GoogleDrive/local_data_dir"
-    else
-      "${config.home.homeDirectory}/Nextcloud";
+  inherit (dotfilesPaths) dataDir orgDir;
 
   recollHelperPath =
     if isDarwin then
@@ -33,7 +30,7 @@ in
 
   xdg.configFile."recoll/recoll.conf" = {
     text = ''
-      topdirs = ${dataDir}/book ${dataDir}/orgnotes ${dataDir}/documents ${dataDir}/zotero
+      topdirs = ${dataDir}/book ${orgDir} ${dataDir}/documents ${dataDir}/zotero
       ${recollHelperPath}
       noContentSuffixes+ = .bib .zip .iso .img
       underscoreasletter = true

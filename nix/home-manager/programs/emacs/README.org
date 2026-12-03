@@ -126,19 +126,9 @@
    #+end_src
 ** Paths and state
    #+begin_src emacs-lisp
-     (defconst my:d:data-dir
-       (expand-file-name
-        (pcase system-type
-          ('darwin "GoogleDrive/local_data_dir")
-          ('gnu/linux "Nextcloud")
-          (_ "Nextcloud"))
-        "~"))
-     (defconst my:d:org (expand-file-name "orgnotes" my:d:data-dir))
+     (load (locate-user-emacs-file "paths.el") nil 'nomessage)
      (defconst my:d:org-gtd (expand-file-name "gtd" my:d:org))
      (defconst my:f:org-gtd (expand-file-name "gtd.org" my:d:org-gtd))
-     (defconst my:d:org-roam (expand-file-name "roam" my:d:org))
-     (defconst my:d:paper-notes
-       (expand-file-name "workspace/ghq/github.com/mkt3/paper-notes" "~"))
      (defconst my:d:paper-notes-papers (expand-file-name "papers" my:d:paper-notes))
      (defconst my:d:org-roam-paper (expand-file-name "reference/paper" my:d:org-roam))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))

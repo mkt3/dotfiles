@@ -5,11 +5,9 @@ set -euo pipefail
 # Keep these settings imperative because defaults(1) must merge them into
 # dictionaries that can also contain entries managed outside this repository.
 
-skk_dict_dir="$HOME/workspace/ghq/github.com/mkt3/skk-dict"
-
 # macSKK cannot read a dictionary through a symbolic link outside its sandbox.
 # Deploy a regular-file copy from the Git-managed source when it is available.
-shared_skk_source="$skk_dict_dir/SKK-JISYO.shared"
+shared_skk_source="$1"
 macskk_dictionary_dir="$HOME/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries"
 macskk_shared_skk="$macskk_dictionary_dir/SKK-JISYO.shared"
 

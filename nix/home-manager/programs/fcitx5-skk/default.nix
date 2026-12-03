@@ -1,8 +1,8 @@
-{ config, pkgs, ... }:
+{ dotfilesPaths, pkgs, ... }:
 let
   sharedSKKDictionaryList = pkgs.writeText "fcitx5-skk-dictionary_list" ''
     type=file,file=$FCITX_CONFIG_DIR/skk/user.dict,mode=readwrite
-    type=file,file=${config.home.homeDirectory}/.config/emacs/SKK-JISYO.shared,mode=readonly,encoding=UTF-8
+    type=file,file=${dotfilesPaths.skkDictionaryFile},mode=readonly,encoding=UTF-8
     type=file,file=${pkgs.skkDictionaries.l}/share/skk/SKK-JISYO.L,mode=readonly,encoding=EUC-JP
   '';
 
