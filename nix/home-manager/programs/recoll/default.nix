@@ -19,10 +19,17 @@ let
     else
       "";
 
-  recollPythonPath = "${pkgs.recoll}/${pkgs.python3.sitePackages}";
+  recoll = pkgs.recoll.overrideAttrs (old: {
+    qtWrapperArgs = old.qtWrapperArgs ++ [
+      "--prefix"
+      "PYTHONPATH"
+      ":"
+      "${placeholder "out"}/${pkgs.python3.sitePackages}"
+    ];
+  });
 in
 {
-  home.packages = [ pkgs.recoll ];
+  home.packages = [ recoll ];
 
   xdg.configFile."recoll/recoll.conf" = {
     text = ''
@@ -41,7 +48,6 @@ in
   programs.zsh.envExtra = lib.mkAfter ''
     # recoll
     export RECOLL_CONFDIR="${config.xdg.configHome}/recoll"
-    export RECOLL_DATADIR="${pkgs.recoll}/share/recoll"
-    export PYTHONPATH="${recollPythonPath}:''${PYTHONPATH:-}"
+    export RECOLL_DATADIR="${recoll}/share/recoll"
   '';
 }
