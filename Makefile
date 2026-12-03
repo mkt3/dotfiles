@@ -3,13 +3,9 @@ REPO_DIR := $(shell CDPATH='' cd -- "$$(dirname -- "$(lastword $(MAKEFILE_LIST))
 RESULTS_DIR := $(REPO_DIR)/results
 TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
-DISTRO := $(shell uname -s)
 NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
-ifeq ($(DISTRO),Linux)
-    DISTRO := $(shell grep -oP '(?<=^NAME=).+' /etc/os-release | tr -d '"')
-endif
 
 .PHONY: all
 all: upgrade
