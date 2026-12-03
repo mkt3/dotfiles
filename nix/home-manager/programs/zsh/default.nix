@@ -199,7 +199,7 @@ in
       cp = "cp -i";
       mv = "mv -i";
       history = "history -i";
-      wea = "(){ curl -H \"Accept-Language: ${commonLanguage}\" -t-compressed \"wttr.in/\${1:-Tokyo}\" }";
+      wea = "(){ curl -H \"Accept-Language: ${commonLanguage}\" --compressed \"https://wttr.in/\${1:-Tokyo}\" }";
     }
     // lib.optionalAttrs isLinux {
       open = "xdg-open";
