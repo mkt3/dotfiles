@@ -1,22 +1,29 @@
 #!/usr/bin/env bash
 
+session_name_for_repo() {
+    local name=${1##*/}
+    printf '%s\n' "${name//./_}"
+}
+
 function get_source_list() {
     local green="\e[32m" blue="\e[34m" reset="\e[m" opened="\ue5fe" unopened="\ue5ff"
-    local session_list
-    mapfile -t session_list < <(tmux list-sessions -F "#S" 2>/dev/null)
-
-    local candidate_list
+    local -A open_sessions=()
     local session_name
+    while IFS= read -r session_name; do
+        open_sessions["$session_name"]=1
+    done < <(tmux list-sessions -F "#S" 2>/dev/null)
+
+    local candidate_list repo
     local color
     local icon
     mapfile -t candidate_list < <(ghq list | sort)
     candidate_list+=("main_session")
     for repo in "${candidate_list[@]}"; do
-        session_name=$(basename "$repo" | sed 's/\./_/g')
+        session_name=$(session_name_for_repo "$repo")
         color="$blue"
         icon="$unopened"
 
-        if printf '%s\n' "${session_list[@]}" | grep -qx "$session_name"; then
+        if [[ -n ${open_sessions["$session_name"]} ]]; then
             color="$green"
             icon="$opened"
         fi
@@ -45,7 +52,7 @@ function set_session() {
     fi
 
     local session_name
-    session_name=$(basename "$selected_source" | sed 's/\./_/g')
+    session_name=$(session_name_for_repo "$selected_source")
 
     if [[ -z "$TMUX" ]]; then
         tmux new-session -A -s "$session_name" -c "$repo_dir" 2> /dev/null
