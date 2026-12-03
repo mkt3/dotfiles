@@ -2,13 +2,14 @@
 
 set -euo pipefail
 
+script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="${TARGET_REPO_DIR:-${REPO_DIR:-}}"
 if [ -z "$repo_dir" ]; then
-    repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    repo_dir="$(CDPATH='' cd -- "${script_dir}/.." && pwd)"
 fi
 
 # shellcheck source=/dev/null
-. "${repo_dir}/scripts/common.sh"
+. "${script_dir}/logging.sh"
 
 config_file="${repo_dir}/.pre-commit-config.yaml"
 hook_file="$(git -C "$repo_dir" rev-parse --path-format=absolute --git-path hooks/pre-commit 2>/dev/null || true)"
