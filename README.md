@@ -231,6 +231,7 @@ make lint
 ```
 
 Use `make check` before pushing to run the complete suite. During development, the individual `check-*` targets provide faster feedback for the area being changed.
+Taplo, ripgrep, ShellCheck, and actionlint use the nixpkgs revision pinned in `nix/flake.lock`.
 
 ## CI
 GitHub Actions runs lightweight checks on Ubuntu and macOS for pushes and pull requests to `main`.

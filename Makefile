@@ -5,6 +5,7 @@ TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
 DISTRO := $(shell uname -s)
 NIX_CMD := nix
+CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
 ifeq ($(DISTRO),Linux)
     DISTRO := $(shell grep -oP '(?<=^NAME=).+' /etc/os-release | tr -d '"')
 endif
@@ -97,7 +98,7 @@ check: check-format check-catalog check-shell check-workflow check-flake
 
 .PHONY: check-format
 check-format:
-	@$(NIX_CMD) shell nixpkgs#taplo --command taplo fmt --check --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
+	@$(CHECK_NIX_SHELL) taplo --command taplo fmt --check --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
 
 .PHONY: check-catalog
 check-catalog:
@@ -105,11 +106,11 @@ check-catalog:
 
 .PHONY: check-shell
 check-shell:
-	@$(NIX_CMD) shell nixpkgs#ripgrep nixpkgs#shellcheck --command sh -c 'rg --files -0 -g "*.sh" "$$1" | xargs -0 shellcheck' sh "$(REPO_DIR)"
+	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command sh -c 'rg --files -0 -g "*.sh" "$$1" | xargs -0 shellcheck' sh "$(REPO_DIR)"
 
 .PHONY: check-workflow
 check-workflow:
-	@$(NIX_CMD) shell nixpkgs#actionlint --command actionlint "$(REPO_DIR)/.github/workflows/ci.yaml"
+	@$(CHECK_NIX_SHELL) actionlint --command actionlint "$(REPO_DIR)/.github/workflows/ci.yaml"
 
 .PHONY: check-flake
 check-flake:
@@ -125,7 +126,7 @@ build-cache-targets:
 
 .PHONY: lint
 lint:
-	@RUST_LOG=warn $(NIX_CMD) shell nixpkgs#taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
+	@RUST_LOG=warn $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
 
 .PHONY: import_mkt3_public_key
 import_mkt3_public_key:
