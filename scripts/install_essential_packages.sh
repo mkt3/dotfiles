@@ -29,15 +29,18 @@ install_essential_packages() {
     esac
 }
 
-install_macos() {
+install_macos() (
     if [ ! -e "/Library/Developer/CommandLineTools/" ]; then
         xcode-select --install
     fi
 
     if ! command -v brew > /dev/null 2>&1; then
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        installer=$(mktemp)
+        trap 'rm -f "$installer"' EXIT
+        curl -fsSL -o "$installer" https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh
+        /bin/bash "$installer"
     fi
-}
+)
 
 install_linux() {
     :
