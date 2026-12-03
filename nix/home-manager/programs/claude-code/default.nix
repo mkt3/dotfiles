@@ -82,6 +82,7 @@ in
         $dynamic
         | .env += $static.env
         | if .attribution != false then .attribution += $static.attribution else . end
+        | .hooks |= (. // {})
         | reduce ($static.notifications | to_entries[]) as $entry (
             .;
             .hooks[$entry.key] |= ((. // []) | replace_notification($entry.value))
