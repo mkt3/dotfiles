@@ -3,14 +3,6 @@ local act = wezterm.action
 
 local is_macos = wezterm.target_triple:find('apple%-darwin') ~= nil
 
-local function shell_quote_applescript(value)
-  value = tostring(value or '')
-  value = value:gsub('\\', '\\\\')
-  value = value:gsub('"', '\\"')
-  value = value:gsub('[\r\n]+', ' ')
-  return '"' .. value .. '"'
-end
-
 local function file_exists(path)
   local file = io.open(path, 'r')
   if file then
@@ -22,12 +14,14 @@ end
 
 local function notify(title, message)
   if is_macos then
-    local script = 'display notification '
-      .. shell_quote_applescript(message)
-      .. ' with title '
-      .. shell_quote_applescript(title)
-
-    wezterm.background_child_process { 'osascript', '-e', script }
+    local script = [[
+      on run argv
+        display notification (item 2 of argv) with title (item 1 of argv)
+      end run
+    ]]
+    title = title:gsub('[\r\n]+', ' ')
+    message = message:gsub('[\r\n]+', ' ')
+    wezterm.background_child_process { 'osascript', '-e', script, '--', title, message }
   else
     wezterm.background_child_process { 'notify-send', title, message }
   end

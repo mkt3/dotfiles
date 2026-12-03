@@ -16,8 +16,11 @@ tmux_display() {
   fi
 }
 
+pane_tty=""
 if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
-  tmux_context=$(tmux_display '#S:#I.#P #W' 2>/dev/null || true)
+  pane_info=$(tmux_display '#{pane_tty}|#S:#I.#P #W' 2>/dev/null || true)
+  pane_tty=${pane_info%%|*}
+  tmux_context=${pane_info#*|}
   if [ -n "$tmux_context" ]; then
     context="${context} tmux=${tmux_context}"
   fi
@@ -54,12 +57,9 @@ emit() {
 
 # Hooks may run with a private PTY or without a controlling terminal.
 # Prefer the originating tmux pane over the hook process's /dev/tty.
-if [ -n "${TMUX:-}" ] && command -v tmux >/dev/null 2>&1; then
-  pane_tty=$(tmux_display '#{pane_tty}' 2>/dev/null || true)
-  if [ -n "$pane_tty" ] && [ -w "$pane_tty" ]; then
-    emit > "$pane_tty"
-    exit 0
-  fi
+if [ -n "$pane_tty" ] && [ -w "$pane_tty" ]; then
+  emit > "$pane_tty"
+  exit 0
 fi
 
 # A writable /dev/tty node doesn't guarantee that it can be opened.
