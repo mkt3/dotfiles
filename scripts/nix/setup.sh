@@ -18,6 +18,13 @@ setup_nix_github_token_from_gh() {
         return 0
     fi
 
+    case "${NIX_CONFIG:-}" in
+        *"github.com="*)
+            log_nix_github_token_status "GitHub token for Nix is already configured in NIX_CONFIG."
+            return 0
+            ;;
+    esac
+
     if ! command -v gh > /dev/null 2>&1; then
         log_nix_github_token_status "Skipping GitHub token setup for Nix because gh is not installed."
         return 0
@@ -29,13 +36,6 @@ setup_nix_github_token_from_gh() {
         log_nix_github_token_status "Skipping GitHub token setup for Nix because gh auth token is unavailable."
         return 0
     fi
-
-    case "${NIX_CONFIG:-}" in
-        *"github.com="*)
-            log_nix_github_token_status "GitHub token for Nix is already configured in NIX_CONFIG."
-            return 0
-            ;;
-    esac
 
     export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}
 }access-tokens = github.com=${github_token}"
