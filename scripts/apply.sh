@@ -72,14 +72,22 @@ install_apt_packages() {
     sudo apt-get -y install "${packages[@]}"
 }
 
+backup_before_nix_darwin() {
+    local file="$1"
+    local backup="${file}.before-nix-darwin"
+    if [[ ( -e "$file" || -L "$file" ) && ! -e "$backup" && ! -L "$backup" ]]; then
+        sudo mv -n "$file" "$backup"
+    fi
+}
+
 apply_configuration() {
     case "$DISTRO" in
         Darwin)
             title "Setup with nix-darwin"
             if ! command -v darwin-rebuild >/dev/null 2>&1; then
                 echo "Setting up initial nix-darwin..."
-                sudo mv /etc/shells{,.before-nix-darwin} 2>/dev/null || true
-                sudo mv /etc/nix/nix.conf{,.before-nix-darwin} 2>/dev/null || true
+                backup_before_nix_darwin /etc/shells
+                backup_before_nix_darwin /etc/nix/nix.conf
                 NIX_SSL_CERT_FILE=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt \
                     run_nixpkgs_nh darwin switch "$NIX_DIR" -H "$HOSTNAME_ENV"
             else

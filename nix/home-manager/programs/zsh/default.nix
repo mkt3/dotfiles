@@ -116,15 +116,16 @@ in
          local compiled="$1.zwc"
 
          local src_mtime compiled_mtime
+         local -a src_stat compiled_stat
 
-          zstat -L -A src_stat +mtime "$src" || return 0
+         zstat -L -A src_stat +mtime "$src" || return 0
          src_mtime=$src_stat[1]
 
-           if [[ -e "$compiled" ]]; then
-             zstat -A compiled_stat +mtime "$compiled" || return 0
-             compiled_mtime=$compiled_stat[1]
-           else
-             compiled_mtime=0
+         if [[ -e "$compiled" ]]; then
+           zstat -A compiled_stat +mtime "$compiled" || return 0
+           compiled_mtime=$compiled_stat[1]
+         else
+           compiled_mtime=0
          fi
 
          if (( src_mtime > compiled_mtime )); then
