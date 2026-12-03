@@ -22,7 +22,7 @@
               hooks = [
                 {
                   type = "command";
-                  command = "${config.home.homeDirectory}/.local/bin/notify.sh Codex '${message}' >/dev/null 2>&1 || true";
+                  command = config.lib.agentNotify.command "Codex" message;
                   timeout = 5;
                 }
               ];

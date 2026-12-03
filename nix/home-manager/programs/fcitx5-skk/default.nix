@@ -1,5 +1,16 @@
 { dotfilesPaths, pkgs, ... }:
 let
+  stickyShiftKeymap =
+    mode:
+    builtins.toJSON {
+      include = [ "default/${mode}" ];
+      define.keymap = {
+        ";" = "start-preedit-no-delete";
+        "/" = null;
+        "\\" = null;
+      };
+    };
+
   sharedSKKDictionaryList = pkgs.writeText "fcitx5-skk-dictionary_list" ''
     type=file,file=$FCITX_CONFIG_DIR/skk/user.dict,mode=readwrite
     type=file,file=${dotfilesPaths.skkDictionaryFile},mode=readonly,encoding=UTF-8
@@ -188,37 +199,6 @@ in
     '';
   };
 
-  xdg.configFile."libskk/rules/StickyShift/keymap/hiragana.json" = {
-    text = ''
-      {
-        "include": [
-          "default/hiragana"
-        ],
-        "define": {
-          "keymap": {
-            ";": "start-preedit-no-delete",
-            "/": null,
-            "\\": null
-          }
-        }
-      }
-    '';
-  };
-  xdg.configFile."libskk/rules/StickyShift/keymap/katakana.json" = {
-    text = ''
-      {
-        "include": [
-          "default/katakana"
-        ],
-        "define": {
-          "keymap": {
-            ";": "start-preedit-no-delete",
-            "/": null,
-            "\\": null
-          }
-        }
-      }
-    '';
-  };
-
+  xdg.configFile."libskk/rules/StickyShift/keymap/hiragana.json".text = stickyShiftKeymap "hiragana";
+  xdg.configFile."libskk/rules/StickyShift/keymap/katakana.json".text = stickyShiftKeymap "katakana";
 }

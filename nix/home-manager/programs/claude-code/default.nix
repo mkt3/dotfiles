@@ -7,7 +7,7 @@
 }:
 let
   notifyPath = "${config.home.homeDirectory}/.local/bin/notify.sh";
-  notifyCommand =
+  legacyNotifyCommand =
     executable: message: "${executable} 'Claude Code' '${message}' >/dev/null 2>&1 || true";
   notificationMarker = " # mkt3-dotfiles:claude-code-notification";
   managedSettings = (pkgs.formats.json { }).generate "claude-code-settings.json" {
@@ -22,12 +22,12 @@ let
         (
           _: message:
           let
-            command = notifyCommand (lib.escapeShellArg notifyPath) message;
+            command = config.lib.agentNotify.command "Claude Code" message;
           in
           {
             legacyCommands = [
-              (notifyCommand "~/.local/bin/notify.sh" message)
-              command
+              (legacyNotifyCommand "~/.local/bin/notify.sh" message)
+              (legacyNotifyCommand (lib.escapeShellArg notifyPath) message)
             ];
             group.hooks = [
               {
