@@ -42,43 +42,37 @@ setup_nix_github_token_from_gh() {
     log_nix_github_token_status "Configured GitHub token for Nix from gh auth token."
 }
 
-upsert_nix_conf_token() {
-    local key="$1"
-    local token="$2"
-    local file="$3"
-    local next_file=""
-    next_file=$(mktemp)
-
-    awk -v key="$key" -v token="$token" '
-        BEGIN { seen = 0 }
-        /^[[:space:]]*#/ { print; next }
-        $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
+ensure_trusted_users() {
+    awk -v user="$1" '
+        function missing_users(setting,    users, count, i, has_root, has_user, missing) {
+            count = split(substr(setting, index(setting, "=") + 1), users, " ")
+            for (i = 1; i <= count; i++) {
+                if (users[i] == "root") has_root = 1
+                if (users[i] == user) has_user = 1
+            }
+            if (!has_root) missing = " root"
+            if (!has_user && user != "root") missing = missing " " user
+            return missing
+        }
+        /^[[:space:]]*trusted-users[[:space:]]*=/ {
             seen = 1
             match($0, /[[:space:]]*(#.*)?$/)
             suffix = substr($0, RSTART)
             setting = substr($0, 1, RSTART - 1)
-            count = split(substr(setting, index(setting, "=") + 1), users, " ")
-            for (i = 1; i <= count; i++) {
-                if (users[i] == token) {
-                    print
-                    next
-                }
+            missing = missing_users(setting)
+            if (missing != "") {
+                if (suffix ~ /^#/) suffix = " " suffix
+                $0 = setting missing suffix
             }
-            if (suffix ~ /^#/) suffix = " " suffix
-            print setting " " token suffix
-            next
         }
         { print }
         END {
-            if (!seen) {
-                print key " = " token
-            }
+            if (!seen) print "trusted-users =" missing_users("")
         }
-    ' "$file" > "$next_file"
-    mv "$next_file" "$file"
+    '
 }
 
-configure_ubuntu_nix_daemon_settings() {
+configure_ubuntu_nix_daemon_settings() (
     if [ "${DISTRO:-}" != "Ubuntu" ]; then
         return 0
     fi
@@ -92,21 +86,18 @@ configure_ubuntu_nix_daemon_settings() {
     local tmp_file=""
     tmp_file=$(mktemp)
 
+    trap 'rm -f "$tmp_file"' EXIT
+
     sudo mkdir -p "$(dirname "$nix_conf")"
     sudo touch "$nix_conf"
-    sudo cat "$nix_conf" | tee "$tmp_file" >/dev/null
-
-    upsert_nix_conf_token "trusted-users" "root" "$tmp_file"
-    upsert_nix_conf_token "trusted-users" "$USER" "$tmp_file"
+    sudo cat "$nix_conf" | ensure_trusted_users "$USER" > "$tmp_file"
 
     if sudo cmp -s "$tmp_file" "$nix_conf"; then
         info "Nix daemon trusted-users is already configured for Ubuntu."
-        rm -f "$tmp_file"
         return 0
     fi
 
     sudo install -m 0644 "$tmp_file" "$nix_conf"
-    rm -f "$tmp_file"
     info "Updated $nix_conf to trust the current user."
 
     if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files nix-daemon.service >/dev/null 2>&1; then
@@ -114,7 +105,7 @@ configure_ubuntu_nix_daemon_settings() {
     else
         warning "Restart the Nix daemon before running Nix commands with flake nixConfig."
     fi
-}
+)
 
 detect_nix_platform() {
     local nix_platform

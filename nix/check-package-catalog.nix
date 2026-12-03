@@ -1,14 +1,6 @@
 let
   catalogFile = ../packages.toml;
   catalog = builtins.fromTOML (builtins.readFile catalogFile);
-  allowedGroupKeys = [
-    "type"
-    "common"
-    "linux"
-    "ubuntu"
-    "nixos"
-    "darwin"
-  ];
   sources = [
     "common"
     "linux"
@@ -16,6 +8,7 @@ let
     "nixos"
     "darwin"
   ];
+  allowedGroupKeys = [ "type" ] ++ sources;
   allowedTypes = [
     "basic"
     "dev"
