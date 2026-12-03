@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-IP_ADDRESS=$(scutil --nwi | grep address | sed 's/.*://' | tr -d ' ' | head -1)
 VPN=""
 
 WG_BIN="@WG_BIN@"
@@ -48,7 +47,7 @@ fi
 if [[ $VPN != "" ]]; then
 	ICON=
 	LABEL=$VPN
-elif [[ $IP_ADDRESS != "" ]]; then
+elif scutil --nwi | grep -Eq '^[[:space:]]*address[[:space:]]*:[[:space:]]*[^[:space:]]'; then
 	ICON=
 	LABEL=""
 else
