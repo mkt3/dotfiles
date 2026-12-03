@@ -54,12 +54,18 @@ upsert_nix_conf_token() {
         /^[[:space:]]*#/ { print; next }
         $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
             seen = 1
-            line = $0
-            value = substr($0, index($0, "=") + 1)
-            if (index(" " value " ", " " token " ") == 0) {
-                line = line " " token
+            match($0, /[[:space:]]*(#.*)?$/)
+            suffix = substr($0, RSTART)
+            setting = substr($0, 1, RSTART - 1)
+            count = split(substr(setting, index(setting, "=") + 1), users, " ")
+            for (i = 1; i <= count; i++) {
+                if (users[i] == token) {
+                    print
+                    next
+                }
             }
-            print line
+            if (suffix ~ /^#/) suffix = " " suffix
+            print setting " " token suffix
             next
         }
         { print }
@@ -193,8 +199,8 @@ write_host_json() {
             hostname = builtins.getEnv "HOST_CONFIG_HOSTNAME";
             username = builtins.getEnv "HOST_CONFIG_USERNAME";
             homeDirectory = builtins.getEnv "HOST_CONFIG_HOME";
-            isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "true";
-            isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "true";
+            isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "y";
+            isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "y";
           }
         ' > "$tmp_file"; then
         chmod 600 "$tmp_file"
@@ -217,8 +223,6 @@ pre_setup_nix() {
     local hardware_config=""
     local nix_platform=""
     local os_name=""
-    local is_gui=""
-    local is_dev=""
 
     nix_platform=$(detect_nix_platform)
     case "$DISTRO" in
@@ -232,8 +236,6 @@ pre_setup_nix() {
             ;;
         *) os_name="ubuntu" ;;
     esac
-    is_gui=$([ "$GUI_ENV" = "y" ] && echo "true" || echo "false")
-    is_dev=$([ "$DEV_ENV" = "y" ] && echo "true" || echo "false")
 
     sync_flake_sources "$nix_config_dir" "$nix_main_flake_dir"
     cp -f "$nix_source_flake" "$nix_main_flake"
@@ -241,7 +243,7 @@ pre_setup_nix() {
     if [ -n "$hardware_config" ]; then
         cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
     fi
-    write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$is_gui" "$is_dev"
+    write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$GUI_ENV" "$DEV_ENV"
 
     info "Finished pre-setup for nix"
 }
