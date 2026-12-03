@@ -19,4 +19,4 @@ find <path> -type f -name "*.txt"
 find <path> -type f -name "*.log" -exec rm {} \;
 
 # Find files with a specific permission (e.g., 755)
-find <path> -type f -perm 755-
+find "<path>" -type f -perm 0755

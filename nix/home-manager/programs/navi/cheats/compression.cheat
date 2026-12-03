@@ -1,17 +1,17 @@
 % compression
 
 $ path: ls
-$ tar_file: ls *.tar
-$ tarzst_file: ls *.tar.gst
+$ tarzst_file: ls -1d -- *.tar.zst
+$ zst_file: ls -1d -- *.zst
 
 # Create a tar with Zstandard compression
-tar --zstd -cvf <path>.tar.zst <path>
+tar --zstd -cvf "<path>.tar.zst" -- "<path>"
 
 # Extract a tar using Zstandard
-tar --zstd -xvf <tarzst_file>
+tar --zstd -xvf "<tarzst_file>"
 
-# Compress file and appends .zst to its name
-zstd <path>               # creates <path>.zst
+# Compress a file with Zstandard
+zstd -- "<path>"
 
 # Decompress compressed file
-zstd -d <zst_file>        # decompresses <zst_file> to original
+zstd -d -- "<zst_file>"
