@@ -133,34 +133,29 @@ in
          fi
        }
 
-       # sheldon cache technique
-       sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
-       sheldon_toml="${config.xdg.configHome}/sheldon/plugins.toml"
-
-       local toml_mtime cache_mtime
-
-       if zstat -L -A toml_stat +mtime "$sheldon_toml"; then
-         toml_mtime=$toml_stat[1]
-       else
-         toml_mtime=0
-       fi
-
-       if [[ -r "$sheldon_cache" ]] && zstat -L -A cache_stat +mtime "$sheldon_cache"; then
-         cache_mtime=$cache_stat[1]
-       else
-         cache_mtime=0
-       fi
-
-       if (( toml_mtime > cache_mtime )); then
-         sheldon source > "$sheldon_cache"
+      sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
+      sheldon_header="# ${builtins.hashFile "sha256" ./plugins.toml} ${pkgs.sheldon.version}"
+      if { [[ -s "$sheldon_cache" ]] && IFS= read -r cached_header < "$sheldon_cache" &&
+           [[ "$cached_header" == "$sheldon_header" ]]; } || (
+        init=$(sheldon source) && [[ -n "$init" ]] || exit 1
+        tmp=$(mktemp "$sheldon_cache.XXXXXX") || exit 1
+        trap 'rm -f -- "$tmp"' EXIT
+        print -rl -- "$sheldon_header" "$init" > "$tmp" &&
+          rm -f -- "$sheldon_cache.zwc" &&
+          mv -f -- "$tmp" "$sheldon_cache"
+      ); then
+        source "$sheldon_cache"
       fi
+      unset sheldon_cache sheldon_header cached_header
 
-      source "$sheldon_cache"
-      unset sheldon_cache sheldon_toml toml_mtime cache_mtime toml_stat cache_stat
-
-       source "${config.xdg.configHome}/zsh/no_defer.zsh"
-       zsh-defer source "${config.xdg.configHome}/zsh/defer.zsh"
-       zsh-defer unfunction source
+      source "${config.xdg.configHome}/zsh/no_defer.zsh"
+      if (( $+functions[zsh-defer] )); then
+        zsh-defer source "${config.xdg.configHome}/zsh/defer.zsh"
+        zsh-defer unfunction source
+      else
+        source "${config.xdg.configHome}/zsh/defer.zsh"
+        unfunction source
+      fi
     '';
 
     history = {

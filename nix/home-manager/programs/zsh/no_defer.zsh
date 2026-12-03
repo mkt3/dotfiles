@@ -20,7 +20,7 @@ bindkey -e
 fpath+=$ZSH_COMPLETION_DIR
 
 # Prompt
-autoload -U colors
+autoload -Uz colors add-zsh-hook
 colors
 
 ## Left prompt
@@ -49,6 +49,10 @@ function _set_prompt_common_1 {
 _set_prompt_common_1
 
 setopt prompt_subst
+prompt_git=''
+if (( $+functions[gitprompt] )); then
+    prompt_git='$(gitprompt)'
+fi
 
 function _vcs_precmd {
     V_ENV="$VIRTUAL_ENV:h:t"
@@ -58,14 +62,14 @@ function _vcs_precmd {
         V_ENV="("$'\Ue606 '"$V_ENV)"
     fi
     _set_prompt_common_1
-    PROMPT="$prompt_common_0"'$(gitprompt)'"${prompt_common_1}%# "
+    PROMPT="${prompt_common_0}${prompt_git}${prompt_common_1}%# "
 }
 
 add-zsh-hook precmd _vcs_precmd
 
 function _date_exec {
     _set_prompt_common_1
-    PROMPT="${prompt_common_0}$(gitprompt)"${prompt_common_1}"[%D{%Y/%m/%d} %*] %# "
+    PROMPT="${prompt_common_0}${prompt_git}${prompt_common_1}[%D{%Y/%m/%d} %*] %# "
     zle .reset-prompt
     zle .accept-line
 }
