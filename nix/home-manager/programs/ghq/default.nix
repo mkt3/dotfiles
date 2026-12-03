@@ -11,19 +11,9 @@
   };
 
   programs.zsh.siteFunctions.cdp = ''
-    local session_name="$(tmux display-message -p '#S')"
-    if [ -z "$session_name" ]; then
-      \cd "$HOME"
-      return
-    fi
-
-    local default_dir
-    if [ "$session_name" = "main_session" ]; then
-      default_dir="$HOME"
-    else
-      default_dir="$(ghq list --exact --full-path "$session_name")"
-    fi
-
-    \cd "$default_dir"
+    local session_path
+    session_path=$(tmux display-message -p -t "''${TMUX_PANE:-}" \
+      '#{?#{==:#{session_name},main_session},,#{session_path}}' 2>/dev/null) || session_path=
+    \cd "''${session_path:-$HOME}"
   '';
 }
