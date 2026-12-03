@@ -119,7 +119,8 @@ local keys = {
     key = 's',
     mods = 'CMD',
     action = act.SpawnCommandInNewTab {
-      args = { ssh_picker },
+      -- The login profile sets up the SSH agent and PATH for GUI-launched tabs.
+      args = { os.getenv('SHELL') or '/bin/zsh', '-lc', ssh_picker },
     },
   },
 }
