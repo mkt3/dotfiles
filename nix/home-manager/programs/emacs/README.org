@@ -1676,7 +1676,10 @@ The default tab name uses the buffer name."
 
          (defun my:org-clock-current-task-to-file ()
            "Publish the current clock task."
-           (my:org-clock-write-task (or org-clock-current-task "")))
+           (my:org-clock-write-task
+            (if (and (fboundp 'org-clocking-p) (org-clocking-p))
+                org-clock-current-task
+              "")))
 
          (defun my:org-clock-clear-file-after-clock-out ()
            "Clear the clock task status file."
@@ -1708,6 +1711,7 @@ The default tab name uses the buffer name."
          (org-agenda-custom-commands '(("t" todo "TODO")
                                        ("A" todo)))
          :config
+         (my:org-clock-current-task-to-file)
          (setq org-overriding-columns-format "%ITEM %Effort{:} %CLOCKSUM %PRIORITY")
          (add-to-list 'org-modules 'org-habit t)
          (defun my:org-agenda-at-startup ()

@@ -37,9 +37,9 @@ func activeApplication() -> String? {
     return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
 }
 
-func currentContext() -> Set<String> {
+func currentContext(for app: String?) -> Set<String> {
     var active: Set<String> = []
-    if let app = activeApplication() {
+    if let app = app {
         active.insert("context-ready")
         if excludedApps.contains(app) { active.insert("excluded") }
         if officeApps.contains(app) { active.insert("office") }
@@ -60,8 +60,9 @@ func currentContext() -> Set<String> {
 }
 
 if CommandLine.arguments.contains("--print") {
-    print(activeApplication() ?? "(none)")
-    print(currentContext().sorted().joined(separator: " "))
+    let app = activeApplication()
+    print(app ?? "(none)")
+    print(currentContext(for: app).sorted().joined(separator: " "))
     exit(0)
 }
 
@@ -78,7 +79,7 @@ var ready = false
 
 func updateContext() {
     guard let client = connection, ready else { return }
-    let active = currentContext()
+    let active = currentContext(for: activeApplication())
     guard active != sentContext else { return }
     let previous = sentContext ?? names
     let releases = previous.subtracting(active).sorted().map { ($0, "Release") }
