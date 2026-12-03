@@ -20,6 +20,10 @@ let
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
   };
+  taskReminder = pkgs.runCommand "org-task-reminder" { nativeBuildInputs = [ pkgs.swift ]; } ''
+    mkdir -p "$out/bin"
+    swiftc -O -module-cache-path "$TMPDIR/swift-cache" ${./task-reminder.swift} -o "$out/bin/org-task-reminder"
+  '';
   configDirectory = pkgs.runCommandLocal "sketchybar-config" { } ''
     mkdir -p "$out/plugins"
     install -m755 ${./sketchybarrc} "$out/sketchybarrc"
@@ -43,6 +47,18 @@ in
       gnused
       wireguard-tools
     ];
+  };
+
+  launchd.agents.org-task-reminder = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${taskReminder}/bin/org-task-reminder"
+        "${config.xdg.stateHome}/emacs/org-clock-current-task.txt"
+      ];
+      KeepAlive = true;
+      LimitLoadToSessionType = "Aqua";
+    };
   };
 
   launchd.agents.sketchybar-omniwm-watch = {
