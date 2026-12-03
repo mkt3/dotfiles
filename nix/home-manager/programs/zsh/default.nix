@@ -101,7 +101,7 @@ in
        # source command override technique
        function source {
          ensure_zcompiled "$1"
-         builtin source "$1"
+         builtin source "$@"
        }
 
        function ensure_zcompiled {

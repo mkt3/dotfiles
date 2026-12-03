@@ -1,26 +1,22 @@
 #!/bin/sh
 
-PERCENTAGE="$(pmset -g batt | grep -Eo '[0-9]+%' | cut -d% -f1)%"
-CHARGING=$(pmset -g batt | grep 'AC Power')
+battery_status=$(pmset -g batt) || exit 0
+percentage=$(printf '%s\n' "$battery_status" | awk 'match($0, /[0-9]+%/) { print substr($0, RSTART, RLENGTH - 1); exit }')
 
-if [ "$PERCENTAGE" = "" ]; then
+if [ -z "$percentage" ]; then
   exit 0
 fi
 
-case ${PERCENTAGE} in
-  9[0-9]|100) ICON=""
-  ;;
-  [6-8][0-9]) ICON=""
-  ;;
-  [3-5][0-9]) ICON=""
-  ;;
-  [1-2][0-9]) ICON=""
-  ;;
-  *) ICON=""
+case "$percentage" in
+  9[0-9]|100) icon="" ;;
+  [6-8][0-9]) icon="" ;;
+  [3-5][0-9]) icon="" ;;
+  [1-2][0-9]) icon="" ;;
+  *) icon="" ;;
 esac
 
-if  [ -n "$CHARGING" ]; then
-  ICON=""
-fi
+case "$battery_status" in
+  *"AC Power"*) icon="" ;;
+esac
 
-sketchybar --set "$NAME" icon="$ICON" label="${PERCENTAGE}"
+sketchybar --set "$NAME" icon="$icon" label="$percentage%"
