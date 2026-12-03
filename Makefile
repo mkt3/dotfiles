@@ -5,6 +5,7 @@ TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
 DISTRO := $(shell uname -s)
 NIX_CMD := nix
+WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
 ifeq ($(DISTRO),Linux)
     DISTRO := $(shell grep -oP '(?<=^NAME=).+' /etc/os-release | tr -d '"')
@@ -60,8 +61,12 @@ upgrade-nix:
 	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/upgrade_nix.sh"
 
 .PHONY: install_packages
-install_packages: setup_env
-	@REPO_DIR="$(REPO_DIR)" ENV_FILE="$(ENV_FILE)" /usr/bin/env bash -c '. "$(REPO_DIR)/scripts/load_env_settings.sh"; /usr/bin/env bash "$(REPO_DIR)/scripts/apply.sh"'
+install_packages: create_env_file
+	@$(WITH_ENV) /usr/bin/env bash "$(REPO_DIR)/scripts/apply.sh"
+
+.PHONY: _install_packages
+_install_packages:
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/apply.sh"
 
 .PHONY: install_git_hooks
 install_git_hooks:
@@ -79,11 +84,10 @@ update:
 upgrade:
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 _upgrade
 
-.PHONY: _apply
-_apply: setup_env install_essential_packages install_packages install_git_hooks
-
-.PHONY: _upgrade
-_upgrade: setup_env update_repository upgrade-nix _apply
+.PHONY: _apply _upgrade
+_upgrade: upgrade_steps = update_repository upgrade-nix
+_apply _upgrade: create_env_file
+	@$(WITH_ENV) $(MAKE) --no-print-directory -j1 $(upgrade_steps) install_essential_packages _install_packages install_git_hooks
 
 .PHONY: reset-env
 reset-env:

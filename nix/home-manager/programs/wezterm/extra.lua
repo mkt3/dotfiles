@@ -12,10 +12,6 @@ local function shell_quote_applescript(value)
   return '"' .. value .. '"'
 end
 
-local function trim(value)
-  return tostring(value or ''):gsub('^%s+', ''):gsub('%s+$', '')
-end
-
 local function file_exists(path)
   local file = io.open(path, 'r')
   if file then
@@ -52,26 +48,16 @@ local function tmux_current_command(pane)
     tmux,
     'list-clients',
     '-F',
-    '#{client_tty}\t#{session_name}:#{window_index}.#{pane_index}',
+    '#{client_tty}\t#{pane_current_command}',
   }
   if not success then
     return nil
   end
 
   for line in clients:gmatch('[^\r\n]+') do
-    local client_tty, target = line:match('^([^\t]+)\t(.+)$')
+    local client_tty, command = line:match('^([^\t]+)\t(.+)$')
     if client_tty == tty then
-      local ok, command = wezterm.run_child_process {
-        tmux,
-        'display-message',
-        '-p',
-        '-t',
-        target,
-        '#{pane_current_command}',
-      }
-      if ok then
-        return trim(command)
-      end
+      return command
     end
   end
 
