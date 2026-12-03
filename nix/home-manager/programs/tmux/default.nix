@@ -6,6 +6,15 @@
 }:
 let
   nord = import ../nord/palette.nix;
+  tmuxNavi = pkgs.writeShellApplication {
+    name = "tmux-navi";
+    runtimeInputs = [
+      config.programs.tmux.package
+      config.programs.navi.package
+      config.programs.fzf.package
+    ];
+    text = builtins.readFile ./tmux-navi.sh;
+  };
 in
 {
   programs.tmux = {
@@ -80,7 +89,7 @@ in
       bind g popup -w90% -h90% -d '#{pane_current_path}' -E lazygit
       bind p popup -w90% -h90% -E 'k9s -A'
       bind o popup -w90% -h90% -E ${config.home.homeDirectory}/.local/bin/tmux_session.sh
-      bind n popup -w90% -h90% -E 'window=$(tmux display -p -F "#S:#I.#P") && export FZF_DEFAULT_OPTS="-m --layout=reverse --border" && navi --print | tr -d "\n" | tmux load-buffer -b tmp - && tmux paste-buffer -drp -t $window -b tmp'
+      bind n popup -w90% -h90% -E ${lib.getExe tmuxNavi}
 
       set-option -g status-left-length 60
       set-option -g status-right-length 60
