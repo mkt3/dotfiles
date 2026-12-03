@@ -21,10 +21,10 @@ let
   packageEntries = builtins.filter (entry: entry.kind == "package") matchedEntries;
   moduleName =
     entry:
-    if builtins.pathExists (programsDir + "/${entry.name}") then
+    if builtins.pathExists (programsDir + "/${entry.name}/default.nix") then
       entry.name
     else
-      throw "module not found for ${method}: ${entry.name}";
+      throw "module '${entry.name}' for ${method} is missing ${entry.name}/default.nix";
   packageName =
     entry:
     if builtins.pathExists (programsDir + "/${entry.name}") then

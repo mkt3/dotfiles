@@ -126,16 +126,10 @@ let
 
   duplicateNames =
     names:
-    builtins.filter (name: builtins.length (builtins.filter (candidate: candidate == name) names) > 1) (
-      builtins.attrNames (
-        builtins.listToAttrs (
-          map (name: {
-            inherit name;
-            value = true;
-          }) names
-        )
-      )
-    );
+    let
+      byName = builtins.groupBy (name: name) names;
+    in
+    builtins.filter (name: builtins.length byName.${name} > 1) (builtins.attrNames byName);
 
   programsDirFor =
     os: method:
