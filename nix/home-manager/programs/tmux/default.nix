@@ -27,7 +27,10 @@ let
   };
 in
 {
-  home.packages = [ tmuxSession ];
+  home.packages = [
+    tmuxSession
+    tmuxNavi
+  ];
 
   programs.tmux = {
     enable = true;
@@ -100,8 +103,8 @@ in
       bind b popup -w90% -h90% -E btm
       bind g popup -w90% -h90% -d '#{pane_current_path}' -E lazygit
       bind p popup -w90% -h90% -E 'k9s -A'
-      bind o popup -w90% -h90% -E ${lib.getExe tmuxSession}
-      bind n popup -w90% -h90% -E ${lib.getExe tmuxNavi}
+      bind o popup -w90% -h90% -E ${config.home.profileDirectory}/bin/tmux-session
+      bind n popup -w90% -h90% -E ${config.home.profileDirectory}/bin/tmux-navi
 
       set-option -g status-left-length 60
       set-option -g status-right-length 60
