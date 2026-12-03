@@ -1667,25 +1667,29 @@ The default tab name uses the buffer name."
            (interactive)
            (find-file my:f:org-gtd))
 
-         (defun my:org-clock-current-task-to-file ()
-           "Write the current clock task to its status file."
+         (defun my:org-clock-write-task (task)
+           "Write TASK to the status file and notify SketchyBar when available."
            (with-temp-file my:org-clock-current-task-file
-             (insert (or org-clock-current-task ""))))
+             (insert task))
+           (when (and (eq system-type 'darwin) (executable-find "sketchybar"))
+             (call-process "sketchybar" nil 0 nil "--trigger" "org_clock_change")))
+
+         (defun my:org-clock-current-task-to-file ()
+           "Publish the current clock task."
+           (my:org-clock-write-task (or org-clock-current-task "")))
 
          (defun my:org-clock-clear-file-after-clock-out ()
            "Clear the clock task status file."
-           (with-temp-file my:org-clock-current-task-file
-             (insert "")))
+           (my:org-clock-write-task ""))
          :hook ((org-clock-in-hook . my:org-clock-current-task-to-file)
                 (org-clock-out-hook . my:org-clock-clear-file-after-clock-out))
          :init
-         (my:replace-timer 'my:copy-calendar-timer nil)
-         (when (and (eq system-type 'gnu/linux)
-                    (display-graphic-p)
-                    (executable-find "gdrive")
-                    (file-readable-p my:copy-calendar-script))
-           (my:replace-timer
-            'my:copy-calendar-timer
+         (my:replace-timer
+          'my:copy-calendar-timer
+          (when (and (eq system-type 'gnu/linux)
+                     (display-graphic-p)
+                     (executable-find "gdrive")
+                     (file-readable-p my:copy-calendar-script))
             (run-at-time 0 (* 5 60) #'my:copy-calendar)))
          :custom
          (org-agenda-window-setup 'other-tab)
@@ -2854,12 +2858,11 @@ The default tab name uses the buffer name."
                (start-process "recollindex" nil "recollindex"
                               "-c" my:d:recoll-config))))
 
-     (my:replace-timer 'my:recoll-index-timer nil)
-     (when (and (display-graphic-p)
-                my:d:recoll-config
-                (executable-find "recollindex"))
-       (my:replace-timer
-        'my:recoll-index-timer
+     (my:replace-timer
+      'my:recoll-index-timer
+      (when (and (display-graphic-p)
+                 my:d:recoll-config
+                 (executable-find "recollindex"))
         (run-at-time 0 (* 5 60) #'my:update-recoll-index)))
 
      (use-package consult-recoll
