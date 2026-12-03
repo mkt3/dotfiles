@@ -102,25 +102,6 @@ in
       set-option -g window-status-format "#[fg=${nord.background},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#I #[fg=${nord.text},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#W #{?window_zoomed_flag, ,} #[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-current-format "#[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#I #[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#W #{?window_zoomed_flag, ,} #[fg=${nord.accent},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-separator ""
-
-      bind-key e run-shell '
-       DIR="#{pane_current_path}"
-       SESSION="#{session_id}"
-       WINDOW="#{window_id}"
-       EMACS_PANE="#{pane_id}"
-
-       tmux rename-window -t "$WINDOW" "dev"
-
-       TERMINAL_PANE=$(tmux split-window -t "$EMACS_PANE" -v -p 30 -c "$DIR" -P -F "##{pane_id}")
-
-       tmux select-pane -t "$EMACS_PANE"
-       CODEX_PANE=$(tmux split-window -t "$EMACS_PANE" -h -p 50 -c "$DIR" -P -F "##{pane_id}")
-
-       tmux send-keys -t "$EMACS_PANE" "emacs" C-m
-       tmux send-keys -t "$CODEX_PANE" "codex" C-m
-
-       tmux select-pane -t "$TERMINAL_PANE"
-       '
     '';
   };
 }
