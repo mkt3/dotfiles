@@ -47,10 +47,6 @@ setup_env: create_env_file
 update_repository:
 	@git -C "$(REPO_DIR)" pull --ff-only
 
-.PHONY: prepare_nix
-prepare_nix: setup_env
-	@REPO_DIR="$(REPO_DIR)" ENV_FILE="$(ENV_FILE)" /usr/bin/env bash -c '. "$(REPO_DIR)/scripts/load_env_settings.sh"; . "$(REPO_DIR)/scripts/common.sh"; CONFIGS_DIR="$(REPO_DIR)/nix"; . "$(REPO_DIR)/scripts/nix/setup.sh"; pre_setup_nix'
-
 .PHONY: update-cache-flake-lock
 update-cache-flake-lock:
 	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/update_cache_flake_lock.sh"
