@@ -206,11 +206,6 @@ in
     };
   };
 
-  home.file.".local/bin/tmux_session.sh" = {
-    text = builtins.readFile ./tmux_session.sh;
-    executable = true;
-  };
-
   xdg.configFile = {
     "zsh/no_defer.zsh" = {
       source = ./no_defer.zsh;

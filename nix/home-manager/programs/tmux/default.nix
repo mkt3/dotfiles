@@ -6,6 +6,16 @@
 }:
 let
   nord = import ../nord/palette.nix;
+  tmuxSession = pkgs.writeShellApplication {
+    name = "tmux-session";
+    runtimeInputs = [
+      config.programs.tmux.package
+      config.programs.fzf.package
+      pkgs.ghq
+      pkgs.coreutils
+    ];
+    text = builtins.readFile ./tmux-session.sh;
+  };
   tmuxNavi = pkgs.writeShellApplication {
     name = "tmux-navi";
     runtimeInputs = [
@@ -17,6 +27,8 @@ let
   };
 in
 {
+  home.packages = [ tmuxSession ];
+
   programs.tmux = {
     enable = true;
     aggressiveResize = true;
@@ -88,7 +100,7 @@ in
       bind b popup -w90% -h90% -E btm
       bind g popup -w90% -h90% -d '#{pane_current_path}' -E lazygit
       bind p popup -w90% -h90% -E 'k9s -A'
-      bind o popup -w90% -h90% -E ${config.home.homeDirectory}/.local/bin/tmux_session.sh
+      bind o popup -w90% -h90% -E ${lib.getExe tmuxSession}
       bind n popup -w90% -h90% -E ${lib.getExe tmuxNavi}
 
       set-option -g status-left-length 60

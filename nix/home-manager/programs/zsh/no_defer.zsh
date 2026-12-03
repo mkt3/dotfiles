@@ -1,7 +1,7 @@
 # Tmux
 if [[ ! -n $TMUX ]]; then
     function _tmux_session_widget {
-        BUFFER='~/.local/bin/tmux_session.sh'
+        BUFFER='tmux-session'
         CURSOR=$#BUFFER
         zle .accept-line
     }
