@@ -4,6 +4,7 @@ CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
 
+# shellcheck source=/dev/null
 source "$CONFIG_DIR/colors.sh"
 
 ##### Bar Appearance #####
@@ -57,6 +58,7 @@ sketchybar --add item workspace_separator left                     \
 
 # OmniWM owns the dynamic workspace items. Keep this after the fixed left
 # items so the module can place its items before the first separator.
+# shellcheck source=/dev/null
 source "$ITEM_DIR/workspaces.sh"
 
 ##### Adding Right Items #####
@@ -93,14 +95,7 @@ sketchybar --add item clock right                              \
                          icon.padding_right=2                  \
                          icon.padding_left=2                   \
                          label.padding_right=2                 \
-           --subscribe network wifi_change                     \
-                                                               \
-           # --add alias MeetingBar right                        \
-           # --set MeetingBar alias.update_freq=60               \
-           #                  label.padding_left=2               \
-           #                  icon.padding_right=2               \
-           #                  icon.padding_left=2                \
-           #                  label.padding_right=2
+           --subscribe network wifi_change
 # sketchybar --hotload on
 sketchybar --update
 

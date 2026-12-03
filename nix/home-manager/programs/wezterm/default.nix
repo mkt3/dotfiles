@@ -8,6 +8,14 @@
 let
   tmux = config.programs.tmux.package;
   tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
+  sshPicker = pkgs.writeShellApplication {
+    name = "wezterm-ssh-picker";
+    runtimeInputs = [
+      config.programs.fzf.package
+      pkgs.coreutils
+    ] ++ lib.optional (!isDarwin) pkgs.openssh;
+    text = builtins.readFile ./ssh.sh;
+  };
   settings = {
     font = lib.generators.mkLuaInline ''
       wezterm.font_with_fallback {
@@ -44,9 +52,8 @@ in
     inherit settings;
     extraConfig = ''
       local tmux = ${lib.generators.toLua { } tmuxCommand}
+      local ssh_picker = ${lib.generators.toLua { } (lib.getExe sshPicker)}
       ${builtins.readFile ./extra.lua}
     '';
   };
-
-  xdg.configFile."wezterm/ssh.sh".source = ./ssh.sh;
 }

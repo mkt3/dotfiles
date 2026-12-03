@@ -1,7 +1,6 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
 
-local shell = os.getenv('SHELL') or '/bin/zsh'
 local is_macos = wezterm.target_triple:find('apple%-darwin') ~= nil
 
 local function shell_quote_applescript(value)
@@ -120,7 +119,7 @@ local keys = {
     key = 's',
     mods = 'CMD',
     action = act.SpawnCommandInNewTab {
-      args = { shell, '-lc', '~/.config/wezterm/ssh.sh' },
+      args = { ssh_picker },
     },
   },
 }
