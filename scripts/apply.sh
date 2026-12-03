@@ -93,7 +93,6 @@ apply_configuration() {
         *)
             title "Install/Update packages from Home Manager"
             run_available_nh home switch "$NIX_DIR" -c "$USER"
-            export __ETC_PROFILE_NIX_SOURCED=""
             ;;
     esac
 }
