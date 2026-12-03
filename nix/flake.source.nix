@@ -103,9 +103,11 @@
       };
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+      hostProfiles = import ./systems/hosts.nix { inherit (inputs) nixos-hardware; };
+      hostProfile = hostProfiles.${hostname} or hostProfiles.default;
       commonSpecialArgs = inputs // {
         inputs = inputs;
-        useImmurok = hostname == "personal-dt";
+        useImmurok = hostProfile.useImmurok or false;
         inherit
           platform
           username
@@ -127,7 +129,10 @@
           };
         in
         nixpkgs.lib.nixosSystem {
-          inherit pkgs specialArgs;
+          inherit pkgs;
+          specialArgs = specialArgs // {
+            nixosHostModules = hostProfile.nixosModules;
+          };
           modules = [
             ./systems/common/host-users.nix
             ./systems/nixos/configuration.nix

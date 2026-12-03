@@ -1,7 +1,6 @@
 {
   username,
-  hostname,
-  nixos-hardware,
+  nixosHostModules,
   pkgs,
   ...
 }:
@@ -11,21 +10,7 @@
     ./hardware-configuration.nix
     ./catalog-packages.nix
   ]
-  ++ (
-    if hostname == "personal-lt" then
-      [
-        ./lanzaboote.nix
-        ./personal-lt.nix
-        nixos-hardware.nixosModules.lenovo-yoga-7-slim-gen8
-      ]
-    else if hostname == "personal-dt" then
-      [
-        ./nvidia.nix
-        ./defaultboot.nix
-      ]
-    else
-      [ ./defaultboot.nix ]
-  );
+  ++ nixosHostModules;
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
