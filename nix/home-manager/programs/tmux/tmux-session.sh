@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 
+readonly main_session_name=main_session
 declare -A session_ids=() repo_sessions=()
 
 read_sessions() {
@@ -8,7 +9,7 @@ read_sessions() {
     local id name dir
     while IFS=$'\t' read -r id name dir; do
         session_ids["$name"]=$id
-        if [[ $name != main_session ]]; then
+        if [[ $name != "$main_session_name" ]]; then
             repo_sessions["$dir"]=$id
         fi
     done < <(tmux list-sessions -F $'#{session_id}\t#{session_name}\t#{session_path}' 2>/dev/null)
@@ -32,7 +33,7 @@ list_candidates() {
         [[ -n $dir ]] || continue
         print_row "$dir" "${dir#"$root"/}" "${repo_sessions[$dir]-}"
     done <<< "$repos"
-    print_row main_session main_session "${session_ids[main_session]-}"
+    print_row "$main_session_name" "$main_session_name" "${session_ids[$main_session_name]-}"
 }
 
 if ! selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 < <(list_candidates)); then
@@ -43,9 +44,9 @@ fi
 # Refresh after the picker closes. A different client may have created a session.
 while true; do
     read_sessions
-    if [[ $selected == main_session ]]; then
+    if [[ $selected == "$main_session_name" ]]; then
         dir=$HOME
-        name=main_session
+        name=$main_session_name
         id=${session_ids[$name]-}
         [[ -z $id ]] || break
     else
@@ -55,7 +56,7 @@ while true; do
 
         name=${dir##*/}
         name=${name//[:.]/_}
-        if [[ $name == main_session || -n ${session_ids[$name]-} ]]; then
+        if [[ $name == "$main_session_name" || -n ${session_ids[$name]-} ]]; then
             parent=${dir%/*}
             owner=${parent##*/}
             qualified=${owner//[:.]/_}-$name
