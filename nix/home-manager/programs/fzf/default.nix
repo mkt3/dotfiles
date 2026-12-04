@@ -13,7 +13,7 @@
     fileWidget = {
       command = "rg --files --hidden --follow --ignore-file=${config.xdg.configHome}/ripgrep/ignore";
       options = [
-        "--preview 'bat  --color=always --style=header,grid --line-range :100 {}'"
+        "--preview 'bat --color=always --style=header,grid --line-range :100 -- {}'"
       ];
     };
 
