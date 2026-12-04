@@ -27,7 +27,7 @@
 
   programs.zsh.siteFunctions.fkill = ''
     local pid
-    pid=$(ps -ef | sed 1d | fzf -m | awk '{print $2}')
+    pid=$(ps -ef | sed 1d | fzf -m --accept-nth=2) || return 0
 
     if [ -n "$pid" ]; then
       printf '%s\n' "$pid" | xargs kill "-''${1:-9}"
