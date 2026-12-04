@@ -58,15 +58,13 @@ fi
 if ! jq -e '
   if .ok == true and .result.kind == "workspace-bar" then
     [
-      .result.payload.monitors[]? as $monitor
-      | $monitor.workspaces[]?
+      .result.payload.monitors[]?.workspaces[]?
       | {
           item: ("omniwm.workspace." + (.id | gsub("[^A-Za-z0-9_-]"; "_"))),
           rawName: .rawName,
           displayName: (.displayName // .rawName),
           number: .number,
-          isFocused: .isFocused,
-          monitorId: $monitor.id
+          isFocused: .isFocused
         }
     ]
   else

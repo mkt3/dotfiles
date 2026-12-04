@@ -13,6 +13,5 @@ sketchybar --add event omniwm_refresh                              \
 
 # Invalidate the click map and request a refresh after installing the observer.
 # The launchd watcher also requests an initial event on connect.
-mkdir -p "$STATE_DIR"
 rm -f "$STATE_DIR/workspaces.json"
 sketchybar --trigger omniwm_refresh
