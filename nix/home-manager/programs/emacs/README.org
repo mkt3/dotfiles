@@ -407,13 +407,12 @@
        :bind
        (("C-x p o" . consult-ghq-switch-project))
        :config
-       (defun my:consult-ghq-list-candidates-with-trailing-slash (orig-fun &rest args)
+       (defun my:consult-ghq-list-candidates-with-trailing-slash (candidates)
          "Normalize consult-ghq candidates as directory names with trailing slash."
-         (mapcar #'file-name-as-directory
-                 (apply orig-fun args)))
+         (mapcar #'file-name-as-directory candidates))
 
        (advice-add 'consult-ghq--list-candidates
-                   :around
+                   :filter-return
                    #'my:consult-ghq-list-candidates-with-trailing-slash))
    #+end_src
 ** General behavior
@@ -2035,12 +2034,12 @@ The default tab name uses the buffer name."
                             ("abstract" . ,(citar-get-display-value '("abstract") entry))
                             ("created" . ,created)
                             ("scheduled" . ,scheduled))))
-             (dolist (field fields)
-               (setq content
-                     (replace-regexp-in-string
-                      (regexp-quote (format "${%s}" (car field)))
-                      (cdr field) content t t)))
-             (insert content)
+             (insert
+              (replace-regexp-in-string
+               (concat "\\${" (regexp-opt (mapcar #'car fields)) "}")
+               (lambda (placeholder)
+                 (cdr (assoc-string (substring placeholder 2 -1) fields case-fold-search)))
+               content t t))
              (goto-char (point-min))))
          (setopt citar-note-format-function #'my:citar-paper-note-format))
 
