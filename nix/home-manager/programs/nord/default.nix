@@ -4,7 +4,7 @@ let
     style = "Fusion";
     custom_palette = true;
     color_scheme_path = "${config.xdg.configHome}/${configDir}/colors/nord.conf";
-    icon_theme = "Nordzy-dark";
+    icon_theme = config.gtk.iconTheme.name;
   };
 in
 {
