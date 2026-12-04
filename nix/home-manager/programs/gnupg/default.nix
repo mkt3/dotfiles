@@ -11,6 +11,7 @@
 let
   enableLocalAgent = isDarwin || isNixOS || isGUI;
   disableLocalAgent = isLinux && !enableLocalAgent;
+  cacheTtlSeconds = 24 * 60 * 60;
   gpgAgentUnits = [
     "gpg-agent.service"
     "gpg-agent.socket"
@@ -38,10 +39,10 @@ in
     enableExtraSocket = true;
     enableScDaemon = false;
     enableSshSupport = true;
-    maxCacheTtl = 86400;
-    maxCacheTtlSsh = 86400;
-    defaultCacheTtl = 86400;
-    defaultCacheTtlSsh = 86400;
+    maxCacheTtl = cacheTtlSeconds;
+    maxCacheTtlSsh = cacheTtlSeconds;
+    defaultCacheTtl = cacheTtlSeconds;
+    defaultCacheTtlSsh = cacheTtlSeconds;
     noAllowExternalCache = true;
     pinentry.package =
       if isDarwin then
