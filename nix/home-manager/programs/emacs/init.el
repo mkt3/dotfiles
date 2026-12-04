@@ -10,10 +10,6 @@
 ;;; Code:
 
 ;; Temporarily disable magic file names while loading the literate config.
-(let ((saved-file-name-handler-alist file-name-handler-alist))
-  (unwind-protect
-      (progn
-        (setq file-name-handler-alist nil)
-        (load (expand-file-name "config.el" user-emacs-directory)
-              nil 'nomessage))
-    (setq file-name-handler-alist saved-file-name-handler-alist)))
+(let ((file-name-handler-alist nil))
+  (load (expand-file-name "config.el" user-emacs-directory)
+        nil 'nomessage))
