@@ -1649,17 +1649,15 @@ The default tab name uses the buffer name."
 
          (defun my:org-clock-report-files ()
            "Return GTD, project, and daily-note files for clock reports."
-           (let* ((project-directory (expand-file-name "project" my:d:org-roam))
-                  (daily-notes-directory (expand-file-name "daily_notes" my:d:org-roam))
+           (let* ((directories (list my:d:org-gtd
+                                     (expand-file-name "project" my:d:org-roam)
+                                     (expand-file-name "daily_notes" my:d:org-roam)))
                   (files
                    (seq-uniq
-                    (append
-                     (when (file-directory-p my:d:org-gtd)
-                       (directory-files-recursively my:d:org-gtd "\\.org\\(?:\\.gpg\\)?\\'"))
-                     (when (file-directory-p project-directory)
-                       (directory-files-recursively project-directory "\\.org\\(?:\\.gpg\\)?\\'"))
-                     (when (file-directory-p daily-notes-directory)
-                       (directory-files-recursively daily-notes-directory "\\.org\\(?:\\.gpg\\)?\\'"))))))
+                    (mapcan (lambda (directory)
+                              (when (file-directory-p directory)
+                                (directory-files-recursively directory "\\.org\\(?:\\.gpg\\)?\\'")))
+                            directories))))
              (seq-uniq (append files (org-add-archive-files files)))))
 
          (defun my:gtd ()
@@ -2093,8 +2091,8 @@ The default tab name uses the buffer name."
              (when (re-search-forward "^#\\+lang: +\\(ja\\)" nil t)
                (setq export-file-name "index.ja.md"))
              (goto-char (point-min))
-             (if (re-search-forward "^#\\+export_file_name:" nil t)
-                 (replace-match (concat "#+export_file_name: " export-file-name))
+             (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
+                 (replace-match (concat "#+export_file_name: " export-file-name) t t)
                (goto-char draft-position)
                (forward-line)
                (insert (concat "#+export_file_name: " export-file-name "\n")))))
