@@ -1,14 +1,8 @@
-{
-  hostname,
-  lib,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   services.greetd = {
     settings.default_session.user = "greeter";
   };
-
 
   services.displayManager.noctalia-greeter = {
     enable = true;
@@ -54,19 +48,8 @@
   services.gvfs.enable = true;
   services.tumbler.enable = true;
 
-  # Pick only one of the below networking options.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.networkmanager.enable = true;
 
-  # Select internationalisation properties.
-
-  # console = {
-  #   font = "Lat2-Terminus16";
-  #   keyMap = "us";
-  #   useXkbConfig = true; # use xkb.options in tty.
-  # };
-
-  # Enable sound.
   services.pipewire = {
     enable = true;
     alsa.enable = true;
@@ -90,17 +73,8 @@
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
-    # settings.General.Experimental = true;
   };
   services.blueman.enable = true;
 
-  # Enable touchpad support (enabled default in most desktopManager).
   services.libinput.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
 }
