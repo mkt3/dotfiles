@@ -107,7 +107,6 @@
       hostProfile = hostProfiles.${hostname} or hostProfiles.default;
       specialArgs = inputs // {
         isNixOS = os == "nixos";
-        useImmurok = hostProfile.useImmurok or false;
         inherit
           inputs
           os
@@ -133,6 +132,7 @@
         inherit pkgs;
         specialArgs = specialArgs // {
           nixosHostModules = hostProfile.nixosModules;
+          useImmurok = hostProfile.useImmurok or false;
         };
         modules = [
           ./systems/common/host-users.nix

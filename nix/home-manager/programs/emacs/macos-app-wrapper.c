@@ -38,19 +38,12 @@ static char *add_before_first_empty(const char *value, const char *addition) {
   size_t insertion = (size_t)-1;
   char *result;
 
-  if (value == NULL || value[0] == '\0') {
-    result = malloc(addition_length + 2);
-    if (result == NULL) {
-      return NULL;
-    }
-    memcpy(result, addition, addition_length);
-    result[addition_length] = ':';
-    result[addition_length + 1] = '\0';
-    return result;
+  if (value == NULL) {
+    value = "";
   }
 
   value_length = strlen(value);
-  if (value[0] == ':') {
+  if (value_length == 0 || value[0] == ':') {
     insertion = 0;
   } else {
     for (size_t i = 1; i < value_length; ++i) {
