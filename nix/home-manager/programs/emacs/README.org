@@ -1918,11 +1918,10 @@ The default tab name uses the buffer name."
 
          (defun my:org-roam-todo-entry-p ()
            "Return non-nil if current buffer has any todo entry."
-           (seq-find (lambda (type) (eq type 'todo))
-                     (org-element-map (org-element-parse-buffer 'headline)
-                         'headline
-                       (lambda (h)
-                         (org-element-property :todo-type h)))))
+           (org-element-map (org-element-parse-buffer 'headline) 'headline
+             (lambda (headline)
+               (eq (org-element-property :todo-type headline) 'todo))
+             nil t))
 
          (defun my:org-roam-note-buffer-p ()
            "Return non-nil if the currently visited buffer is an Org Roam note."
@@ -1941,16 +1940,20 @@ The default tab name uses the buffer name."
                    (org-roam-tag-add (list my:roam-task-tag))
                  (org-roam-tag-remove (list my:roam-task-tag))))))
 
+         (defun my:enable-note-time-stamp ()
+           "Update the current note's last_modified field before saving."
+           (setq-local time-stamp-active t
+                       time-stamp-line-limit 18
+                       time-stamp-start "^#\\+last_modified: [ \t]*"
+                       time-stamp-end "$"
+                       time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
+           (add-hook 'before-save-hook #'time-stamp nil t))
+
          (defun my:org-roam-setup-buffer ()
            "Set up org-roam-local buffer behavior."
            (when (my:org-roam-note-buffer-p)
              (my:org-roam-read-only)
-             (setq-local time-stamp-active t
-                         time-stamp-line-limit 18
-                         time-stamp-start "^#\\+last_modified: [ \t]*"
-                         time-stamp-end "$"
-                         time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
-             (add-hook 'before-save-hook #'time-stamp nil t)
+             (my:enable-note-time-stamp)
              (add-hook 'before-save-hook #'my:org-roam-update-task-tag nil t)))
 
          (defun my:paper-note-buffer-p ()
@@ -1963,12 +1966,7 @@ The default tab name uses the buffer name."
          (defun my:paper-note-setup-buffer ()
            "Set up buffer-local behavior for paper notes."
            (when (my:paper-note-buffer-p)
-             (setq-local time-stamp-active t
-                         time-stamp-line-limit 18
-                         time-stamp-start "^#\\+last_modified: [ \t]*"
-                         time-stamp-end "$"
-                         time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
-             (add-hook 'before-save-hook #'time-stamp nil t)
+             (my:enable-note-time-stamp)
              (add-hook 'after-save-hook #'org-roam-db-update-file nil t)))
 
          (defun my:org-roam-get-task-files ()
