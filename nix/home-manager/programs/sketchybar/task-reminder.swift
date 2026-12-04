@@ -24,29 +24,7 @@ final class Reminder: NSObject {
         }
         guard Date() >= deadline, windows.isEmpty else { return }
         for screen in NSScreen.screens {
-            let panel = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
-                                backing: .buffered, defer: false)
-            panel.setFrame(screen.frame, display: false)
-            panel.level = .statusBar + 1
-            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-            panel.hidesOnDeactivate = false
-            panel.isOpaque = false
-            panel.backgroundColor = NSColor.black.withAlphaComponent(0.86)
-            let title = NSTextField(labelWithString: "作業タスクが未設定です")
-            title.textColor = .white
-            title.font = .systemFont(ofSize: 32, weight: .semibold)
-            let button = NSButton(title: "5分間閉じる", target: self, action: #selector(snooze))
-            let stack = NSStackView(views: [title, button])
-            stack.orientation = .vertical
-            stack.spacing = 20
-            stack.translatesAutoresizingMaskIntoConstraints = false
-            if let content = panel.contentView {
-                content.addSubview(stack)
-                NSLayoutConstraint.activate([
-                    stack.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-                    stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-                ])
-            }
+            let panel = makePanel(for: screen)
             panel.orderFrontRegardless()
             windows.append(panel)
         }
@@ -60,6 +38,33 @@ final class Reminder: NSObject {
     @objc func screensChanged() {
         hide()
         refresh()
+    }
+
+    private func makePanel(for screen: NSScreen) -> NSPanel {
+        let panel = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
+                            backing: .buffered, defer: false)
+        panel.setFrame(screen.frame, display: false)
+        panel.level = .statusBar + 1
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.isOpaque = false
+        panel.backgroundColor = NSColor.black.withAlphaComponent(0.86)
+        let title = NSTextField(labelWithString: "作業タスクが未設定です")
+        title.textColor = .white
+        title.font = .systemFont(ofSize: 32, weight: .semibold)
+        let button = NSButton(title: "5分間閉じる", target: self, action: #selector(snooze))
+        let stack = NSStackView(views: [title, button])
+        stack.orientation = .vertical
+        stack.spacing = 20
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        if let content = panel.contentView {
+            content.addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+                stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            ])
+        }
+        return panel
     }
 
     private func hide() {

@@ -3,10 +3,13 @@ import Carbon
 import CoreGraphics
 import Network
 
-let names: Set<String> = [
-    "context-ready", "excluded", "office", "powerpoint",
-    "ctrl-g-app", "finder", "slack", "macskk",
-]
+enum Context: String, CaseIterable {
+    case contextReady = "context-ready"
+    case excluded, office, powerpoint
+    case ctrlGApp = "ctrl-g-app"
+    case finder, slack, macskk
+}
+
 let excludedApps: Set<String> = ["com.github.wez.wezterm", "org.gnu.Emacs", "com.apple.Terminal"]
 let officeApps: Set<String> = ["com.microsoft.Excel", "com.microsoft.Powerpoint", "com.microsoft.Word"]
 let vicinaeApps = ["com.vicinaehq.Vicinae", "com.vicinae.Vicinae"]
@@ -37,23 +40,23 @@ func activeApplication() -> String? {
     return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
 }
 
-func currentContext(for app: String?) -> Set<String> {
-    var active: Set<String> = []
+func currentContext(for app: String?) -> Set<Context> {
+    var active: Set<Context> = []
     if let app = app {
-        active.insert("context-ready")
-        if excludedApps.contains(app) { active.insert("excluded") }
-        if officeApps.contains(app) { active.insert("office") }
-        if app == "com.microsoft.Powerpoint" { active.insert("powerpoint") }
-        if escapeApps.contains(app) { active.insert("ctrl-g-app") }
-        if app == "com.apple.finder" { active.insert("finder") }
-        if app == "com.tinyspeck.slackmacgap" { active.insert("slack") }
+        active.insert(.contextReady)
+        if excludedApps.contains(app) { active.insert(.excluded) }
+        if officeApps.contains(app) { active.insert(.office) }
+        if app == "com.microsoft.Powerpoint" { active.insert(.powerpoint) }
+        if escapeApps.contains(app) { active.insert(.ctrlGApp) }
+        if app == "com.apple.finder" { active.insert(.finder) }
+        if app == "com.tinyspeck.slackmacgap" { active.insert(.slack) }
     }
     if let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
        let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) {
         let sourceID = Unmanaged<CFString>.fromOpaque(property).takeUnretainedValue() as String
         if sourceID.hasPrefix(macSKKPrefix),
            macSKKModes.contains(String(sourceID.dropFirst(macSKKPrefix.count))) {
-            active.insert("macskk")
+            active.insert(.macskk)
         }
     }
     return active
@@ -62,7 +65,7 @@ func currentContext(for app: String?) -> Set<String> {
 if CommandLine.arguments.contains("--print") {
     let app = activeApplication()
     print(app ?? "(none)")
-    print(currentContext(for: app).sorted().joined(separator: " "))
+    print(currentContext(for: app).map(\.rawValue).sorted().joined(separator: " "))
     exit(0)
 }
 
@@ -74,16 +77,16 @@ guard CommandLine.arguments.count == 3,
 let host = NWEndpoint.Host(CommandLine.arguments[1])
 
 var connection: NWConnection?
-var sentContext: Set<String>?
+var sentContext: Set<Context>?
 var ready = false
 
 func updateContext() {
     guard let client = connection, ready else { return }
     let active = currentContext(for: activeApplication())
     guard active != sentContext else { return }
-    let previous = sentContext ?? names
-    let releases = previous.subtracting(active).sorted().map { ($0, "Release") }
-    let presses = active.subtracting(sentContext ?? []).sorted().map { ($0, "Press") }
+    let previous = sentContext ?? Set(Context.allCases)
+    let releases = previous.subtracting(active).map(\.rawValue).sorted().map { ($0, "Release") }
+    let presses = active.subtracting(sentContext ?? []).map(\.rawValue).sorted().map { ($0, "Press") }
     let messages = (releases + presses).map { name, action in
         "{\"ActOnFakeKey\":{\"name\":\"\(name)\",\"action\":\"\(action)\"}}\n"
     }.joined()
