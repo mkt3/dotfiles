@@ -1,6 +1,7 @@
 % kubernetes, k8s
 
 $ nodes: kubectl get nodes -o custom-columns=NAME:.metadata.name --no-headers
+$ namespace: kubectl get namespaces -o custom-columns=NAME:.metadata.name --no-headers
 
 # Print all contexts
 kubectl config get-contexts
@@ -57,12 +58,10 @@ kubectl top <type>
 kubens
 
 # Change the active namespace of current context
-kubens <namespaces>
+kubens <namespace>
 
 # Switch to the previous namespace in this context
 kubens -
 
 # Show the current namespace
 kubens -c
-
-$ namespaces: kubens --- --headers 1 --column 3
