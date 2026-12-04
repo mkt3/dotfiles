@@ -11,30 +11,23 @@ source "$CONFIG_DIR/colors.sh"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 STATE_DIR="/tmp/sketchybar-omniwm-${UID}"
 STATE_FILE="$STATE_DIR/workspaces.json"
-LOCK_DIR="$STATE_DIR/refresh.lock"
 LOG_FILE="/tmp/sketchybar_omniwm.log"
 
 mkdir -p "$STATE_DIR" || exit 0
-if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  lock_pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
-  case "$lock_pid" in
-    ''|*[!0-9]*) lock_pid="" ;;
-  esac
-  if [ -n "$lock_pid" ] && kill -0 "$lock_pid" 2>/dev/null; then
-    exit 0
-  fi
-  rm -f "$LOCK_DIR/pid"
-  rmdir "$LOCK_DIR" 2>/dev/null || exit 0
-  mkdir "$LOCK_DIR" 2>/dev/null || exit 0
-fi
-printf '%s\n' "$$" >"$LOCK_DIR/pid"
+
+# Keep the inode in place and let the OS release the lock when fd 9 closes.
+exec 9>>"$STATE_DIR/refresh.flock" || exit 1
+/usr/bin/lockf -s -t 0 9 || {
+  status=$?
+  [ "$status" -eq 75 ] && exit 0
+  exit "$status"
+}
+
 tmp_dir=""
 cleanup() {
   if [ -n "$tmp_dir" ]; then
     rm -rf "$tmp_dir"
   fi
-  rm -f "$LOCK_DIR/pid"
-  rmdir "$LOCK_DIR" 2>/dev/null || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT

@@ -1,20 +1,7 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
 
-local shell = os.getenv('SHELL') or '/bin/zsh'
 local is_macos = wezterm.target_triple:find('apple%-darwin') ~= nil
-
-local function shell_quote_applescript(value)
-  value = tostring(value or '')
-  value = value:gsub('\\', '\\\\')
-  value = value:gsub('"', '\\"')
-  value = value:gsub('[\r\n]+', ' ')
-  return '"' .. value .. '"'
-end
-
-local function trim(value)
-  return tostring(value or ''):gsub('^%s+', ''):gsub('%s+$', '')
-end
 
 local function file_exists(path)
   local file = io.open(path, 'r')
@@ -27,12 +14,14 @@ end
 
 local function notify(title, message)
   if is_macos then
-    local script = 'display notification '
-      .. shell_quote_applescript(message)
-      .. ' with title '
-      .. shell_quote_applescript(title)
-
-    wezterm.background_child_process { 'osascript', '-e', script }
+    local script = [[
+      on run argv
+        display notification (item 2 of argv) with title (item 1 of argv)
+      end run
+    ]]
+    title = title:gsub('[\r\n]+', ' ')
+    message = message:gsub('[\r\n]+', ' ')
+    wezterm.background_child_process { 'osascript', '-e', script, '--', title, message }
   else
     wezterm.background_child_process { 'notify-send', title, message }
   end
@@ -52,26 +41,16 @@ local function tmux_current_command(pane)
     tmux,
     'list-clients',
     '-F',
-    '#{client_tty}\t#{session_name}:#{window_index}.#{pane_index}',
+    '#{client_tty}\t#{pane_current_command}',
   }
   if not success then
     return nil
   end
 
   for line in clients:gmatch('[^\r\n]+') do
-    local client_tty, target = line:match('^([^\t]+)\t(.+)$')
+    local client_tty, command = line:match('^([^\t]+)\t(.+)$')
     if client_tty == tty then
-      local ok, command = wezterm.run_child_process {
-        tmux,
-        'display-message',
-        '-p',
-        '-t',
-        target,
-        '#{pane_current_command}',
-      }
-      if ok then
-        return trim(command)
-      end
+      return command
     end
   end
 
@@ -134,7 +113,8 @@ local keys = {
     key = 's',
     mods = 'CMD',
     action = act.SpawnCommandInNewTab {
-      args = { shell, '-lc', '~/.config/wezterm/ssh.sh' },
+      -- The login profile sets up the SSH agent and PATH for GUI-launched tabs.
+      args = { os.getenv('SHELL') or '/bin/zsh', '-lc', ssh_picker },
     },
   },
 }

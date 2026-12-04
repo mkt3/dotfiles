@@ -19,7 +19,7 @@
       AddKeysToAgent = "no";
       HashKnownHosts = true;
       UserKnownHostsFile = "${config.home.homeDirectory}/.ssh/known_hosts";
-      ControlMaster = "no";
+      ControlMaster = "auto";
       ControlPath = "${config.home.homeDirectory}/.ssh/master-%r@%n:%p";
       ControlPersist = "no";
     };

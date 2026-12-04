@@ -5,6 +5,8 @@ set -euo pipefail
 script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="${REPO_DIR:-$(CDPATH='' cd -- "${script_dir}/.." && pwd)}"
 env_file="${ENV_FILE:-${repo_dir}/results/env_settings}"
+# shellcheck source=/dev/null
+. "${script_dir}/setup_env.sh"
 
 HOSTNAME_ENV=""
 DEV_ENV=""
@@ -48,7 +50,7 @@ done < "$env_file"
 [[ "$seen_hostname" == true ]] || fail "HOSTNAME_ENV is missing"
 [[ "$seen_dev" == true ]] || fail "DEV_ENV is missing"
 [[ "$seen_gui" == true ]] || fail "GUI_ENV is missing"
-[[ "$HOSTNAME_ENV" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail "HOSTNAME_ENV contains unsupported characters"
+is_valid_hostname "$HOSTNAME_ENV" || fail "HOSTNAME_ENV contains unsupported characters"
 [[ "$DEV_ENV" == y || "$DEV_ENV" == n ]] || fail "DEV_ENV must be y or n"
 [[ "$GUI_ENV" == y || "$GUI_ENV" == n ]] || fail "GUI_ENV must be y or n"
 

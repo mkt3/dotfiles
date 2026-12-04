@@ -53,7 +53,7 @@
       set hlsearch
       nmap <Esc><Esc> :nohlsearch<CR><Esc>
 
-      cmap w!! w !sudo tee > /dev/null %W
+      cnoremap w!! execute 'write !sudo tee > /dev/null ' . shellescape(expand('%:p'), 1)
     '';
   };
 }

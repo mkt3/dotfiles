@@ -2,6 +2,10 @@
   config,
   ...
 }:
+let
+  wallpaperDir = "${config.home.homeDirectory}/Nextcloud/Picture/wallpaper";
+  wallpaperPath = "${wallpaperDir}/nord.png";
+in
 {
   programs.noctalia = {
     enable = true;
@@ -72,15 +76,9 @@
       };
 
       wallpaper = {
-        directory = "${config.home.homeDirectory}/Nextcloud/Picture/wallpaper";
-
-        default = {
-          path = "${config.home.homeDirectory}/Nextcloud/Picture/wallpaper/nord.png";
-        };
-
-        last = {
-          path = "${config.home.homeDirectory}/Nextcloud/Picture/wallpaper/nord.png";
-        };
+        directory = wallpaperDir;
+        default.path = wallpaperPath;
+        last.path = wallpaperPath;
       };
       widget = {
         clock = {

@@ -7,30 +7,40 @@
 }:
 let
   notifyPath = "${config.home.homeDirectory}/.local/bin/notify.sh";
-  notifyCommand =
+  # Unmarked hooks from older configurations are matched by their original text.
+  legacyMessages = {
+    Stop = "turn complete";
+    PermissionRequest = "approval required";
+  };
+  legacyNotifyCommand =
     executable: message: "${executable} 'Claude Code' '${message}' >/dev/null 2>&1 || true";
+  notificationMarker = " # mkt3-dotfiles:claude-code-notification";
   managedSettings = (pkgs.formats.json { }).generate "claude-code-settings.json" {
+    inherit notificationMarker;
     attribution = {
       commit = "";
       pr = "";
     };
     env.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1";
-    notifications =
-      lib.mapAttrs
-        (_: message: {
-          legacyCommand = notifyCommand "~/.local/bin/notify.sh" message;
-          group.hooks = [
-            {
-              type = "command";
-              command = notifyCommand (lib.escapeShellArg notifyPath) message;
-              timeout = 5;
-            }
-          ];
-        })
-        {
-          Stop = "turn complete";
-          PermissionRequest = "approval required";
-        };
+    notifications = lib.mapAttrs (
+      event: message:
+      let
+        command = config.lib.agentNotify.command "Claude Code" message;
+      in
+      {
+        legacyCommands = lib.optionals (builtins.hasAttr event legacyMessages) [
+          (legacyNotifyCommand "~/.local/bin/notify.sh" legacyMessages.${event})
+          (legacyNotifyCommand (lib.escapeShellArg notifyPath) legacyMessages.${event})
+        ];
+        group.hooks = [
+          {
+            type = "command";
+            command = command + notificationMarker;
+            timeout = 5;
+          }
+        ];
+      }
+    ) config.lib.agentNotify.messages;
   };
 in
 {
@@ -40,7 +50,7 @@ in
     configDir = "${config.xdg.configHome}/claude";
   };
 
-  # Keep other hooks on the same event when adding the managed notifications.
+  # Replace managed notifications while keeping other hooks in their existing order.
   home.activation.claudeCodeNotifyConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
@@ -50,22 +60,31 @@ in
       empty = "{}";
       mode = "600";
       jqOperation = ''
-        def add_notification($notification):
+        def managed_notification($notification):
+          .command as $command
+          | .type == "command" and ($command | type == "string")
+            and (
+              any($notification.legacyCommands[]; . == $command)
+              or ($command | endswith($static.notificationMarker))
+            );
+
+        def replace_notification($notification):
           map(
-            if any(.hooks[]?; .command == $notification.legacyCommand) then
-              .hooks |= map(select(.command != $notification.legacyCommand))
+            if any(.hooks[]?; managed_notification($notification)) then
+              .hooks |= map(select(managed_notification($notification) | not))
               | select(.hooks | length > 0)
             else
               .
             end
-          ) + [$notification.group] | unique;
+          ) + [$notification.group];
 
         $dynamic
         | .env += $static.env
         | if .attribution != false then .attribution += $static.attribution else . end
+        | .hooks |= (. // {})
         | reduce ($static.notifications | to_entries[]) as $entry (
             .;
-            .hooks[$entry.key] |= ((. // []) | add_notification($entry.value))
+            .hooks[$entry.key] |= ((. // []) | replace_notification($entry.value))
           )
       '';
     }

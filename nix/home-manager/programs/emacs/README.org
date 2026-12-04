@@ -126,19 +126,9 @@
    #+end_src
 ** Paths and state
    #+begin_src emacs-lisp
-     (defconst my:d:data-dir
-       (expand-file-name
-        (pcase system-type
-          ('darwin "GoogleDrive/local_data_dir")
-          ('gnu/linux "Nextcloud")
-          (_ "Nextcloud"))
-        "~"))
-     (defconst my:d:org (expand-file-name "orgnotes" my:d:data-dir))
+     (load (locate-user-emacs-file "paths.el") nil 'nomessage)
      (defconst my:d:org-gtd (expand-file-name "gtd" my:d:org))
      (defconst my:f:org-gtd (expand-file-name "gtd.org" my:d:org-gtd))
-     (defconst my:d:org-roam (expand-file-name "roam" my:d:org))
-     (defconst my:d:paper-notes
-       (expand-file-name "workspace/ghq/github.com/mkt3/paper-notes" "~"))
      (defconst my:d:paper-notes-papers (expand-file-name "papers" my:d:paper-notes))
      (defconst my:d:org-roam-paper (expand-file-name "reference/paper" my:d:org-roam))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))
@@ -417,13 +407,12 @@
        :bind
        (("C-x p o" . consult-ghq-switch-project))
        :config
-       (defun my:consult-ghq-list-candidates-with-trailing-slash (orig-fun &rest args)
+       (defun my:consult-ghq-list-candidates-with-trailing-slash (candidates)
          "Normalize consult-ghq candidates as directory names with trailing slash."
-         (mapcar #'file-name-as-directory
-                 (apply orig-fun args)))
+         (mapcar #'file-name-as-directory candidates))
 
        (advice-add 'consult-ghq--list-candidates
-                   :around
+                   :filter-return
                    #'my:consult-ghq-list-candidates-with-trailing-slash))
    #+end_src
 ** General behavior
@@ -1224,14 +1213,14 @@ The default tab name uses the buffer name."
     #+begin_src emacs-lisp
       (use-package make-mode
         :ensure nil
-        :mode ("Makefile\\'" . makefile-mode)
+        :mode ("\\(?:\\`\\|/\\)Makefile\\'" . makefile-mode)
         :hook (makefile-mode-hook . my:set-tab-width-to-four))
     #+end_src
 *** Justfile
     #+begin_src emacs-lisp
       (use-package just-ts-mode
         :ensure t
-        :mode ("\\justfile\\'" . just-ts-mode)
+        :mode ("\\(?:\\`\\|/\\)\\.?[Jj]ustfile\\'" . just-ts-mode)
         :hook (just-ts-mode-hook . my:set-tab-width-to-four))
     #+end_src
 
@@ -1659,17 +1648,15 @@ The default tab name uses the buffer name."
 
          (defun my:org-clock-report-files ()
            "Return GTD, project, and daily-note files for clock reports."
-           (let* ((project-directory (expand-file-name "project" my:d:org-roam))
-                  (daily-notes-directory (expand-file-name "daily_notes" my:d:org-roam))
+           (let* ((directories (list my:d:org-gtd
+                                     (expand-file-name "project" my:d:org-roam)
+                                     (expand-file-name "daily_notes" my:d:org-roam)))
                   (files
                    (seq-uniq
-                    (append
-                     (when (file-directory-p my:d:org-gtd)
-                       (directory-files-recursively my:d:org-gtd "\\.org\\(?:\\.gpg\\)?\\'"))
-                     (when (file-directory-p project-directory)
-                       (directory-files-recursively project-directory "\\.org\\(?:\\.gpg\\)?\\'"))
-                     (when (file-directory-p daily-notes-directory)
-                       (directory-files-recursively daily-notes-directory "\\.org\\(?:\\.gpg\\)?\\'"))))))
+                    (mapcan (lambda (directory)
+                              (when (file-directory-p directory)
+                                (directory-files-recursively directory "\\.org\\(?:\\.gpg\\)?\\'")))
+                            directories))))
              (seq-uniq (append files (org-add-archive-files files)))))
 
          (defun my:gtd ()
@@ -1677,25 +1664,32 @@ The default tab name uses the buffer name."
            (interactive)
            (find-file my:f:org-gtd))
 
-         (defun my:org-clock-current-task-to-file ()
-           "Write the current clock task to its status file."
+         (defun my:org-clock-write-task (task)
+           "Write TASK to the status file and notify SketchyBar when available."
            (with-temp-file my:org-clock-current-task-file
-             (insert (or org-clock-current-task ""))))
+             (insert task))
+           (when (and (eq system-type 'darwin) (executable-find "sketchybar"))
+             (call-process "sketchybar" nil 0 nil "--trigger" "org_clock_change")))
+
+         (defun my:org-clock-current-task-to-file ()
+           "Publish the current clock task."
+           (my:org-clock-write-task
+            (if (and (fboundp 'org-clocking-p) (org-clocking-p))
+                org-clock-current-task
+              "")))
 
          (defun my:org-clock-clear-file-after-clock-out ()
            "Clear the clock task status file."
-           (with-temp-file my:org-clock-current-task-file
-             (insert "")))
+           (my:org-clock-write-task ""))
          :hook ((org-clock-in-hook . my:org-clock-current-task-to-file)
                 (org-clock-out-hook . my:org-clock-clear-file-after-clock-out))
          :init
-         (my:replace-timer 'my:copy-calendar-timer nil)
-         (when (and (eq system-type 'gnu/linux)
-                    (display-graphic-p)
-                    (executable-find "gdrive")
-                    (file-readable-p my:copy-calendar-script))
-           (my:replace-timer
-            'my:copy-calendar-timer
+         (my:replace-timer
+          'my:copy-calendar-timer
+          (when (and (eq system-type 'gnu/linux)
+                     (display-graphic-p)
+                     (executable-find "gdrive")
+                     (file-readable-p my:copy-calendar-script))
             (run-at-time 0 (* 5 60) #'my:copy-calendar)))
          :custom
          (org-agenda-window-setup 'other-tab)
@@ -1714,6 +1708,7 @@ The default tab name uses the buffer name."
          (org-agenda-custom-commands '(("t" todo "TODO")
                                        ("A" todo)))
          :config
+         (my:org-clock-current-task-to-file)
          (setq org-overriding-columns-format "%ITEM %Effort{:} %CLOCKSUM %PRIORITY")
          (add-to-list 'org-modules 'org-habit t)
          (defun my:org-agenda-at-startup ()
@@ -1920,11 +1915,10 @@ The default tab name uses the buffer name."
 
          (defun my:org-roam-todo-entry-p ()
            "Return non-nil if current buffer has any todo entry."
-           (seq-find (lambda (type) (eq type 'todo))
-                     (org-element-map (org-element-parse-buffer 'headline)
-                         'headline
-                       (lambda (h)
-                         (org-element-property :todo-type h)))))
+           (org-element-map (org-element-parse-buffer 'headline) 'headline
+             (lambda (headline)
+               (eq (org-element-property :todo-type headline) 'todo))
+             nil t))
 
          (defun my:org-roam-note-buffer-p ()
            "Return non-nil if the currently visited buffer is an Org Roam note."
@@ -1943,16 +1937,20 @@ The default tab name uses the buffer name."
                    (org-roam-tag-add (list my:roam-task-tag))
                  (org-roam-tag-remove (list my:roam-task-tag))))))
 
+         (defun my:enable-note-time-stamp ()
+           "Update the current note's last_modified field before saving."
+           (setq-local time-stamp-active t
+                       time-stamp-line-limit 18
+                       time-stamp-start "^#\\+last_modified: [ \t]*"
+                       time-stamp-end "$"
+                       time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
+           (add-hook 'before-save-hook #'time-stamp nil t))
+
          (defun my:org-roam-setup-buffer ()
            "Set up org-roam-local buffer behavior."
            (when (my:org-roam-note-buffer-p)
              (my:org-roam-read-only)
-             (setq-local time-stamp-active t
-                         time-stamp-line-limit 18
-                         time-stamp-start "^#\\+last_modified: [ \t]*"
-                         time-stamp-end "$"
-                         time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
-             (add-hook 'before-save-hook #'time-stamp nil t)
+             (my:enable-note-time-stamp)
              (add-hook 'before-save-hook #'my:org-roam-update-task-tag nil t)))
 
          (defun my:paper-note-buffer-p ()
@@ -1965,12 +1963,7 @@ The default tab name uses the buffer name."
          (defun my:paper-note-setup-buffer ()
            "Set up buffer-local behavior for paper notes."
            (when (my:paper-note-buffer-p)
-             (setq-local time-stamp-active t
-                         time-stamp-line-limit 18
-                         time-stamp-start "^#\\+last_modified: [ \t]*"
-                         time-stamp-end "$"
-                         time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
-             (add-hook 'before-save-hook #'time-stamp nil t)
+             (my:enable-note-time-stamp)
              (add-hook 'after-save-hook #'org-roam-db-update-file nil t)))
 
          (defun my:org-roam-get-task-files ()
@@ -2041,12 +2034,12 @@ The default tab name uses the buffer name."
                             ("abstract" . ,(citar-get-display-value '("abstract") entry))
                             ("created" . ,created)
                             ("scheduled" . ,scheduled))))
-             (dolist (field fields)
-               (setq content
-                     (replace-regexp-in-string
-                      (regexp-quote (format "${%s}" (car field)))
-                      (cdr field) content t t)))
-             (insert content)
+             (insert
+              (replace-regexp-in-string
+               (concat "\\${" (regexp-opt (mapcar #'car fields)) "}")
+               (lambda (placeholder)
+                 (cdr (assoc-string (substring placeholder 2 -1) fields case-fold-search)))
+               content t t))
              (goto-char (point-min))))
          (setopt citar-note-format-function #'my:citar-paper-note-format))
 
@@ -2097,8 +2090,8 @@ The default tab name uses the buffer name."
              (when (re-search-forward "^#\\+lang: +\\(ja\\)" nil t)
                (setq export-file-name "index.ja.md"))
              (goto-char (point-min))
-             (if (re-search-forward "^#\\+export_file_name:" nil t)
-                 (replace-match (concat "#+export_file_name: " export-file-name))
+             (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
+                 (replace-match (concat "#+export_file_name: " export-file-name) t t)
                (goto-char draft-position)
                (forward-line)
                (insert (concat "#+export_file_name: " export-file-name "\n")))))
@@ -2301,9 +2294,7 @@ The default tab name uses the buffer name."
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."
         (delete-dups
-         (apply #'append
-                (mapcar #'my:ssh-config-hosts
-                        '("~/.ssh/config" "~/.ssh/extra_config")))))
+         (mapcan #'my:ssh-config-hosts '("~/.ssh/config" "~/.ssh/extra_config"))))
 
       (defun my:find-ssh-file ()
         "Select an SSH host, then visit a file below its home directory."
@@ -2864,12 +2855,11 @@ The default tab name uses the buffer name."
                (start-process "recollindex" nil "recollindex"
                               "-c" my:d:recoll-config))))
 
-     (my:replace-timer 'my:recoll-index-timer nil)
-     (when (and (display-graphic-p)
-                my:d:recoll-config
-                (executable-find "recollindex"))
-       (my:replace-timer
-        'my:recoll-index-timer
+     (my:replace-timer
+      'my:recoll-index-timer
+      (when (and (display-graphic-p)
+                 my:d:recoll-config
+                 (executable-find "recollindex"))
         (run-at-time 0 (* 5 60) #'my:update-recoll-index)))
 
      (use-package consult-recoll

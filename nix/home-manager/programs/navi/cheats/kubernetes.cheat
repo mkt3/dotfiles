@@ -1,6 +1,6 @@
 % kubernetes, k8s
 
-$nodes: kubectl get nodes -o custom-columns=NAME:.metadata.name --no-headers
+$ nodes: kubectl get nodes -o custom-columns=NAME:.metadata.name --no-headers
 
 # Print all contexts
 kubectl config get-contexts
@@ -45,7 +45,7 @@ kubectl edit deployment/<name> -n <namespace>
 kubectl drain <nodes> --ignore-daemonsets --delete-emptydir-data --force
 
 # Mark node as schedulable
-kubectl uncordon <noodes>
+kubectl uncordon <nodes>
 
 # Mark node as unschedulable
 kubectl cordon <nodes>

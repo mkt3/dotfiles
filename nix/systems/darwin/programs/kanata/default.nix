@@ -16,6 +16,8 @@ let
   runtimeDirectory = "/Library/Application Support/Kanata";
   runtimeBinary = "${runtimeDirectory}/kanata";
   runtimeKeymap = "${runtimeDirectory}/kanata.kbd";
+  binaryReloadPending = "${runtimeDirectory}/.binary-reload-pending";
+  keymapReloadPending = "${runtimeDirectory}/.keymap-reload-pending";
 
   driver = sources.kanata-driverkit;
   driverId = "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice";
@@ -24,6 +26,7 @@ let
   elementsApp = "/Applications/Karabiner-Elements.app";
   driverLabel = "org.pqrs.Karabiner-VirtualHIDDevice-Daemon";
   kanataLabel = "dev.kanata.kanata";
+  kanataPlist = "/Library/LaunchDaemons/${kanataLabel}.plist";
 
 in
 {
@@ -93,16 +96,15 @@ in
       /bin/mv -f "$staged" "$2"
     )
 
-    kanataBinaryChanged=0
-    kanataKeymapChanged=0
+    # Record pending reloads before copying so an interrupted switch can retry.
     if [[ ! -x ${lib.escapeShellArg runtimeBinary} ]] ||
        ! /usr/bin/cmp -s ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary}; then
+      /usr/bin/touch ${lib.escapeShellArg binaryReloadPending}
       installKanataFile ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary} 0755
-      kanataBinaryChanged=1
     fi
     if ! /usr/bin/cmp -s ${keymap} ${lib.escapeShellArg runtimeKeymap}; then
+      /usr/bin/touch ${lib.escapeShellArg keymapReloadPending}
       installKanataFile ${keymap} ${lib.escapeShellArg runtimeKeymap} 0644
-      kanataKeymapChanged=1
     fi
   '';
 
@@ -128,17 +130,23 @@ in
       else
         /bin/launchctl kickstart system/${driverLabel}
       fi
-      if (( kanataBinaryChanged )); then
+      if ! /bin/launchctl print system/${kanataLabel} >/dev/null 2>&1; then
+        /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
+      elif [[ -f ${lib.escapeShellArg binaryReloadPending} ]]; then
         # Re-register the job so launchd reads the new executable's code signature.
-        if /bin/launchctl print system/${kanataLabel} >/dev/null 2>&1; then
-          /bin/launchctl bootout system/${kanataLabel}
-        fi
-        /bin/launchctl bootstrap system /Library/LaunchDaemons/${kanataLabel}.plist
-      elif (( kanataKeymapChanged )); then
+        /bin/launchctl bootout system/${kanataLabel}
+        /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
+      elif [[ -f ${lib.escapeShellArg keymapReloadPending} ]]; then
         /bin/launchctl kickstart -k system/${kanataLabel}
       else
         /bin/launchctl kickstart system/${kanataLabel}
       fi
+      /bin/rm -f ${
+        lib.escapeShellArgs [
+          binaryReloadPending
+          keymapReloadPending
+        ]
+      }
     fi
   '';
 }

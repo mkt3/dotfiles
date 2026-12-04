@@ -37,6 +37,13 @@ let
     }
     // (if position != null then { inherit position; } else { });
 
+  mainOutput = output {
+    criteria = monitors.main;
+    position = "0,0";
+    mode = "3840x2160";
+    scale = 1.5;
+  };
+
   moveWorkspacesCmd =
     let
       workspaces = [
@@ -86,12 +93,7 @@ in
               mode = "2944x1840";
               scale = 1.6;
             })
-            (output {
-              criteria = monitors.main;
-              position = "0,0";
-              mode = "3840x2160";
-              scale = 1.5;
-            })
+            mainOutput
           ];
           exec = moveWorkspacesCmd;
         };
@@ -101,12 +103,7 @@ in
         profile = {
           name = "LG-and-CEX";
           outputs = [
-            (output {
-              criteria = monitors.main;
-              position = "0,0";
-              mode = "3840x2160";
-              scale = 1.5;
-            })
+            mainOutput
             (output {
               criteria = monitors.sub;
               position = "480,1440";

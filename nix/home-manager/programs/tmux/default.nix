@@ -5,9 +5,34 @@
   ...
 }:
 let
+  popup = "popup -w90% -h90%";
   nord = import ../nord/palette.nix;
+  tmuxSession = pkgs.writeShellApplication {
+    name = "tmux-session";
+    runtimeInputs = [
+      config.programs.tmux.package
+      config.programs.fzf.package
+      pkgs.ghq
+      pkgs.coreutils
+    ];
+    text = builtins.readFile ./tmux-session.sh;
+  };
+  tmuxNavi = pkgs.writeShellApplication {
+    name = "tmux-navi";
+    runtimeInputs = [
+      config.programs.tmux.package
+      config.programs.navi.package
+      config.programs.fzf.package
+    ];
+    text = builtins.readFile ./tmux-navi.sh;
+  };
 in
 {
+  home.packages = [
+    tmuxSession
+    tmuxNavi
+  ];
+
   programs.tmux = {
     enable = true;
     aggressiveResize = true;
@@ -75,12 +100,12 @@ in
       setw -g monitor-activity off
       set -g visual-activity off
 
-      bind t popup -w90% -h90% -E btm -b
-      bind b popup -w90% -h90% -E btm
-      bind g popup -w90% -h90% -d '#{pane_current_path}' -E lazygit
-      bind p popup -w90% -h90% -E 'k9s -A'
-      bind o popup -w90% -h90% -E ${config.home.homeDirectory}/.local/bin/tmux_session.sh
-      bind n popup -w90% -h90% -E 'window=$(tmux display -p -F "#S:#I.#P") && export FZF_DEFAULT_OPTS="-m --layout=reverse --border" && navi --print | tr -d "\n" | tmux load-buffer -b tmp - && tmux paste-buffer -drp -t $window -b tmp'
+      bind t ${popup} -E btm -b
+      bind b ${popup} -E btm
+      bind g ${popup} -d '#{pane_current_path}' -E lazygit
+      bind p ${popup} -E 'k9s -A'
+      bind o ${popup} -E ${config.home.profileDirectory}/bin/tmux-session
+      bind n ${popup} -E ${config.home.profileDirectory}/bin/tmux-navi
 
       set-option -g status-left-length 60
       set-option -g status-right-length 60
@@ -102,25 +127,6 @@ in
       set-option -g window-status-format "#[fg=${nord.background},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#I #[fg=${nord.text},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#W #{?window_zoomed_flag, ,} #[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-current-format "#[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#I #[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#W #{?window_zoomed_flag, ,} #[fg=${nord.accent},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-separator ""
-
-      bind-key e run-shell '
-       DIR="#{pane_current_path}"
-       SESSION="#{session_id}"
-       WINDOW="#{window_id}"
-       EMACS_PANE="#{pane_id}"
-
-       tmux rename-window -t "$WINDOW" "dev"
-
-       TERMINAL_PANE=$(tmux split-window -t "$EMACS_PANE" -v -p 30 -c "$DIR" -P -F "##{pane_id}")
-
-       tmux select-pane -t "$EMACS_PANE"
-       CODEX_PANE=$(tmux split-window -t "$EMACS_PANE" -h -p 50 -c "$DIR" -P -F "##{pane_id}")
-
-       tmux send-keys -t "$EMACS_PANE" "emacs" C-m
-       tmux send-keys -t "$CODEX_PANE" "codex" C-m
-
-       tmux select-pane -t "$TERMINAL_PANE"
-       '
     '';
   };
 }

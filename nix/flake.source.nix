@@ -103,10 +103,14 @@
       };
       isLinux = pkgs.stdenv.hostPlatform.isLinux;
       isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-      commonSpecialArgs = inputs // {
-        inputs = inputs;
-        useImmurok = hostname == "personal-dt";
+      hostProfiles = import ./systems/hosts.nix { inherit (inputs) nixos-hardware; };
+      hostProfile = hostProfiles.${hostname} or hostProfiles.default;
+      specialArgs = inputs // {
+        isNixOS = os == "nixos";
+        useImmurok = hostProfile.useImmurok or false;
         inherit
+          inputs
+          os
           platform
           username
           hostname
@@ -117,70 +121,48 @@
           isDarwin
           ;
       };
+      homeManagerModule.home-manager = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        users."${username}" = import ./home-manager/home.nix;
+        extraSpecialArgs = specialArgs;
+      };
     in
     nixpkgs.lib.optionalAttrs (os == "nixos") {
-      nixosConfigurations."${hostname}" =
-        let
-          specialArgs = commonSpecialArgs // {
-            os = "nixos";
-            isNixOS = true;
-          };
-        in
-        nixpkgs.lib.nixosSystem {
-          inherit pkgs specialArgs;
-          modules = [
-            ./systems/common/host-users.nix
-            ./systems/nixos/configuration.nix
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users."${username}" = import ./home-manager/home.nix;
-              home-manager.extraSpecialArgs = specialArgs;
-            }
-          ];
+      nixosConfigurations."${hostname}" = nixpkgs.lib.nixosSystem {
+        inherit pkgs;
+        specialArgs = specialArgs // {
+          nixosHostModules = hostProfile.nixosModules;
         };
+        modules = [
+          ./systems/common/host-users.nix
+          ./systems/nixos/configuration.nix
+          home-manager.nixosModules.home-manager
+          homeManagerModule
+        ];
+      };
     }
     // nixpkgs.lib.optionalAttrs (os == "darwin") {
-      darwinConfigurations."${hostname}" =
-        let
-          specialArgs = commonSpecialArgs // {
-            os = "darwin";
-            isNixOS = false;
-          };
-        in
-        nix-darwin.lib.darwinSystem {
-          inherit pkgs specialArgs;
-          modules = [
-            ./systems/common/host-users.nix
-            ./systems/darwin/system.nix
-            ./systems/darwin/catalog-packages.nix
-            ./systems/darwin/homebrew-apps.nix
-            home-manager.darwinModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users."${username}" = import ./home-manager/home.nix;
-              home-manager.extraSpecialArgs = specialArgs;
-            }
-          ];
-        };
+      darwinConfigurations."${hostname}" = nix-darwin.lib.darwinSystem {
+        inherit pkgs specialArgs;
+        modules = [
+          ./systems/common/host-users.nix
+          ./systems/darwin/system.nix
+          ./systems/darwin/catalog-packages.nix
+          ./systems/darwin/homebrew-apps.nix
+          home-manager.darwinModules.home-manager
+          homeManagerModule
+        ];
+      };
     }
     // nixpkgs.lib.optionalAttrs (os == "ubuntu") {
-      homeConfigurations."${username}" =
-        let
-          specialArgs = commonSpecialArgs // {
-            os = "ubuntu";
-            isNixOS = false;
-          };
-        in
-        home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          extraSpecialArgs = specialArgs;
-          modules = [
-            { nix.package = pkgs.nix; }
-            (import ./home-manager/home.nix)
-          ];
-        };
+      homeConfigurations."${username}" = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = specialArgs;
+        modules = [
+          { nix.package = pkgs.nix; }
+          (import ./home-manager/home.nix)
+        ];
+      };
     };
 }

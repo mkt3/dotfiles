@@ -33,7 +33,7 @@ stdenvNoCC.mkDerivation {
       overview mode, and more.
     '';
     homepage = "https://github.com/OmniNull/OmniWM";
-    changelog = "https://github.com/OmniNull/OmniWM/releases/tag/${version}";
+    changelog = "https://github.com/OmniNull/OmniWM/releases/tag/${source.version}";
     license = licenses.gpl2Only;
     mainProgram = "OmniWM";
     maintainers = [ ];

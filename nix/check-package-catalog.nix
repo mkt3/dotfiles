@@ -1,14 +1,6 @@
 let
   catalogFile = ../packages.toml;
   catalog = builtins.fromTOML (builtins.readFile catalogFile);
-  allowedGroupKeys = [
-    "type"
-    "common"
-    "linux"
-    "ubuntu"
-    "nixos"
-    "darwin"
-  ];
   sources = [
     "common"
     "linux"
@@ -16,6 +8,7 @@ let
     "nixos"
     "darwin"
   ];
+  allowedGroupKeys = [ "type" ] ++ sources;
   allowedTypes = [
     "basic"
     "dev"
@@ -96,18 +89,15 @@ let
     groupName: group:
     let
       extraKeys = unknownKeys allowedGroupKeys group;
-      entries = builtins.concatMap (
+      entries = map (
         source:
         let
           sourceEntries = group.${source} or [ ];
         in
-        [ (ensure (builtins.isList sourceEntries) "${groupName}.${source} must be a list") ]
-        ++ (
-          if builtins.isList sourceEntries then
-            map (entry: checkEntry groupName source entry) sourceEntries
-          else
-            [ ]
-        )
+        if builtins.isList sourceEntries then
+          map (checkEntry groupName source) sourceEntries
+        else
+          throw "packages.toml: ${groupName}.${source} must be a list"
       ) sources;
     in
     builtins.deepSeq (
@@ -124,18 +114,13 @@ let
 
   groupChecks = builtins.map (name: checkGroup name catalog.${name}) (builtins.attrNames catalog);
 
-  duplicateNames =
-    names:
-    builtins.filter (name: builtins.length (builtins.filter (candidate: candidate == name) names) > 1) (
-      builtins.attrNames (
-        builtins.listToAttrs (
-          map (name: {
-            inherit name;
-            value = true;
-          }) names
-        )
-      )
-    );
+  checkUniqueNames =
+    label: names:
+    let
+      byName = builtins.groupBy (name: name) names;
+      duplicates = builtins.filter (name: builtins.length byName.${name} > 1) (builtins.attrNames byName);
+    in
+    ensure (duplicates == [ ]) "${label} contains duplicate packages: ${builtins.concatStringsSep ", " duplicates}";
 
   programsDirFor =
     os: method:
@@ -163,7 +148,6 @@ let
           method:
           let
             selected = selectedCatalog os method;
-            duplicates = duplicateNames selected.names;
             classificationCheck =
               if
                 contains method [
@@ -175,11 +159,7 @@ let
               else
                 true;
           in
-          builtins.deepSeq classificationCheck (
-            ensure (
-              duplicates == [ ]
-            ) "${os}/${method} contains duplicate packages: ${builtins.concatStringsSep ", " duplicates}"
-          )
+          builtins.deepSeq classificationCheck (checkUniqueNames "${os}/${method}" selected.names)
         ) allowedMethods
       )
       [
@@ -187,5 +167,9 @@ let
         "nixos"
         "darwin"
       ];
+
+  ubuntuHomeCheck = checkUniqueNames "ubuntu/nix+nix-hm" (
+    (selectedCatalog "ubuntu" "nix").names ++ (selectedCatalog "ubuntu" "nix-hm").names
+  );
 in
-builtins.deepSeq groupChecks (builtins.deepSeq selectionChecks "package catalog is valid\n")
+builtins.deepSeq [ groupChecks selectionChecks ubuntuHomeCheck ] "package catalog is valid\n"

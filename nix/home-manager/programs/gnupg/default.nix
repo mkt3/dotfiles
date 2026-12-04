@@ -52,8 +52,6 @@ in
         pkgs.pinentry-curses;
   };
 
-  home.packages = lib.optionals (isNixOS || isDarwin) [ pkgs.gnupg ];
-
   programs.zsh.envExtra = lib.mkAfter (
     lib.concatStringsSep "\n" ([
       "# GnuPG"

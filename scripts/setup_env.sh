@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
 
+is_valid_hostname() {
+    [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+}
+
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+    return 0
+fi
+
 set -euo pipefail
 
 script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
@@ -10,27 +18,6 @@ is_dev=""
 is_gui=""
 
 umask 077
-
-ask_prompt() {
-    local prompt="$1"
-    local result_var="$2"
-    local default_answer="${3:-}"
-    local answer
-
-    while true; do
-        if [[ -n "$default_answer" ]]; then
-            read -r -p "$prompt [$default_answer]: " answer
-            answer="${answer:-$default_answer}"
-        else
-            read -r -p "$prompt: " answer
-        fi
-        if [[ -n "$answer" ]]; then
-            printf -v "$result_var" '%s' "$answer"
-            break
-        fi
-        echo "Input cannot be empty. Please enter a value."
-    done
-}
 
 ask_yes_no() {
     local prompt="$1"
@@ -49,18 +36,22 @@ ask_yes_no() {
 
 ask_hostname() {
     local default_host_name=""
+    local prompt="What's the unique hostname for this system configuration"
 
     default_host_name="$(hostname -s 2>/dev/null || true)"
-    if [[ ! "$default_host_name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+    if is_valid_hostname "$default_host_name"; then
+        prompt+=" [$default_host_name]"
+    else
         default_host_name=""
     fi
 
     while true; do
-        ask_prompt "What's the unique hostname for this system configuration" host_name "$default_host_name"
-        if [[ "$host_name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+        read -r -p "$prompt: " host_name
+        host_name="${host_name:-$default_host_name}"
+        if is_valid_hostname "$host_name"; then
             break
         fi
-        echo "Hostname may contain only letters, numbers, dots, underscores, and hyphens."
+        echo "Start the hostname with a letter or number. Use only letters, numbers, dots, underscores, and hyphens."
     done
 }
 
@@ -74,11 +65,13 @@ ask_yes_no "Is this a GUI environment? (Installs desktop/window manager packages
 
 echo "Saving environment variables to $ENV_FILE"
 
+tmp_file=$(mktemp "${ENV_FILE}.XXXXXX")
+trap 'rm -f -- "$tmp_file"' EXIT
 {
     echo "HOSTNAME_ENV=${host_name}"
     echo "DEV_ENV=${is_dev}"
     echo "GUI_ENV=${is_gui}"
-} > "$ENV_FILE"
-chmod 600 "$ENV_FILE"
+} > "$tmp_file"
+mv -f -- "$tmp_file" "$ENV_FILE"
 
 echo "Setup complete."

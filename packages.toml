@@ -429,13 +429,6 @@ nixos = [
 ]
 
 ## macos
-[aerospace]
-type = "gui"
-darwin = [
-  # { name = "aerospace", method = "nix-hm", kind = "module" },
-  # { name = "jankyborders", method = "nix-hm", kind = "package" },
-]
-
 [omniwm]
 type = "gui"
 darwin = [
@@ -449,7 +442,10 @@ darwin = [
 ## immurok
 [immurok]
 type = "gui"
-darwin = [{ name = "immurok/tap/immurok", method = "cask", kind = "package" }]
+darwin = [
+  { name = "immurok/tap/immurok", method = "cask", kind = "package" },
+  { name = "immurok", method = "nix", kind = "module" },
+]
 # The NixOS module enables immurok only on personal-dt.
 nixos = [{ name = "immurok", method = "nix", kind = "module" }]
 

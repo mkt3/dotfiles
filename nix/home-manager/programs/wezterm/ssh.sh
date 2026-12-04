@@ -1,6 +1,4 @@
-#!/usr/bin/env bash
-
-set -euo pipefail
+# shellcheck shell=bash
 
 ssh_config_file="${HOME}/.ssh/extra_config"
 host_list=""

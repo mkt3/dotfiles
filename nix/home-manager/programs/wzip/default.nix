@@ -14,7 +14,7 @@ let
     OUT="$1"
     shift
 
-    '${sevenZip}' a -tzip -mx=9 -mcu "$OUT" "$@" -xr!*.DS_Store -xr!__MACOSX
+    '${sevenZip}' a -tzip -mx=9 -mcu '-xr!*.DS_Store' '-xr!__MACOSX' -- "$OUT" "$@"
 
     echo "Created ZIP: $OUT"
   '';

@@ -5,8 +5,6 @@ set -eu
 INSTALL_DIR="${INSTALL_DIR:-$HOME/workspace/ghq/github.com/mkt3/dotfiles}"
 REPO_URL="https://github.com/mkt3/dotfiles"
 
-CLONED=false
-
 canonical_repo_url() {
     url="${1%/}"
     url="${url%.git}"
@@ -23,13 +21,13 @@ canonical_repo_url() {
     printf '%s\n' "$url"
 }
 
-ensure_nix() {
-    if command -v nix >/dev/null 2>&1; then
-        return 0
-    fi
+install_nix() (
+    installer="$(mktemp)"
+    trap 'rm -f "$installer"' EXIT
 
-    curl -sSfL https://artifacts.nixos.org/nix-installer | sh -s -- install --enable-flakes
-}
+    curl -sSfL -o "$installer" https://artifacts.nixos.org/nix-installer
+    sh "$installer" install --enable-flakes
+)
 
 load_nix() {
     profile_script=""
@@ -42,28 +40,33 @@ load_nix() {
         if [ -r "$profile_script" ]; then
             # shellcheck source=/dev/null
             . "$profile_script"
-            break
+            if command -v nix >/dev/null 2>&1; then
+                return 0
+            fi
         fi
     done
 
-    command -v nix >/dev/null 2>&1 || {
-        echo "nix is installed but not available in this shell. Start a new shell and rerun install.sh."
-        exit 1
-    }
+    command -v nix >/dev/null 2>&1
 }
 
-ensure_nix
-load_nix
+if ! load_nix; then
+    install_nix
+    if ! load_nix; then
+        echo "nix is installed but not available in this shell. Start a new shell and rerun install.sh."
+        exit 1
+    fi
+fi
 
+make_target=upgrade
 if [ ! -e "$INSTALL_DIR" ]; then
     echo "Cloning dotfiles..."
     nix shell nixpkgs#git --command git clone "$REPO_URL" "$INSTALL_DIR"
-    CLONED=true
+    make_target=apply
 elif [ ! -d "$INSTALL_DIR/.git" ]; then
     echo "install.sh expected $INSTALL_DIR to be a git repository, but it is not."
     exit 1
 else
-    origin_url="$(git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
+    origin_url="$(nix shell nixpkgs#git --command git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
 
     if [ "$(canonical_repo_url "$origin_url")" != "$(canonical_repo_url "$REPO_URL")" ]; then
         echo "install.sh expected $INSTALL_DIR to point to $REPO_URL, but found ${origin_url:-no origin remote}."
@@ -74,6 +77,4 @@ fi
 # shellcheck source=/dev/null
 . "${INSTALL_DIR}/nix/home-manager/programs/zsh/env.sh"
 
-[ "$CLONED" = true ] && REPO_DIR="$INSTALL_DIR" /usr/bin/env bash "${INSTALL_DIR}/scripts/install_essential_packages.sh"
-
-nix shell nixpkgs#gnumake --command make -C "$INSTALL_DIR"
+nix shell nixpkgs#gnumake nixpkgs#git --command make -C "$INSTALL_DIR" "$make_target"

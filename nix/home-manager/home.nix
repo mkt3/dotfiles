@@ -2,6 +2,7 @@
   lib,
   pkgs,
   os,
+  isDarwin,
   isGUI,
   username,
   homeDirectory,
@@ -23,7 +24,7 @@ let
     pkgs.gh
     pkgs.openssh
   ];
-  paperNotesDir = "${homeDirectory}/workspace/ghq/github.com/mkt3/paper-notes";
+  dotfilesPaths = import ./paths.nix { inherit homeDirectory isDarwin; };
   syncPrivateCheckout = label: repository: checkout: ''
     PATH="${activationPath}:$PATH" \
       SSH_AUTH_SOCK="${activationAgent}" \
@@ -37,6 +38,8 @@ let
   '';
 in
 {
+  _module.args.dotfilesPaths = dotfilesPaths;
+
   home = {
     inherit username homeDirectory;
     sessionVariables.SSH_AUTH_SOCK = lib.mkIf useImmurok immurokSocket;
@@ -55,8 +58,7 @@ in
   # macOS. The script never initiates interactive GitHub authentication.
   home.activation.sharedSKKDictionary = lib.mkIf isGUI (
     lib.hm.dag.entryAfter [ "writeBoundary" ] (
-      syncPrivateCheckout "shared SKK dictionary" "mkt3/skk-dict"
-        "${homeDirectory}/workspace/ghq/github.com/mkt3/skk-dict"
+      syncPrivateCheckout "shared SKK dictionary" "mkt3/skk-dict" dotfilesPaths.skkDictionaryDir
     )
   );
 
@@ -64,12 +66,10 @@ in
   # The script never overwrites local changes or starts GitHub authentication.
   home.activation.paperNotes = lib.mkIf isGUI (
     lib.hm.dag.entryAfter [ "sharedSKKDictionary" ] ''
-      ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" paperNotesDir}
+      ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
       PATH="${activationPath}:$PATH" \
-        ORG_ROAM_DIR="${homeDirectory}/${
-          if os == "darwin" then "GoogleDrive/local_data_dir" else "Nextcloud"
-        }/orgnotes/roam" \
-        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArg paperNotesDir}
+        ORG_ROAM_DIR=${lib.escapeShellArg dotfilesPaths.orgRoamDir} \
+        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArg dotfilesPaths.paperNotesDir}
     ''
   );
 

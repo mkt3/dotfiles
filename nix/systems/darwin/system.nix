@@ -5,6 +5,9 @@
   username,
   ...
 }:
+let
+  downloadsDir = "${homeDirectory}/Downloads";
+in
 {
   nix.gc = {
     automatic = true;
@@ -45,7 +48,7 @@
         FXDefaultSearchScope = "Sccf";
         FXPreferredViewStyle = "clmv";
         NewWindowTarget = "Other";
-        NewWindowTargetPath = "file:///Users/${username}/Downloads/";
+        NewWindowTargetPath = "file://${downloadsDir}/";
       };
 
       controlcenter = {
@@ -84,7 +87,7 @@
 
       screencapture = {
         disable-shadow = true;
-        location = "${homeDirectory}/Downloads";
+        location = downloadsDir;
       };
 
       # OmniWM requires "Displays have separate Spaces" to be enabled.

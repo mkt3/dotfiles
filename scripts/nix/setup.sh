@@ -2,10 +2,6 @@
 
 set -euo pipefail
 
-if ! declare -p NIX_CMD >/dev/null 2>&1; then
-    NIX_CMD=(nix)
-fi
-
 log_nix_github_token_status() {
     if [ "${NIX_GITHUB_TOKEN_LOG:-y}" = "y" ]; then
         info "$1"
@@ -17,6 +13,13 @@ setup_nix_github_token_from_gh() {
         log_nix_github_token_status "Skipping GitHub token setup for Nix because GUI_ENV is not enabled."
         return 0
     fi
+
+    case "${NIX_CONFIG:-}" in
+        *"github.com="*)
+            log_nix_github_token_status "GitHub token for Nix is already configured in NIX_CONFIG."
+            return 0
+            ;;
+    esac
 
     if ! command -v gh > /dev/null 2>&1; then
         log_nix_github_token_status "Skipping GitHub token setup for Nix because gh is not installed."
@@ -30,49 +33,42 @@ setup_nix_github_token_from_gh() {
         return 0
     fi
 
-    case "${NIX_CONFIG:-}" in
-        *"github.com="*)
-            log_nix_github_token_status "GitHub token for Nix is already configured in NIX_CONFIG."
-            return 0
-            ;;
-    esac
-
     export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}
 }access-tokens = github.com=${github_token}"
     log_nix_github_token_status "Configured GitHub token for Nix from gh auth token."
 }
 
-upsert_nix_conf_token() {
-    local key="$1"
-    local token="$2"
-    local file="$3"
-    local next_file=""
-    next_file=$(mktemp)
-
-    awk -v key="$key" -v token="$token" '
-        BEGIN { seen = 0 }
-        /^[[:space:]]*#/ { print; next }
-        $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
-            seen = 1
-            line = $0
-            value = substr($0, index($0, "=") + 1)
-            if (index(" " value " ", " " token " ") == 0) {
-                line = line " " token
+ensure_trusted_users() {
+    awk -v user="$1" '
+        function missing_users(setting,    users, count, i, has_root, has_user, missing) {
+            count = split(substr(setting, index(setting, "=") + 1), users, " ")
+            for (i = 1; i <= count; i++) {
+                if (users[i] == "root") has_root = 1
+                if (users[i] == user) has_user = 1
             }
-            print line
-            next
+            if (!has_root) missing = " root"
+            if (!has_user && user != "root") missing = missing " " user
+            return missing
+        }
+        /^[[:space:]]*trusted-users[[:space:]]*=/ {
+            seen = 1
+            match($0, /[[:space:]]*(#.*)?$/)
+            suffix = substr($0, RSTART)
+            setting = substr($0, 1, RSTART - 1)
+            missing = missing_users(setting)
+            if (missing != "") {
+                if (suffix ~ /^#/) suffix = " " suffix
+                $0 = setting missing suffix
+            }
         }
         { print }
         END {
-            if (!seen) {
-                print key " = " token
-            }
+            if (!seen) print "trusted-users =" missing_users("")
         }
-    ' "$file" > "$next_file"
-    mv "$next_file" "$file"
+    '
 }
 
-configure_ubuntu_nix_daemon_settings() {
+configure_ubuntu_nix_daemon_settings() (
     if [ "${DISTRO:-}" != "Ubuntu" ]; then
         return 0
     fi
@@ -86,21 +82,18 @@ configure_ubuntu_nix_daemon_settings() {
     local tmp_file=""
     tmp_file=$(mktemp)
 
+    trap 'rm -f "$tmp_file"' EXIT
+
     sudo mkdir -p "$(dirname "$nix_conf")"
     sudo touch "$nix_conf"
-    sudo cat "$nix_conf" | tee "$tmp_file" >/dev/null
-
-    upsert_nix_conf_token "trusted-users" "root" "$tmp_file"
-    upsert_nix_conf_token "trusted-users" "$USER" "$tmp_file"
+    sudo cat "$nix_conf" | ensure_trusted_users "$USER" > "$tmp_file"
 
     if sudo cmp -s "$tmp_file" "$nix_conf"; then
         info "Nix daemon trusted-users is already configured for Ubuntu."
-        rm -f "$tmp_file"
         return 0
     fi
 
     sudo install -m 0644 "$tmp_file" "$nix_conf"
-    rm -f "$tmp_file"
     info "Updated $nix_conf to trust the current user."
 
     if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files nix-daemon.service >/dev/null 2>&1; then
@@ -108,7 +101,7 @@ configure_ubuntu_nix_daemon_settings() {
     else
         warning "Restart the Nix daemon before running Nix commands with flake nixConfig."
     fi
-}
+)
 
 detect_nix_platform() {
     local nix_platform
@@ -118,7 +111,7 @@ detect_nix_platform() {
         return 0
     fi
 
-    nix_platform=$(echo "$(uname -m)-$(uname -s)" | tr '[:upper:]' '[:lower:]')
+    nix_platform=$(printf '%s-%s\n' "$ARCH" "$OS" | tr '[:upper:]' '[:lower:]')
     echo "${nix_platform/arm64-darwin/aarch64-darwin}"
 }
 
@@ -132,7 +125,7 @@ sync_flake_sources() (
 
     shopt -s dotglob nullglob
     for source_path in "${nix_config_dir}"/*; do
-        source_name="$(basename "$source_path")"
+        source_name="${source_path##*/}"
         case "$source_name" in
             nix.conf) continue ;;
         esac
@@ -168,25 +161,6 @@ write_synthetic_nixos_hardware_config() {
         '}' > "$destination"
 }
 
-copy_nixos_hardware_config() {
-    local nix_main_flake_dir="$1"
-    local nixos_systems_dir="${nix_main_flake_dir}/systems/nixos"
-    local hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-/etc/nixos/hardware-configuration.nix}"
-
-    if [ "$DISTRO" != "NixOS" ]; then
-        return 0
-    fi
-
-    if [ -d "$nixos_systems_dir" ]; then
-        if [ ! -f "$hardware_config" ]; then
-            error "NixOS hardware configuration not found: $hardware_config"
-        fi
-        cp -f "$hardware_config" "$nixos_systems_dir/hardware-configuration.nix"
-    else
-        warning "Warning: NixOS systems directory not found at $nixos_systems_dir. Skipping hardware config copy."
-    fi
-}
-
 write_host_json() {
     local host_json="$1"
     local nix_platform="$2"
@@ -205,15 +179,15 @@ write_host_json() {
         HOST_CONFIG_HOME="$HOME" \
         HOST_CONFIG_IS_GUI="$is_gui" \
         HOST_CONFIG_IS_DEV="$is_dev" \
-        "${NIX_CMD[@]}" eval --impure --json --expr '
+        nix eval --impure --json --expr '
           {
             platform = builtins.getEnv "HOST_CONFIG_PLATFORM";
             os = builtins.getEnv "HOST_CONFIG_OS";
             hostname = builtins.getEnv "HOST_CONFIG_HOSTNAME";
             username = builtins.getEnv "HOST_CONFIG_USERNAME";
             homeDirectory = builtins.getEnv "HOST_CONFIG_HOME";
-            isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "true";
-            isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "true";
+            isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "y";
+            isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "y";
           }
         ' > "$tmp_file"; then
         chmod 600 "$tmp_file"
@@ -233,25 +207,30 @@ pre_setup_nix() {
     local nix_main_flake="${nix_main_flake_dir}/flake.nix"
     local host_json="${nix_main_flake_dir}/host.json"
     local host_name="$HOSTNAME_ENV"
+    local hardware_config=""
     local nix_platform=""
     local os_name=""
-    local is_gui=""
-    local is_dev=""
 
     nix_platform=$(detect_nix_platform)
     case "$DISTRO" in
         Darwin) os_name="darwin" ;;
-        NixOS) os_name="nixos" ;;
+        NixOS)
+            os_name="nixos"
+            hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-/etc/nixos/hardware-configuration.nix}"
+            if [ ! -f "$hardware_config" ] || [ ! -r "$hardware_config" ]; then
+                error "NixOS hardware configuration missing or unreadable: $hardware_config"
+            fi
+            ;;
         *) os_name="ubuntu" ;;
     esac
-    is_gui=$([ "$GUI_ENV" = "y" ] && echo "true" || echo "false")
-    is_dev=$([ "$DEV_ENV" = "y" ] && echo "true" || echo "false")
 
     sync_flake_sources "$nix_config_dir" "$nix_main_flake_dir"
     cp -f "$nix_source_flake" "$nix_main_flake"
     rm -f "$nix_source_flake"
-    copy_nixos_hardware_config "$nix_main_flake_dir"
-    write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$is_gui" "$is_dev"
+    if [ -n "$hardware_config" ]; then
+        cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
+    fi
+    write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$GUI_ENV" "$DEV_ENV"
 
     info "Finished pre-setup for nix"
 }

@@ -6,7 +6,7 @@
   ...
 }:
 let
-  settings = {
+  commonSettings = {
     "$schema" = "https://vicinae.com/schemas/config.json";
 
     keybinding = "emacs";
@@ -58,18 +58,23 @@ let
         suspend.preferences.confirm = false;
       };
     };
-  }
-  // lib.optionalAttrs (os == "darwin") {
-    providers = {
-      clipboard.entrypoints.history.shortcut = "control+Y";
-      scripts.preferences.customDirs = [
-        "${homeDirectory}/GoogleDrive/local_data_dir/personal_config/wireguard"
-      ];
-    };
-  }
-  // lib.optionalAttrs (os != "darwin") {
-    theme.dark.icon_theme = "Nordzy-dark";
   };
+
+  settings = lib.recursiveUpdate commonSettings (
+    if os == "darwin" then
+      {
+        providers = {
+          clipboard.entrypoints.history.shortcut = "control+Y";
+          scripts.preferences.customDirs = [
+            "${homeDirectory}/GoogleDrive/local_data_dir/personal_config/wireguard"
+          ];
+        };
+      }
+    else
+      {
+        theme.dark.icon_theme = "Nordzy-dark";
+      }
+  );
 in
 {
   home.packages = lib.mkIf (os == "darwin") [ pkgs.vicinae ];

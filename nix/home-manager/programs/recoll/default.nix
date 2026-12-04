@@ -3,15 +3,12 @@
   pkgs,
   lib,
   isDarwin,
+  dotfilesPaths,
   ...
 }:
 
 let
-  dataDir =
-    if isDarwin then
-      "${config.home.homeDirectory}/GoogleDrive/local_data_dir"
-    else
-      "${config.home.homeDirectory}/Nextcloud";
+  inherit (dotfilesPaths) dataDir orgDir;
 
   recollHelperPath =
     if isDarwin then
@@ -19,14 +16,21 @@ let
     else
       "";
 
-  recollPythonPath = "${pkgs.recoll}/${pkgs.python3.sitePackages}";
+  recoll = pkgs.recoll.overrideAttrs (old: {
+    qtWrapperArgs = old.qtWrapperArgs ++ [
+      "--prefix"
+      "PYTHONPATH"
+      ":"
+      "${placeholder "out"}/${pkgs.python3.sitePackages}"
+    ];
+  });
 in
 {
-  home.packages = [ pkgs.recoll ];
+  home.packages = [ recoll ];
 
   xdg.configFile."recoll/recoll.conf" = {
     text = ''
-      topdirs = ${dataDir}/book ${dataDir}/orgnotes ${dataDir}/documents ${dataDir}/zotero
+      topdirs = ${dataDir}/book ${orgDir} ${dataDir}/documents ${dataDir}/zotero
       ${recollHelperPath}
       noContentSuffixes+ = .bib .zip .iso .img
       underscoreasletter = true
@@ -41,7 +45,6 @@ in
   programs.zsh.envExtra = lib.mkAfter ''
     # recoll
     export RECOLL_CONFDIR="${config.xdg.configHome}/recoll"
-    export RECOLL_DATADIR="${pkgs.recoll}/share/recoll"
-    export PYTHONPATH="${recollPythonPath}:''${PYTHONPATH:-}"
+    export RECOLL_DATADIR="${recoll}/share/recoll"
   '';
 }

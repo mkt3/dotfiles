@@ -27,11 +27,6 @@ in
     ping = "echo -e 'If you want to ping, consider using \"nc -zv <host> <port>\" to check specific service availability instead.'; false";
   };
 
-  programs.zsh.envExtra = lib.mkAfter ''
-    # gtrash
-    GTRASH_PUT_RM_MODE="true"
-  '';
-
   systemd.user.services.gtrash-prune = lib.mkIf isLinux {
     Unit.Description = "Prune trash older than seven days";
     Service = {

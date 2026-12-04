@@ -101,7 +101,7 @@ in
        # source command override technique
        function source {
          ensure_zcompiled "$1"
-         builtin source "$1"
+         builtin source "$@"
        }
 
        function ensure_zcompiled {
@@ -116,15 +116,16 @@ in
          local compiled="$1.zwc"
 
          local src_mtime compiled_mtime
+         local -a src_stat compiled_stat
 
-          zstat -L -A src_stat +mtime "$src" || return 0
+         zstat -L -A src_stat +mtime "$src" || return 0
          src_mtime=$src_stat[1]
 
-           if [[ -e "$compiled" ]]; then
-             zstat -A compiled_stat +mtime "$compiled" || return 0
-             compiled_mtime=$compiled_stat[1]
-           else
-             compiled_mtime=0
+         if [[ -e "$compiled" ]]; then
+           zstat -A compiled_stat +mtime "$compiled" || return 0
+           compiled_mtime=$compiled_stat[1]
+         else
+           compiled_mtime=0
          fi
 
          if (( src_mtime > compiled_mtime )); then
@@ -133,34 +134,29 @@ in
          fi
        }
 
-       # sheldon cache technique
-       sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
-       sheldon_toml="${config.xdg.configHome}/sheldon/plugins.toml"
-
-       local toml_mtime cache_mtime
-
-       if zstat -L -A toml_stat +mtime "$sheldon_toml"; then
-         toml_mtime=$toml_stat[1]
-       else
-         toml_mtime=0
-       fi
-
-       if [[ -r "$sheldon_cache" ]] && zstat -L -A cache_stat +mtime "$sheldon_cache"; then
-         cache_mtime=$cache_stat[1]
-       else
-         cache_mtime=0
-       fi
-
-       if (( toml_mtime > cache_mtime )); then
-         sheldon source > "$sheldon_cache"
+      sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
+      sheldon_header="# ${builtins.hashFile "sha256" ./plugins.toml} ${pkgs.sheldon.version}"
+      if { [[ -s "$sheldon_cache" ]] && IFS= read -r cached_header < "$sheldon_cache" &&
+           [[ "$cached_header" == "$sheldon_header" ]]; } || (
+        init=$(sheldon source) && [[ -n "$init" ]] || exit 1
+        tmp=$(mktemp "$sheldon_cache.XXXXXX") || exit 1
+        trap 'rm -f -- "$tmp"' EXIT
+        print -rl -- "$sheldon_header" "$init" > "$tmp" &&
+          rm -f -- "$sheldon_cache.zwc" &&
+          mv -f -- "$tmp" "$sheldon_cache"
+      ); then
+        source "$sheldon_cache"
       fi
+      unset sheldon_cache sheldon_header cached_header
 
-      source "$sheldon_cache"
-      unset sheldon_cache sheldon_toml toml_mtime cache_mtime toml_stat cache_stat
-
-       source "${config.xdg.configHome}/zsh/no_defer.zsh"
-       zsh-defer source "${config.xdg.configHome}/zsh/defer.zsh"
-       zsh-defer unfunction source
+      source "${config.xdg.configHome}/zsh/no_defer.zsh"
+      if (( $+functions[zsh-defer] )); then
+        zsh-defer source "${config.xdg.configHome}/zsh/defer.zsh"
+        zsh-defer unfunction source
+      else
+        source "${config.xdg.configHome}/zsh/defer.zsh"
+        unfunction source
+      fi
     '';
 
     history = {
@@ -174,10 +170,10 @@ in
       expireDuplicatesFirst = true;
       extended = true;
       ignorePatterns = [
-        "*TOKEN*=* *"
-        "*KEY*=* *"
-        "*SECRET*=* *"
-        "*PASSWORD*=* *"
+        "*TOKEN*=*"
+        "*KEY*=*"
+        "*SECRET*=*"
+        "*PASSWORD*=*"
         "*Authorization:*"
         "*authorization:*"
         "*--token *"
@@ -192,6 +188,10 @@ in
       ];
     };
 
+    siteFunctions.wea = ''
+      curl -H "Accept-Language: ${commonLanguage}" --compressed "https://wttr.in/''${1:-Tokyo}"
+    '';
+
     shellAliases = {
       wget = "wget --hsts-file=\"${config.xdg.cacheHome}/wget-hsts\"";
       sudo = "TERM=xterm-256color sudo";
@@ -199,16 +199,10 @@ in
       cp = "cp -i";
       mv = "mv -i";
       history = "history -i";
-      wea = "(){ curl -H \"Accept-Language: ${commonLanguage}\" -t-compressed \"wttr.in/\${1:-Tokyo}\" }";
     }
     // lib.optionalAttrs isLinux {
       open = "xdg-open";
     };
-  };
-
-  home.file.".local/bin/tmux_session.sh" = {
-    text = builtins.readFile ./tmux_session.sh;
-    executable = true;
   };
 
   xdg.configFile = {
