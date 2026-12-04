@@ -1,6 +1,7 @@
 import AppKit
 
 final class Reminder: NSObject {
+    private let snoozeMinutes = 5
     private let taskFile: URL
     private var windows: [NSPanel] = []
     private var showAfter: Date?
@@ -31,7 +32,7 @@ final class Reminder: NSObject {
     }
 
     @objc func snooze() {
-        showAfter = Date().addingTimeInterval(300)
+        showAfter = Date().addingTimeInterval(TimeInterval(snoozeMinutes * 60))
         hide()
     }
 
@@ -52,7 +53,7 @@ final class Reminder: NSObject {
         let title = NSTextField(labelWithString: "作業タスクが未設定です")
         title.textColor = .white
         title.font = .systemFont(ofSize: 32, weight: .semibold)
-        let button = NSButton(title: "5分間閉じる", target: self, action: #selector(snooze))
+        let button = NSButton(title: "\(snoozeMinutes)分間閉じる", target: self, action: #selector(snooze))
         let stack = NSStackView(views: [title, button])
         stack.orientation = .vertical
         stack.spacing = 20
