@@ -96,9 +96,7 @@ function _time_and_date_precmd() {
     local duration=$(( timer_end - TIMER_START ))
 
     if [[ -n "$TIMER_START" && "$duration" -gt 300 ]]; then
-        local current_time=$(date +"%Y-%m-%d %H:%M:%S")
-        local formatted_duration=$(format_duration $duration)
-        printf "\nCommand finished at %s, took %s\n" "$current_time" "$formatted_duration"
+        print -P -- "\nCommand finished at %D{%Y-%m-%d %H:%M:%S}, took $(format_duration "$duration")"
     fi
 
     TIMER_START=""

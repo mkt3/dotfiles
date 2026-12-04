@@ -1,7 +1,7 @@
 {
   lib,
   pkgs,
-  os,
+  isDarwin,
   dotfilesPaths,
   ...
 }:
@@ -61,7 +61,7 @@ let
   };
 
   settings = lib.recursiveUpdate commonSettings (
-    if os == "darwin" then
+    if isDarwin then
       {
         providers = {
           clipboard.entrypoints.history.shortcut = "control+Y";
@@ -77,10 +77,10 @@ let
   );
 in
 {
-  home.packages = lib.mkIf (os == "darwin") [ pkgs.vicinae ];
+  home.packages = lib.mkIf isDarwin [ pkgs.vicinae ];
 
   # Home Manager's Vicinae module provides the Linux-only systemd integration.
-  programs.vicinae = lib.mkIf (os != "darwin") {
+  programs.vicinae = lib.mkIf (!isDarwin) {
     enable = true;
     systemd = {
       enable = true;
@@ -91,7 +91,7 @@ in
 
   # Vicinae is installed as a Nix package on macOS, where the Home Manager
   # module is unavailable. Render the same settings definition directly.
-  xdg.configFile."vicinae/settings.json" = lib.mkIf (os == "darwin") {
+  xdg.configFile."vicinae/settings.json" = lib.mkIf isDarwin {
     text = builtins.toJSON settings;
   };
 }
