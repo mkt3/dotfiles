@@ -2074,16 +2074,21 @@ The default tab name uses the buffer name."
          (org-hugo-base-dir my:d:org-hugo)
          (org-hugo-default-section-directory "posts")
          :config
+         (defun my:org-hugo-insert-keyword-after-draft (draft-position keyword value)
+           "Insert KEYWORD with VALUE on a new line after the draft directive."
+           (goto-char draft-position)
+           (forward-line)
+           (unless (bolp) (insert "\n"))
+           (insert "#+" keyword ": " value "\n"))
+
          (defun my:org-hugo-set-bundle-and-export-file-name (draft-position)
            "Set the Hugo bundle from the ID and determine export file name based on #+lang."
            (goto-char (point-min))
            ;; Set hugo_bundle from ID if not already present
            (unless (re-search-forward "^#\\+hugo_bundle:" nil t)
              (when (re-search-forward ":ID: +\\([a-zA-Z0-9-]+\\)" nil t)
-               (let ((id (match-string 1)))
-                 (goto-char draft-position)
-                 (forward-line)
-                 (insert (concat "#+hugo_bundle: " id "\n")))))
+               (my:org-hugo-insert-keyword-after-draft
+                draft-position "hugo_bundle" (match-string 1))))
            ;; Set export_file_name based on lang
            (goto-char (point-min))
            (let ((export-file-name "index.en.md")) ;; Default to English
@@ -2092,9 +2097,8 @@ The default tab name uses the buffer name."
              (goto-char (point-min))
              (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
                  (replace-match (concat "#+export_file_name: " export-file-name) t t)
-               (goto-char draft-position)
-               (forward-line)
-               (insert (concat "#+export_file_name: " export-file-name "\n")))))
+               (my:org-hugo-insert-keyword-after-draft
+                draft-position "export_file_name" export-file-name))))
          (defun my:org-hugo-replace-last-modified ()
            "Replace all '#+last_modified:' with '#+hugo_lastmod:' safely."
            (save-excursion

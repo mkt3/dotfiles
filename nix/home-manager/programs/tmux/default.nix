@@ -5,6 +5,7 @@
   ...
 }:
 let
+  statusInterval = "5";
   popup = "popup -w90% -h90%";
   nord = import ../nord/palette.nix;
   tmuxSession = pkgs.writeShellApplication {
@@ -94,7 +95,7 @@ in
 
       # status
       set -g status-position top
-      set -g status-interval 5
+      set -g status-interval ${statusInterval}
 
       ## ヴィジュアルノーティフィケーションを無効にする
       setw -g monitor-activity off
@@ -123,7 +124,7 @@ in
       set-option -g popup-style "bg=${nord.background},fg=${nord.text}"
       set-option -g popup-border-style "bg=${nord.background},fg=${nord.muted}"
       set-option -g status-left "#[fg=${nord.background},bg=${nord.accent},bold] #h:#[fg=${nord.background},bg=${nord.accent},nobold]#S #[fg=${nord.accent},bg=${nord.background},nobold,noitalics,nounderscore]"
-      set-option -g status-right "#[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]#[fg=${nord.text},bg=${nord.selection}] #(tmux-mem-cpu-load --interval 5 -a 1  -g 0) "
+      set-option -g status-right "#[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]#[fg=${nord.text},bg=${nord.selection}] #(tmux-mem-cpu-load --interval ${statusInterval} -a 1  -g 0) "
       set-option -g window-status-format "#[fg=${nord.background},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#I #[fg=${nord.text},bg=${nord.selection},nobold,noitalics,nounderscore] #[fg=${nord.text},bg=${nord.selection}]#W #{?window_zoomed_flag, ,} #[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-current-format "#[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#I #[fg=${nord.background},bg=${nord.accent},nobold,noitalics,nounderscore] #[fg=${nord.background},bg=${nord.accent}]#W #{?window_zoomed_flag, ,} #[fg=${nord.accent},bg=${nord.background},nobold,noitalics,nounderscore]"
       set-option -g window-status-separator ""
