@@ -3,6 +3,10 @@ REPO_DIR := $(shell CDPATH='' cd -- "$$(dirname -- "$(lastword $(MAKEFILE_LIST))
 RESULTS_DIR := $(REPO_DIR)/results
 TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
+# Make splits target and prerequisite names on unescaped spaces.
+empty :=
+space := $(empty) $(empty)
+ENV_FILE_TARGET := $(subst $(space),\ ,$(ENV_FILE))
 NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
 LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1
@@ -31,11 +35,11 @@ help:
 		"make reset-env  Remove saved host, development, and GUI choices"
 
 .PHONY: create_env_file
-create_env_file:
-	@if [ ! -f "$(ENV_FILE)" ]; then \
-		mkdir -p "$(RESULTS_DIR)" && \
-		/usr/bin/env bash "$(REPO_DIR)/scripts/setup_env.sh"; \
-	fi
+create_env_file: $(ENV_FILE_TARGET)
+
+$(ENV_FILE_TARGET):
+	@mkdir -p "$$(dirname -- "$@")"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/setup_env.sh"
 
 .PHONY: setup_env
 setup_env: create_env_file
