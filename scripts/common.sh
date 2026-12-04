@@ -8,9 +8,6 @@ common_script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=/dev/null
 . "${common_script_dir}/logging.sh"
 
-# shellcheck disable=SC2034
-NIX_CMD=(nix)
-
 # XDG Base Directory Specification
 XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-${HOME}/.config}
 

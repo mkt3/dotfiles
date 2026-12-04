@@ -18,8 +18,6 @@ export GUI_ENV="y"
 export NIX_PLATFORM_OVERRIDE="x86_64-linux"
 export USER="${USER:-attic-cache-builder}"
 
-NIX_CMD=(nix)
-
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/common.sh"
 # shellcheck source=/dev/null
@@ -32,7 +30,7 @@ info "Updating nvfetcher sources for the cache builder"
 if command -v nvfetcher > /dev/null 2>&1; then
     nvfetcher_command=(nvfetcher)
 else
-    nvfetcher_command=("${NIX_CMD[@]}" run github:berberman/nvfetcher --)
+    nvfetcher_command=(nix run github:berberman/nvfetcher --)
 fi
 "${nvfetcher_command[@]}" \
     -c "${REPO_DIR}/nix/nvfetcher.toml" \
@@ -43,5 +41,5 @@ write_synthetic_nixos_hardware_config "$hardware_config"
 export NIXOS_HARDWARE_CONFIG_OVERRIDE="$hardware_config"
 
 pre_setup_nix
-"${NIX_CMD[@]}" flake update --flake "path:${XDG_CONFIG_HOME}/nix"
+nix flake update --flake "path:${XDG_CONFIG_HOME}/nix"
 sync_flake_lock_to_repo "${XDG_CONFIG_HOME}/nix/flake.lock"

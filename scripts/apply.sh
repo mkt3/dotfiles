@@ -27,7 +27,7 @@ run_nh() {
 
 run_nixpkgs_nh() {
     run_with_nh_environment \
-        "${NIX_CMD[@]}" run nixpkgs#nh -- "$@"
+        nix run nixpkgs#nh -- "$@"
 }
 
 run_available_nh() {
@@ -51,7 +51,7 @@ install_apt_packages() {
         APT_PACKAGES_NIX="${REPO_DIR}/nix/apt-packages.nix" \
         DEV_ENV="${DEV_ENV:-n}" \
         GUI_ENV="${GUI_ENV:-n}" \
-        "${NIX_CMD[@]}" eval --impure --raw --expr '
+        nix eval --impure --raw --expr '
           import (builtins.getEnv "APT_PACKAGES_NIX") {
             isDev = builtins.getEnv "DEV_ENV" == "y";
             isGUI = builtins.getEnv "GUI_ENV" == "y";

@@ -2,10 +2,6 @@
 
 set -euo pipefail
 
-if ! declare -p NIX_CMD >/dev/null 2>&1; then
-    NIX_CMD=(nix)
-fi
-
 log_nix_github_token_status() {
     if [ "${NIX_GITHUB_TOKEN_LOG:-y}" = "y" ]; then
         info "$1"
@@ -183,7 +179,7 @@ write_host_json() {
         HOST_CONFIG_HOME="$HOME" \
         HOST_CONFIG_IS_GUI="$is_gui" \
         HOST_CONFIG_IS_DEV="$is_dev" \
-        "${NIX_CMD[@]}" eval --impure --json --expr '
+        nix eval --impure --json --expr '
           {
             platform = builtins.getEnv "HOST_CONFIG_PLATFORM";
             os = builtins.getEnv "HOST_CONFIG_OS";

@@ -34,7 +34,7 @@ fi
 pre_setup_nix
 flake_ref="path:${XDG_CONFIG_HOME}/nix"
 if [ "${SKIP_FLAKE_SHOW:-n}" != "y" ]; then
-    "${NIX_CMD[@]}" flake show "$flake_ref"
+    nix flake show "$flake_ref"
 fi
 
 case "$DISTRO" in
@@ -50,10 +50,10 @@ case "$DISTRO" in
 esac
 
 if [ -n "${BUILD_OUTPUT_FILE:-}" ]; then
-    "${NIX_CMD[@]}" build \
+    nix build \
         "${flake_ref}#${configuration_attr}" \
         --no-link \
         --print-out-paths > "$BUILD_OUTPUT_FILE"
 else
-    "${NIX_CMD[@]}" eval --raw "${flake_ref}#${configuration_attr}.drvPath"
+    nix eval --raw "${flake_ref}#${configuration_attr}.drvPath"
 fi
