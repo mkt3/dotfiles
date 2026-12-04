@@ -1,7 +1,7 @@
 % find
 
 # Find all files in a directory and count them
-find <path> -type f | wc -l
+find "<path>" -type f -print0 | LC_ALL=C tr -cd '\000' | wc -c
 
 # Find all directories
 find <path> -type d
