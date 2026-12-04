@@ -9,8 +9,11 @@ ssh-keygen -t rsa -b 4096
 # Import my public key
 wget -O - https://github.com/mkt3.keys >> ~/.ssh/authorized_keys
 
-# Remove key from known_hosts
-ssh-keygen -R '[<hostname>]':<port>
+# Remove a host key from known_hosts (default SSH port)
+ssh-keygen -R "<hostname>"
+
+# Remove a host key from known_hosts (non-default SSH port)
+ssh-keygen -R "[<hostname>]:<port>"
 
 # Scp with rsync
 rsync -avh --stats --info=progress2 -e 'ssh' <source> <destination>
