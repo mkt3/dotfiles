@@ -13,7 +13,7 @@ if ! command -v omniwmctl >/dev/null 2>&1 || \
   exit 0
 fi
 
-workspace="$(jq -r --arg item "$NAME" '.[] | select(.item == $item) | .rawName' "$STATE_FILE" 2>/dev/null | head -n 1)"
+workspace="$(jq -r --arg item "$NAME" 'first(.[] | select(.item == $item) | .rawName)' "$STATE_FILE" 2>/dev/null)"
 [ -n "$workspace" ] || exit 0
 
 # focus-name accepts a raw workspace ID or an unambiguous configured name.
