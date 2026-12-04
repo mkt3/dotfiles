@@ -30,8 +30,12 @@ ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg_bold[green]%}✔ "
 github = 'marlonrichert/zsh-autocomplete'
 hooks.pre = 'bindkey -e'
 hooks.post = '''
-bindkey '\t' menu-select \"$terminfo[kcbt]\" menu-select
-bindkey -M menuselect '\t' menu-complete \"$terminfo[kcbt]\" reverse-menu-complete
+bindkey '\t' menu-select
+bindkey -M menuselect '\t' menu-complete
+if [[ -n $terminfo[kcbt] ]]; then
+  bindkey "$terminfo[kcbt]" menu-select
+  bindkey -M menuselect "$terminfo[kcbt]" reverse-menu-complete
+fi
 bindkey '^N' history-beginning-search-forward
 bindkey '^P' history-beginning-search-backward
 bindkey -M emacs '^R' fzf-history-widget

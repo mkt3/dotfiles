@@ -32,12 +32,16 @@ sketchybar --default icon.font="Hack Nerd Font:Bold:17.0"       \
                      icon.padding_right=2
 
 ##### Adding Left Items #####
+separator_style=(
+  icon="│"
+  icon.color="$NORD_POLAR_NIGHT_LIGHT"
+  icon.padding_left=7
+  icon.padding_right=7
+  label.drawing=off
+)
+
 sketchybar --add item workspace_separator left                     \
-           --set workspace_separator icon="│"                   \
-                                     icon.color="$NORD_POLAR_NIGHT_LIGHT" \
-                                     icon.padding_left=7           \
-                                     icon.padding_right=7          \
-                                     label.drawing=off             \
+           --set workspace_separator "${separator_style[@]}"       \
                                                                     \
            --add event org_clock_change                            \
            --add item task left                                    \
@@ -45,11 +49,7 @@ sketchybar --add item workspace_separator left                     \
            --subscribe task org_clock_change                       \
                                                                     \
            --add item task_separator left                          \
-           --set task_separator icon="│"                        \
-                                icon.color="$NORD_POLAR_NIGHT_LIGHT" \
-                                icon.padding_left=7                \
-                                icon.padding_right=7               \
-                                label.drawing=off                  \
+           --set task_separator "${separator_style[@]}"            \
                                                                     \
            --add item front_app left                               \
            --set front_app       script="$PLUGIN_DIR/front_app.sh" \
