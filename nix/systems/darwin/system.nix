@@ -32,11 +32,6 @@ in
 
     defaults = {
       menuExtraClock.Show24Hour = true;
-      NSGlobalDomain.AppleShowAllExtensions = true;
-      NSGlobalDomain.InitialKeyRepeat = 15;
-      NSGlobalDomain.KeyRepeat = 2;
-      NSGlobalDomain.AppleKeyboardUIMode = 3;
-      NSGlobalDomain."com.apple.trackpad.scaling" = 3.0;
       trackpad.Clicking = true;
       trackpad.TrackpadThreeFingerDrag = true;
 
@@ -56,19 +51,27 @@ in
         Sound = true;
       };
 
-      NSGlobalDomain.NSNavPanelExpandedStateForSaveMode = true;
-      NSGlobalDomain.NSAutomaticSpellingCorrectionEnabled = false;
-      NSGlobalDomain.NSAutomaticCapitalizationEnabled = false;
-      NSGlobalDomain.NSAutomaticQuoteSubstitutionEnabled = false;
-      NSGlobalDomain.NSAutomaticDashSubstitutionEnabled = false;
-      NSGlobalDomain.NSAutomaticPeriodSubstitutionEnabled = false;
-      NSGlobalDomain.NSAutomaticWindowAnimationsEnabled = false;
+      NSGlobalDomain = {
+        AppleShowAllExtensions = true;
+        InitialKeyRepeat = 15;
+        KeyRepeat = 2;
+        AppleKeyboardUIMode = 3;
+        "com.apple.trackpad.scaling" = 3.0;
 
-      NSGlobalDomain.AppleMeasurementUnits = "Centimeters";
-      NSGlobalDomain.AppleMetricUnits = 1;
-      NSGlobalDomain.AppleTemperatureUnit = "Celsius";
+        NSNavPanelExpandedStateForSaveMode = true;
+        NSAutomaticSpellingCorrectionEnabled = false;
+        NSAutomaticCapitalizationEnabled = false;
+        NSAutomaticQuoteSubstitutionEnabled = false;
+        NSAutomaticDashSubstitutionEnabled = false;
+        NSAutomaticPeriodSubstitutionEnabled = false;
+        NSAutomaticWindowAnimationsEnabled = false;
 
-      NSGlobalDomain._HIHideMenuBar = true;
+        AppleMeasurementUnits = "Centimeters";
+        AppleMetricUnits = 1;
+        AppleTemperatureUnit = "Celsius";
+
+        _HIHideMenuBar = true;
+      };
 
       # universalaccess.reduceTransparency = true;
 

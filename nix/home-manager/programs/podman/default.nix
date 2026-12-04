@@ -1,4 +1,7 @@
 { ... }:
+let
+  localRegistry = "localhost:5000";
+in
 {
   services.podman = {
     enable = true;
@@ -8,7 +11,7 @@
       policy = {
         default = [ { type = "reject"; } ];
         transports = {
-          docker."localhost:5000" = [ { type = "insecureAcceptAnything"; } ];
+          docker.${localRegistry} = [ { type = "insecureAcceptAnything"; } ];
           "docker-archive"."" = [ { type = "insecureAcceptAnything"; } ];
           "containers-storage"."" = [ { type = "insecureAcceptAnything"; } ];
         };
@@ -16,7 +19,7 @@
 
       registries.registry = [
         {
-          location = "localhost:5000";
+          location = localRegistry;
           insecure = true;
         }
       ];
