@@ -1213,14 +1213,14 @@ The default tab name uses the buffer name."
     #+begin_src emacs-lisp
       (use-package make-mode
         :ensure nil
-        :mode ("Makefile\\'" . makefile-mode)
+        :mode ("\\(?:\\`\\|/\\)Makefile\\'" . makefile-mode)
         :hook (makefile-mode-hook . my:set-tab-width-to-four))
     #+end_src
 *** Justfile
     #+begin_src emacs-lisp
       (use-package just-ts-mode
         :ensure t
-        :mode ("\\justfile\\'" . just-ts-mode)
+        :mode ("\\(?:\\`\\|/\\)\\.?[Jj]ustfile\\'" . just-ts-mode)
         :hook (just-ts-mode-hook . my:set-tab-width-to-four))
     #+end_src
 
@@ -2294,9 +2294,7 @@ The default tab name uses the buffer name."
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."
         (delete-dups
-         (apply #'append
-                (mapcar #'my:ssh-config-hosts
-                        '("~/.ssh/config" "~/.ssh/extra_config")))))
+         (mapcan #'my:ssh-config-hosts '("~/.ssh/config" "~/.ssh/extra_config"))))
 
       (defun my:find-ssh-file ()
         "Select an SSH host, then visit a file below its home directory."
