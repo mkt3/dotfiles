@@ -10,10 +10,22 @@ enum Context: String, CaseIterable {
     case finder, slack, macskk
 }
 
-let excludedApps: Set<String> = ["com.github.wez.wezterm", "org.gnu.Emacs", "com.apple.Terminal"]
-let officeApps: Set<String> = ["com.microsoft.Excel", "com.microsoft.Powerpoint", "com.microsoft.Word"]
 let vicinaeApps = ["com.vicinaehq.Vicinae", "com.vicinae.Vicinae"]
-let escapeApps = Set(["com.tinyspeck.slackmacgap", "com.vivaldi.Vivaldi"] + vicinaeApps)
+let appContexts: [String: Set<Context>] = {
+    var contexts: [String: Set<Context>] = [
+        "com.github.wez.wezterm": [.excluded],
+        "org.gnu.Emacs": [.excluded],
+        "com.apple.Terminal": [.excluded],
+        "com.microsoft.Excel": [.office],
+        "com.microsoft.Powerpoint": [.office, .powerpoint],
+        "com.microsoft.Word": [.office],
+        "com.tinyspeck.slackmacgap": [.ctrlGApp, .slack],
+        "com.vivaldi.Vivaldi": [.ctrlGApp],
+        "com.apple.finder": [.finder],
+    ]
+    for app in vicinaeApps { contexts[app] = [.ctrlGApp] }
+    return contexts
+}()
 let macSKKPrefix = "net.mtgto.inputmethod.macSKK."
 let macSKKModes: Set<String> = ["ascii", "hiragana", "katakana", "hankaku", "eisu"]
 
@@ -44,12 +56,7 @@ func currentContext(for app: String?) -> Set<Context> {
     var active: Set<Context> = []
     if let app = app {
         active.insert(.contextReady)
-        if excludedApps.contains(app) { active.insert(.excluded) }
-        if officeApps.contains(app) { active.insert(.office) }
-        if app == "com.microsoft.Powerpoint" { active.insert(.powerpoint) }
-        if escapeApps.contains(app) { active.insert(.ctrlGApp) }
-        if app == "com.apple.finder" { active.insert(.finder) }
-        if app == "com.tinyspeck.slackmacgap" { active.insert(.slack) }
+        active.formUnion(appContexts[app] ?? [])
     }
     if let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
        let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) {

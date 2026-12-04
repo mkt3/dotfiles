@@ -18,12 +18,12 @@ let
     "nix"
     "nix-hm"
   ];
-  allowedMethods = moduleMethods ++ [
-    "apt"
+  darwinMethods = [
     "brew"
     "cask"
     "mas"
   ];
+  allowedMethods = moduleMethods ++ [ "apt" ] ++ darwinMethods;
   allowedEntryKeys = [
     "name"
     "method"
@@ -70,12 +70,7 @@ let
         ) "${label} entry '${name}' uses kind 'module' with unsupported method ${methodName}")
         (ensure (method != "apt" || source == "ubuntu") "${label} entry '${name}' uses apt outside ubuntu")
         (ensure (
-          !(contains method [
-            "brew"
-            "cask"
-            "mas"
-          ])
-          || source == "darwin"
+          !(contains method darwinMethods) || source == "darwin"
         ) "${label} entry '${name}' uses ${methodName} outside darwin")
         (ensure (
           method != "mas" || (entry ? id && builtins.isInt entry.id && entry.id > 0)
