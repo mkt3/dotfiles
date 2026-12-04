@@ -21,10 +21,6 @@ run_with_nh_environment() {
         "$@"
 }
 
-run_nh() {
-    run_with_nh_environment nh "$@"
-}
-
 run_nixpkgs_nh() {
     run_with_nh_environment \
         nix run nixpkgs#nh -- "$@"
@@ -32,7 +28,7 @@ run_nixpkgs_nh() {
 
 run_available_nh() {
     if command -v nh >/dev/null 2>&1; then
-        run_nh "$@"
+        run_with_nh_environment nh "$@"
     else
         run_nixpkgs_nh "$@"
     fi
