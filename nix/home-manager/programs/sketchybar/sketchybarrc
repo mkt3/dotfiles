@@ -66,35 +66,19 @@ sketchybar --add item clock right                              \
            --set clock   update_freq=10                        \
                          icon=                                \
                          script="$PLUGIN_DIR/clock.sh"         \
-                         label.padding_left=2                  \
-                         icon.padding_right=2                  \
-                         icon.padding_left=2                   \
-                         label.padding_right=2                 \
                                                                \
            --add item volume right                             \
            --set volume  script="$PLUGIN_DIR/volume.sh"        \
-                         label.padding_left=2                  \
-                         icon.padding_right=2                  \
-                         icon.padding_left=2                   \
-                         label.padding_right=2                 \
            --subscribe volume volume_change                    \
                                                                \
            --add item battery right                            \
            --set battery script="$PLUGIN_DIR/battery.sh"       \
                          update_freq=120                       \
-                         label.padding_left=2                  \
-                         icon.padding_right=2                  \
-                         icon.padding_left=2                   \
-                         label.padding_right=2                 \
            --subscribe battery system_woke power_source_change \
                                                                \
            --add item network right                            \
            --set network script="$PLUGIN_DIR/network.sh"       \
                          update_freq=10                        \
-                         label.padding_left=2                  \
-                         icon.padding_right=2                  \
-                         icon.padding_left=2                   \
-                         label.padding_right=2                 \
            --subscribe network wifi_change
 # sketchybar --hotload on
 sketchybar --update
