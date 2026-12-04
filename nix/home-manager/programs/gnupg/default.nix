@@ -52,14 +52,11 @@ in
         pkgs.pinentry-curses;
   };
 
-  programs.zsh.envExtra = lib.mkAfter (
-    lib.concatStringsSep "\n" ([
-      "# GnuPG"
-      "# default value is ~/.gnupg. If use non-default GnuPG Home directory, need to edit all socket files."
-      "export GNUPGHOME=\"${config.home.homeDirectory}/.gnupg\""
-    ])
-    + "\n"
-  );
+  programs.zsh.envExtra = lib.mkAfter ''
+    # GnuPG
+    # default value is ~/.gnupg. If use non-default GnuPG Home directory, need to edit all socket files.
+    export GNUPGHOME="${config.home.homeDirectory}/.gnupg"
+  '';
 
   home.activation = lib.optionalAttrs disableLocalAgent {
     maskGpgAgent = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

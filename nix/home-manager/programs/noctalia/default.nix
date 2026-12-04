@@ -1,9 +1,9 @@
 {
-  config,
+  dotfilesPaths,
   ...
 }:
 let
-  wallpaperDir = "${config.home.homeDirectory}/Nextcloud/Picture/wallpaper";
+  wallpaperDir = "${dotfilesPaths.dataDir}/Picture/wallpaper";
   wallpaperPath = "${wallpaperDir}/nord.png";
 in
 {
@@ -58,7 +58,7 @@ in
       };
 
       shell = {
-        avatar_path = "${config.home.homeDirectory}/Nextcloud/Picture/icon/portrait.png";
+        avatar_path = "${dotfilesPaths.dataDir}/Picture/icon/portrait.png";
         font_family = "Noto Sans CJK JP";
         settings_show_advanced = true;
       };

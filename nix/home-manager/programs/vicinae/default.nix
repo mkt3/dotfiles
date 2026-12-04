@@ -2,7 +2,7 @@
   lib,
   pkgs,
   os,
-  homeDirectory,
+  dotfilesPaths,
   ...
 }:
 let
@@ -66,7 +66,7 @@ let
         providers = {
           clipboard.entrypoints.history.shortcut = "control+Y";
           scripts.preferences.customDirs = [
-            "${homeDirectory}/GoogleDrive/local_data_dir/personal_config/wireguard"
+            "${dotfilesPaths.dataDir}/personal_config/wireguard"
           ];
         };
       }
