@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-TASK_FILE="${XDG_STATE_HOME:-${HOME}/.local/state}/emacs/org-clock-current-task.txt"
+TASK_FILE=@TASK_FILE@
 TASK=$(cat "$TASK_FILE" 2>/dev/null || true)
 
 if [[ "$TASK" != "" ]]; then

@@ -20,6 +20,10 @@ let
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
   };
+  taskFile = "${config.xdg.stateHome}/emacs/org-clock-current-task.txt";
+  taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {
+    TASK_FILE = lib.escapeShellArg taskFile;
+  };
   taskReminder = pkgs.runCommand "org-task-reminder" { nativeBuildInputs = [ pkgs.swift ]; } ''
     mkdir -p "$out/bin"
     swiftc -O -module-cache-path "$TMPDIR/swift-cache" ${./task-reminder.swift} -o "$out/bin/org-task-reminder"
@@ -32,6 +36,7 @@ let
     cp -R ${./plugins}/. "$out/plugins/"
     chmod u+w "$out/plugins"
     install -m755 ${networkPlugin} "$out/plugins/network.sh"
+    install -m755 ${taskPlugin} "$out/plugins/org-task.sh"
   '';
 in
 {
@@ -54,7 +59,7 @@ in
     config = {
       ProgramArguments = [
         "${taskReminder}/bin/org-task-reminder"
-        "${config.xdg.stateHome}/emacs/org-clock-current-task.txt"
+        taskFile
       ];
       KeepAlive = true;
       LimitLoadToSessionType = "Aqua";
