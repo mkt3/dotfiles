@@ -595,7 +595,8 @@ common = [{ name = "agent-skills", method = "nix-hm", kind = "module" }]
 
 [claude-code]
 type = "dev"
-common = [{ name = "claude-code", method = "nix-hm", kind = "module" }]
+ubuntu = [{ name = "claude-code", method = "nix-hm", kind = "module" }]
+darwin = [{ name = "claude-code", method = "nix-hm", kind = "module" }]
 
 ### for claude-code
 [nodejs]
