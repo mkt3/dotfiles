@@ -170,10 +170,10 @@ in
       expireDuplicatesFirst = true;
       extended = true;
       ignorePatterns = [
-        "*TOKEN*=* *"
-        "*KEY*=* *"
-        "*SECRET*=* *"
-        "*PASSWORD*=* *"
+        "*TOKEN*=*"
+        "*KEY*=*"
+        "*SECRET*=*"
+        "*PASSWORD*=*"
         "*Authorization:*"
         "*authorization:*"
         "*--token *"
