@@ -188,6 +188,10 @@ in
       ];
     };
 
+    siteFunctions.wea = ''
+      curl -H "Accept-Language: ${commonLanguage}" --compressed "https://wttr.in/''${1:-Tokyo}"
+    '';
+
     shellAliases = {
       wget = "wget --hsts-file=\"${config.xdg.cacheHome}/wget-hsts\"";
       sudo = "TERM=xterm-256color sudo";
@@ -195,7 +199,6 @@ in
       cp = "cp -i";
       mv = "mv -i";
       history = "history -i";
-      wea = "(){ curl -H \"Accept-Language: ${commonLanguage}\" --compressed \"https://wttr.in/\${1:-Tokyo}\" }";
     }
     // lib.optionalAttrs isLinux {
       open = "xdg-open";
