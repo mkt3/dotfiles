@@ -221,8 +221,7 @@ pre_setup_nix() {
     esac
 
     sync_flake_sources "$nix_config_dir" "$nix_main_flake_dir"
-    cp -f "$nix_source_flake" "$nix_main_flake"
-    rm -f "$nix_source_flake"
+    mv -f "$nix_source_flake" "$nix_main_flake"
     if [ -n "$hardware_config" ]; then
         cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
     fi
