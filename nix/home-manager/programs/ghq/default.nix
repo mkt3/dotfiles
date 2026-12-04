@@ -1,14 +1,8 @@
-{ pkgs, config, ... }:
+{ pkgs, dotfilesPaths, ... }:
 {
   home.packages = [ pkgs.ghq ];
 
-  programs.git = {
-    settings = {
-      ghq = {
-        root = "${config.home.homeDirectory}/workspace/ghq";
-      };
-    };
-  };
+  programs.git.settings.ghq.root = dotfilesPaths.ghqRoot;
 
   programs.zsh.siteFunctions.cdp = ''
     local session_path

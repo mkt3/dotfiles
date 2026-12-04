@@ -1,12 +1,19 @@
 { homeDirectory, isDarwin }:
 let
-  repositoryDir = "${homeDirectory}/workspace/ghq/github.com/mkt3";
+  ghqRoot = "${homeDirectory}/workspace/ghq";
+  repositoryDir = "${ghqRoot}/github.com/mkt3";
   skkDictionaryDir = "${repositoryDir}/skk-dict";
   dataDir = "${homeDirectory}/${if isDarwin then "GoogleDrive/local_data_dir" else "Nextcloud"}";
   orgDir = "${dataDir}/orgnotes";
 in
 {
-  inherit dataDir orgDir skkDictionaryDir;
+  inherit
+    ghqRoot
+    dataDir
+    orgDir
+    skkDictionaryDir
+    ;
+  dotfilesDir = "${repositoryDir}/dotfiles";
   skkDictionaryFile = "${skkDictionaryDir}/SKK-JISYO.shared";
   orgRoamDir = "${orgDir}/roam";
   paperNotesDir = "${repositoryDir}/paper-notes";
