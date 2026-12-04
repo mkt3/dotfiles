@@ -30,7 +30,7 @@
     cargoLock."Cargo.lock" = {
       lockFile = ./. + "/sha256-DyPXYTilZvw3XYPZTerdHP2q3uWNXGm2MAXv5BkotNg=/Cargo.lock";
       outputHashes = {
-        
+
       };
     };
   };
@@ -52,10 +52,10 @@
   };
   omniwm = {
     pname = "omniwm";
-    version = "v0.8.0";
+    version = "v0.9.0";
     src = fetchurl {
-      url = "https://github.com/OmniNull/OmniWM/releases/download/v0.8.0/OmniWM-v0.8.0.zip";
-      sha256 = "sha256-b3+z4hHeOoPncrExgAaAyz0g1MY4gRofAhIP0iXwPMc=";
+      url = "https://github.com/OmniNull/OmniWM/releases/download/v0.9.0/OmniWM-v0.9.0.zip";
+      sha256 = "sha256-yASw8mAXBvRs58Ue3xcy1Kjh4R0INDnNnsOZqyqCkVc=";
     };
   };
 }
