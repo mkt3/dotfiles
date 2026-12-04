@@ -1,5 +1,10 @@
 { config, lib, ... }:
 {
+  lib.agentNotify.messages = {
+    Stop = "turn complete";
+    PermissionRequest = "approval required";
+  };
+
   lib.agentNotify.command =
     title: message:
     lib.escapeShellArgs [

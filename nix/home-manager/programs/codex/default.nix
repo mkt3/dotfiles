@@ -15,23 +15,17 @@
       features.hooks = true;
       tui.notifications = false;
       tui.theme = "nord";
-      hooks =
-        lib.mapAttrs
-          (_: message: [
+      hooks = lib.mapAttrs (_: message: [
+        {
+          hooks = [
             {
-              hooks = [
-                {
-                  type = "command";
-                  command = config.lib.agentNotify.command "Codex" message;
-                  timeout = 5;
-                }
-              ];
+              type = "command";
+              command = config.lib.agentNotify.command "Codex" message;
+              timeout = 5;
             }
-          ])
-          {
-            Stop = "turn complete";
-            PermissionRequest = "approval required";
-          };
+          ];
+        }
+      ]) config.lib.agentNotify.messages;
     };
   };
 }
