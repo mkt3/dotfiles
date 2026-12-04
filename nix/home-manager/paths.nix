@@ -5,17 +5,19 @@ let
   skkDictionaryDir = "${repositoryDir}/skk-dict";
   dataDir = "${homeDirectory}/${if isDarwin then "GoogleDrive/local_data_dir" else "Nextcloud"}";
   orgDir = "${dataDir}/orgnotes";
+  orgRoamDir = "${orgDir}/roam";
 in
 {
   inherit
     ghqRoot
     dataDir
     orgDir
+    orgRoamDir
     skkDictionaryDir
     ;
   dotfilesDir = "${repositoryDir}/dotfiles";
   skkDictionaryFile = "${skkDictionaryDir}/SKK-JISYO.shared";
-  orgRoamDir = "${orgDir}/roam";
+  orgRoamPaperDir = "${orgRoamDir}/reference/paper";
   orgClockTaskFileName = "org-clock-current-task.txt";
   paperNotesDir = "${repositoryDir}/paper-notes";
 }

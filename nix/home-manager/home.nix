@@ -56,8 +56,11 @@ in
     lib.hm.dag.entryAfter [ "sharedSKKDictionary" ] ''
       ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
       PATH="${activationPath}:$PATH" \
-        ORG_ROAM_DIR=${lib.escapeShellArg dotfilesPaths.orgRoamDir} \
-        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArg dotfilesPaths.paperNotesDir}
+        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
+          dotfilesPaths.paperNotesDir
+          dotfilesPaths.orgRoamDir
+          dotfilesPaths.orgRoamPaperDir
+        ]}
     ''
   );
 

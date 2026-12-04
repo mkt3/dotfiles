@@ -161,6 +161,7 @@ in
       (defconst my:d:data-dir ${builtins.toJSON dotfilesPaths.dataDir})
       (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})
       (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
+      (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})
       (defconst my:org-clock-task-file-name ${builtins.toJSON dotfilesPaths.orgClockTaskFileName})
       (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotesDir})
     '';

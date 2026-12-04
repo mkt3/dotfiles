@@ -9,9 +9,8 @@
     enable = true;
     package = pkgs.vivaldi;
     commandLineArgs = lib.optionals isLinux [
-      "--enable-features=WebUIDarkMode"
+      "--enable-features=WebUIDarkMode,UseOzonePlatform"
       "--force-dark-mode"
-      "--enable-features=UseOzonePlatform"
       "--ozone-platform=wayland"
       "--enable-wayland-ime"
     ];

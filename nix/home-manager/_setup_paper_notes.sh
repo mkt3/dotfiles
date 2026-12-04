@@ -3,9 +3,10 @@
 set -euo pipefail
 
 paper_notes_dir="$1"
+org_roam_dir="$2"
+paper_link="$3"
 
-if [[ -n "${ORG_ROAM_DIR:-}" && -d "$paper_notes_dir/papers" && -d "$ORG_ROAM_DIR" ]]; then
-  paper_link="$ORG_ROAM_DIR/reference/paper"
+if [[ -d "$paper_notes_dir/papers" && -d "$org_roam_dir" ]]; then
   mkdir -p "${paper_link%/*}"
 
   if [[ -L "$paper_link" ]]; then
