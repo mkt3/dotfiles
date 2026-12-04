@@ -5,6 +5,7 @@ TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
 NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
+LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
 
 .PHONY: all
@@ -70,15 +71,15 @@ install_git_hooks:
 
 .PHONY: apply
 apply:
-	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 _apply
+	+@$(LOCKED_MAKE) _apply
 
 .PHONY: update
 update:
-	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 update_repository
+	+@$(LOCKED_MAKE) update_repository
 
 .PHONY: upgrade
 upgrade:
-	@/usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1 _upgrade
+	+@$(LOCKED_MAKE) _upgrade
 
 .PHONY: _apply _upgrade
 _upgrade: upgrade_steps = update_repository upgrade-nix
