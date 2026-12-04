@@ -6,18 +6,11 @@
   isGUI,
   username,
   homeDirectory,
-  useImmurok,
   nix-index-database,
   nix-mac-app-identity,
   ...
 }:
 let
-  immurokSocket = "/run/immurok/agent.sock";
-  activationAgent =
-    if useImmurok then
-      immurokSocket
-    else
-      "$(${lib.getExe' pkgs.gnupg "gpgconf"} --list-dirs agent-ssh-socket)";
   activationPath = lib.makeBinPath [
     pkgs.coreutils
     pkgs.git
@@ -27,7 +20,7 @@ let
   dotfilesPaths = import ./paths.nix { inherit homeDirectory isDarwin; };
   syncPrivateCheckout = label: repository: checkout: ''
     PATH="${activationPath}:$PATH" \
-      SSH_AUTH_SOCK="${activationAgent}" \
+      SSH_AUTH_SOCK="$(${lib.getExe' pkgs.gnupg "gpgconf"} --list-dirs agent-ssh-socket)" \
       ${lib.getExe pkgs.bash} ${./_sync_private_checkout.sh} ${
         lib.escapeShellArgs [
           label
@@ -42,15 +35,10 @@ in
 
   home = {
     inherit username homeDirectory;
-    sessionVariables.SSH_AUTH_SOCK = lib.mkIf useImmurok immurokSocket;
     stateVersion = "26.05";
     preferXdgDirectories = true;
     extraOutputsToInstall = [ "dev" ];
   };
-
-  # gpg-agent still provides its SSH socket for per-host IdentityAgent settings.
-  sshAuthSock.enable = lib.mkIf useImmurok (lib.mkForce false);
-  systemd.user.sessionVariables.SSH_AUTH_SOCK = lib.mkIf useImmurok immurokSocket;
 
   xdg.enable = true;
 
