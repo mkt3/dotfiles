@@ -12,7 +12,7 @@ in
       jo = "jobs";
       cr = "clusterroles";
       crb = "clusterrolebindings";
-      ro = " roles";
+      ro = "roles";
       rb = "rolebindings";
       np = "networkpolicies";
     };
