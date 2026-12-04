@@ -58,9 +58,11 @@
 
   xdg.configFile."zsh/defer.zsh" = {
     text = ''
-      chpwd() {
-          lsd
+      _lsd_chpwd() {
+        lsd
       }
+      autoload -Uz add-zsh-hook
+      add-zsh-hook chpwd _lsd_chpwd
     '';
   };
 }

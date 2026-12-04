@@ -29,51 +29,6 @@
             group = "git";
           }
         ];
-        # prepend_preloaders = [
-        #   {
-        #     mime = "application/openxmlformats-officedocument.*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/oasis.opendocument.*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/ms-*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/msword";
-        #     run = "office";
-        #   }
-        #   {
-        #     url = "*.docx";
-        #     run = "office";
-        #   }
-        # ];
-        # prepend_previewers = [
-
-        #   {
-        #     mime = "application/openxmlformats-officedocument.*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/oasis.opendocument.*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/ms-*";
-        #     run = "office";
-        #   }
-        #   {
-        #     mime = "application/msword";
-        #     run = "office";
-        #   }
-        #   {
-        #     url = "*.docx";
-        #     run = "office";
-        #   }
-        # ];
       };
     };
 
@@ -137,7 +92,6 @@
           };
         };
       };
-      # office = pkgs.yaziPlugins.office;
     };
 
     keymap = {
