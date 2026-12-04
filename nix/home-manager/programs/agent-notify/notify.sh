@@ -2,7 +2,9 @@
 set -eu
 
 title=${1:-Agent}
-shift || true
+if [ "$#" -gt 0 ]; then
+  shift
+fi
 message=${*:-Hook completed}
 
 host=$(hostname -s 2>/dev/null || hostname 2>/dev/null || printf 'unknown-host')

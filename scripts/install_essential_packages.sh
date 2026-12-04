@@ -19,9 +19,7 @@ install_essential_packages() {
         Darwin)
             install_macos
             ;;
-        Linux)
-            install_linux
-            ;;
+        Linux) ;;
         *)
             echo "${OS} is not supported."
             exit 1
@@ -41,9 +39,5 @@ install_macos() (
         /bin/bash "$installer"
     fi
 )
-
-install_linux() {
-    :
-}
 
 install_essential_packages
