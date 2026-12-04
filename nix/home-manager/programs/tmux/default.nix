@@ -5,6 +5,7 @@
   ...
 }:
 let
+  popup = "popup -w90% -h90%";
   nord = import ../nord/palette.nix;
   tmuxSession = pkgs.writeShellApplication {
     name = "tmux-session";
@@ -99,12 +100,12 @@ in
       setw -g monitor-activity off
       set -g visual-activity off
 
-      bind t popup -w90% -h90% -E btm -b
-      bind b popup -w90% -h90% -E btm
-      bind g popup -w90% -h90% -d '#{pane_current_path}' -E lazygit
-      bind p popup -w90% -h90% -E 'k9s -A'
-      bind o popup -w90% -h90% -E ${config.home.profileDirectory}/bin/tmux-session
-      bind n popup -w90% -h90% -E ${config.home.profileDirectory}/bin/tmux-navi
+      bind t ${popup} -E btm -b
+      bind b ${popup} -E btm
+      bind g ${popup} -d '#{pane_current_path}' -E lazygit
+      bind p ${popup} -E 'k9s -A'
+      bind o ${popup} -E ${config.home.profileDirectory}/bin/tmux-session
+      bind n ${popup} -E ${config.home.profileDirectory}/bin/tmux-navi
 
       set-option -g status-left-length 60
       set-option -g status-right-length 60
