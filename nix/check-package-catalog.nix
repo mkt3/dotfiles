@@ -14,9 +14,11 @@ let
     "dev"
     "gui"
   ];
-  allowedMethods = [
+  moduleMethods = [
     "nix"
     "nix-hm"
+  ];
+  allowedMethods = moduleMethods ++ [
     "apt"
     "brew"
     "cask"
@@ -64,11 +66,7 @@ let
           entry ? kind && builtins.isString entry.kind && contains entry.kind allowedKinds
         ) "${label} entry '${name}' must have kind 'package' or 'module'")
         (ensure (
-          (entry.kind or null) != "module"
-          || contains method [
-            "nix"
-            "nix-hm"
-          ]
+          (entry.kind or null) != "module" || contains method moduleMethods
         ) "${label} entry '${name}' uses kind 'module' with unsupported method ${methodName}")
         (ensure (method != "apt" || source == "ubuntu") "${label} entry '${name}' uses apt outside ubuntu")
         (ensure (
@@ -149,12 +147,7 @@ let
           let
             selected = selectedCatalog os method;
             classificationCheck =
-              if
-                contains method [
-                  "nix"
-                  "nix-hm"
-                ]
-              then
+              if contains method moduleMethods then
                 builtins.deepSeq selected.moduleNames (builtins.deepSeq selected.packageNames true)
               else
                 true;

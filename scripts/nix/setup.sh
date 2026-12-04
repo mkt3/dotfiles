@@ -165,20 +165,17 @@ write_host_json() {
     local host_json="$1"
     local nix_platform="$2"
     local os_name="$3"
-    local host_name="$4"
-    local is_gui="$5"
-    local is_dev="$6"
     local tmp_file=""
 
     tmp_file=$(mktemp "${host_json}.tmp.XXXXXX")
     if env \
         HOST_CONFIG_PLATFORM="$nix_platform" \
         HOST_CONFIG_OS="$os_name" \
-        HOST_CONFIG_HOSTNAME="$host_name" \
+        HOST_CONFIG_HOSTNAME="$HOSTNAME_ENV" \
         HOST_CONFIG_USERNAME="$USER" \
         HOST_CONFIG_HOME="$HOME" \
-        HOST_CONFIG_IS_GUI="$is_gui" \
-        HOST_CONFIG_IS_DEV="$is_dev" \
+        HOST_CONFIG_IS_GUI="$GUI_ENV" \
+        HOST_CONFIG_IS_DEV="$DEV_ENV" \
         nix eval --impure --json --expr '
           {
             platform = builtins.getEnv "HOST_CONFIG_PLATFORM";
@@ -206,7 +203,6 @@ pre_setup_nix() {
     local nix_source_flake="${nix_main_flake_dir}/flake.source.nix"
     local nix_main_flake="${nix_main_flake_dir}/flake.nix"
     local host_json="${nix_main_flake_dir}/host.json"
-    local host_name="$HOSTNAME_ENV"
     local hardware_config=""
     local nix_platform=""
     local os_name=""
@@ -230,7 +226,7 @@ pre_setup_nix() {
     if [ -n "$hardware_config" ]; then
         cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
     fi
-    write_host_json "$host_json" "$nix_platform" "$os_name" "$host_name" "$GUI_ENV" "$DEV_ENV"
+    write_host_json "$host_json" "$nix_platform" "$os_name"
 
     info "Finished pre-setup for nix"
 }
