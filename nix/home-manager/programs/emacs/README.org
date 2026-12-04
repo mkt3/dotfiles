@@ -133,6 +133,8 @@
      (defconst my:d:org-roam-paper (expand-file-name "reference/paper" my:d:org-roam))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))
      (defconst my:f:bib (expand-file-name "references.bib" my:d:paper-notes))
+     (defconst my:f:prodigy-mail-config
+       (expand-file-name "personal_config/emacs/mail/imapnotify.d/prodigy.el" my:d:data-dir))
      (defconst my:d:password-store
        (my:getenv-nonempty "PASSWORD_STORE_DIR"))
      (defconst my:d:org-hugo (my:getenv-nonempty "ORG_HUGO"))
@@ -1766,13 +1768,18 @@ The default tab name uses the buffer name."
                 ("C-c n e" . org-roam-extract-subtree)
                 ("C-c n p" . citar-open))
          :init
+         (defun my:paper-note-buffer-p ()
+           "Return non-nil if the current buffer visits a paper note."
+           (and buffer-file-name
+                (file-directory-p my:d:paper-notes-papers)
+                (file-in-directory-p (file-truename buffer-file-name)
+                                     (file-truename my:d:paper-notes-papers))))
+
          (defun my:load-org-roam-for-current-buffer ()
            "Load Org-roam when the current file participates in its database."
            (when (and buffer-file-name
                       (or (file-in-directory-p buffer-file-name my:d:org-roam)
-                          (and (file-directory-p my:d:paper-notes-papers)
-                               (file-in-directory-p
-                                buffer-file-name my:d:paper-notes-papers))))
+                          (my:paper-note-buffer-p)))
              (require 'org-roam)
              (my:org-roam-setup-buffer)
              (my:paper-note-setup-buffer)))
@@ -1952,13 +1959,6 @@ The default tab name uses the buffer name."
              (my:org-roam-read-only)
              (my:enable-note-time-stamp)
              (add-hook 'before-save-hook #'my:org-roam-update-task-tag nil t)))
-
-         (defun my:paper-note-buffer-p ()
-           "Return non-nil if the current buffer visits a paper note."
-           (and buffer-file-name
-                (file-directory-p my:d:paper-notes-papers)
-                (file-in-directory-p (file-truename buffer-file-name)
-                                     (file-truename my:d:paper-notes-papers))))
 
          (defun my:paper-note-setup-buffer ()
            "Set up buffer-local behavior for paper notes."
@@ -2756,10 +2756,7 @@ The default tab name uses the buffer name."
        :ensure t
        :if (and (display-graphic-p)
                 (executable-find "goimapnotify")
-                (file-readable-p
-                 (expand-file-name
-                  "personal_config/emacs/mail/imapnotify.d/prodigy.el"
-                  my:d:data-dir)))
+                (file-readable-p my:f:prodigy-mail-config))
        :after consult
        :commands (prodigy)
        :preface
@@ -2785,9 +2782,7 @@ The default tab name uses the buffer name."
                        #'my:start-scheduled-prodigy-mail-services)))
        :config
        (add-to-list 'consult-buffer-filter "\\`\\*prodigy-.*\\*\\'")
-       (load (expand-file-name
-              "personal_config/emacs/mail/imapnotify.d/prodigy.el"
-              my:d:data-dir))
+       (load my:f:prodigy-mail-config)
        :hook (emacs-startup-hook . my:schedule-prodigy-mail-services))
   #+end_src
 ** LLM
