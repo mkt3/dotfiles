@@ -71,10 +71,6 @@
       extra-trusted-public-keys = [
         "dotfiles:7J4oj4BAhUu7preUG6BSUCbwiKPs2je6vgFXsorQWoI="
       ];
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
     };
     gc = {
       automatic = true;
