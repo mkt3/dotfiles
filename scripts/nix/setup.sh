@@ -111,7 +111,7 @@ detect_nix_platform() {
         return 0
     fi
 
-    nix_platform=$(echo "$(uname -m)-$(uname -s)" | tr '[:upper:]' '[:lower:]')
+    nix_platform=$(printf '%s-%s\n' "$ARCH" "$OS" | tr '[:upper:]' '[:lower:]')
     echo "${nix_platform/arm64-darwin/aarch64-darwin}"
 }
 
@@ -125,7 +125,7 @@ sync_flake_sources() (
 
     shopt -s dotglob nullglob
     for source_path in "${nix_config_dir}"/*; do
-        source_name="$(basename "$source_path")"
+        source_name="${source_path##*/}"
         case "$source_name" in
             nix.conf) continue ;;
         esac
