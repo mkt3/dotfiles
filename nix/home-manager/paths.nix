@@ -16,5 +16,6 @@ in
   dotfilesDir = "${repositoryDir}/dotfiles";
   skkDictionaryFile = "${skkDictionaryDir}/SKK-JISYO.shared";
   orgRoamDir = "${orgDir}/roam";
+  orgClockTaskFileName = "org-clock-current-task.txt";
   paperNotesDir = "${repositoryDir}/paper-notes";
 }

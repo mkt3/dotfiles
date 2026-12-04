@@ -1,5 +1,6 @@
 {
   config,
+  dotfilesPaths,
   lib,
   pkgs,
   ...
@@ -20,7 +21,7 @@ let
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
   };
-  taskFile = "${config.xdg.stateHome}/emacs/org-clock-current-task.txt";
+  taskFile = "${config.xdg.stateHome}/emacs/${dotfilesPaths.orgClockTaskFileName}";
   taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {
     TASK_FILE = lib.escapeShellArg taskFile;
   };

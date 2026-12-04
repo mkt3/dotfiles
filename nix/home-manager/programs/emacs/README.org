@@ -1624,8 +1624,7 @@ The default tab name uses the buffer name."
                 ("C-c C-w" . org-refile))
          :preface
          (defvar my:org-clock-current-task-file
-           (expand-file-name
-            "org-clock-current-task.txt" my:d:emacs-state))
+           (expand-file-name my:org-clock-task-file-name my:d:emacs-state))
          (defvar my:copy-calendar-timer nil
            "Timer used to copy calendar data periodically.")
          (defvar my:org-agenda-startup-timer nil

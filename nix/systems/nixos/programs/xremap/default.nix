@@ -1,4 +1,10 @@
 { username, xremap, ... }:
+let
+  commonRemap = {
+    "CapsLock" = "Ctrl_L";
+    "KEY_102ND" = "KEY_GRAVE";
+  };
+in
 {
   imports = [ xremap.nixosModules.default ];
 
@@ -17,9 +23,7 @@
       modmap = [
         {
           name = "Global";
-          remap = {
-            "CapsLock" = "Ctrl_L";
-            "KEY_102ND" = "KEY_GRAVE";
+          remap = commonRemap // {
             "Alt_R" = "Ctrl_R";
           };
           device = {
@@ -31,9 +35,7 @@
         }
         {
           name = "Magic Keyboard";
-          remap = {
-            "CapsLock" = "Ctrl_L";
-            "KEY_102ND" = "KEY_GRAVE";
+          remap = commonRemap // {
             "Super_R" = "Ctrl_R";
             "Alt_L" = "Super_L";
             "Super_L" = "Alt_L";
