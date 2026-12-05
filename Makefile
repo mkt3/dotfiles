@@ -132,8 +132,3 @@ build-cache-targets:
 .PHONY: lint
 lint:
 	@RUST_LOG=warn $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
-
-.PHONY: import_mkt3_public_key
-import_mkt3_public_key:
-	gpg --fetch-key https://github.com/mkt3.gpg
-	gpg --edit-key makoto@mkt3.dev trust quit
