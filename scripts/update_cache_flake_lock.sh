@@ -6,7 +6,8 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
 . "${script_dir}/repository.sh"
 
-tmp_dir="$(CDPATH='' cd -- "$(mktemp -d)" && pwd -P)"
+tmp_dir=$(mktemp -d)
+tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 export XDG_CONFIG_HOME="${tmp_dir}/config"

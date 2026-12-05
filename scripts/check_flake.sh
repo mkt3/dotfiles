@@ -6,7 +6,8 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 HOSTNAME_ENV="${HOSTNAME_ENV:-check-host}"
 DEV_ENV="${DEV_ENV:-y}"
 
-tmp_dir="$(CDPATH='' cd -- "$(mktemp -d)" && pwd -P)"
+tmp_dir=$(mktemp -d)
+tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
 export XDG_CONFIG_HOME="${tmp_dir}/config"
@@ -47,11 +48,12 @@ case "$DISTRO" in
         ;;
 esac
 
+target="${flake_ref}#${configuration_attr}"
 if [ -n "${BUILD_OUTPUT_FILE:-}" ]; then
     nix build \
-        "${flake_ref}#${configuration_attr}" \
+        "$target" \
         --no-link \
         --print-out-paths > "$BUILD_OUTPUT_FILE"
 else
-    nix eval --raw "${flake_ref}#${configuration_attr}.drvPath"
+    nix eval --raw "${target}.drvPath"
 fi
