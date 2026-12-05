@@ -1,7 +1,11 @@
-{ pkgs, lib, ... }:
+{
+  lib,
+  callPackage,
+  stdenvNoCC,
+  libarchive,
+}:
 let
-  source = (pkgs.callPackage ../../../_sources/generated.nix { }).omniwm;
-  stdenvNoCC = pkgs.stdenvNoCC;
+  source = (callPackage ../../../_sources/generated.nix { }).omniwm;
 in
 stdenvNoCC.mkDerivation {
   inherit (source) pname version src;
@@ -11,7 +15,7 @@ stdenvNoCC.mkDerivation {
   dontUnpack = true;
   strictDeps = true;
 
-  nativeBuildInputs = [ pkgs.libarchive ];
+  nativeBuildInputs = [ libarchive ];
 
   installPhase = ''
     runHook preInstall
