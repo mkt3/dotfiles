@@ -1,6 +1,10 @@
 { config, ... }:
 let
   nord = import ../nord/palette.nix;
+  chartColors = [
+    nord.accent
+    nord.accentBlue
+  ];
 in
 {
   programs.k9s = {
@@ -140,14 +144,8 @@ in
       views = {
         charts = {
           bgColor = nord.background;
-          defaultDialColors = [
-            nord.accent
-            nord.accentBlue
-          ];
-          defaultChartColors = [
-            nord.accent
-            nord.accentBlue
-          ];
+          defaultDialColors = chartColors;
+          defaultChartColors = chartColors;
         };
         table = {
           fgColor = nord.text;
