@@ -73,15 +73,16 @@ backup_before_nix_darwin() {
 apply_configuration() {
     case "$DISTRO" in
         Darwin)
+            local darwin_args=(darwin switch "$NIX_DIR" -H "$HOSTNAME_ENV")
             title "Setup with nix-darwin"
             if ! command -v darwin-rebuild >/dev/null 2>&1; then
                 echo "Setting up initial nix-darwin..."
                 backup_before_nix_darwin /etc/shells
                 backup_before_nix_darwin /etc/nix/nix.conf
                 NIX_SSL_CERT_FILE=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt \
-                    run_nixpkgs_nh darwin switch "$NIX_DIR" -H "$HOSTNAME_ENV"
+                    run_nixpkgs_nh "${darwin_args[@]}"
             else
-                run_available_nh darwin switch "$NIX_DIR" -H "$HOSTNAME_ENV"
+                run_available_nh "${darwin_args[@]}"
             fi
             ;;
         NixOS)

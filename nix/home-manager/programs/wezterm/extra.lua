@@ -57,7 +57,7 @@ end
 
 local function is_yazi_pane(pane)
   local process_name = pane:get_foreground_process_name() or ''
-  if process_name:match('yazi$') then
+  if process_name:match('[^/]+$') == 'yazi' then
     return true
   end
 
