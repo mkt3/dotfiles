@@ -64,7 +64,6 @@
           branch_borders = "()";
         };
       };
-      nord = pkgs.yaziPlugins.nord;
       clipboard = pkgs.yaziPlugins.clipboard;
       toggle-pane = pkgs.yaziPlugins.toggle-pane;
       bookmarks = {

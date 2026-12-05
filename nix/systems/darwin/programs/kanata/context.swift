@@ -26,8 +26,9 @@ let appContexts: [String: Set<Context>] = {
     for app in vicinaeApps { contexts[app] = [.ctrlGApp] }
     return contexts
 }()
-let macSKKPrefix = "net.mtgto.inputmethod.macSKK."
-let macSKKModes: Set<String> = ["ascii", "hiragana", "katakana", "hankaku", "eisu"]
+let macSKKSourceIDs = Set(["ascii", "hiragana", "katakana", "hankaku", "eisu"].map {
+    "net.mtgto.inputmethod.macSKK." + $0
+})
 
 func activeApplication() -> String? {
     // Vicinae opens a panel without activating its application on macOS.
@@ -61,8 +62,7 @@ func currentContext(for app: String?) -> Set<Context> {
     if let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
        let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) {
         let sourceID = Unmanaged<CFString>.fromOpaque(property).takeUnretainedValue() as String
-        if sourceID.hasPrefix(macSKKPrefix),
-           macSKKModes.contains(String(sourceID.dropFirst(macSKKPrefix.count))) {
+        if macSKKSourceIDs.contains(sourceID) {
             active.insert(.macskk)
         }
     }
