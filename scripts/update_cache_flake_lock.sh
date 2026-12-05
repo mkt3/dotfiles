@@ -36,9 +36,7 @@ fi
     -c "${REPO_DIR}/nix/nvfetcher.toml" \
     -o "${REPO_DIR}/nix/_sources"
 
-hardware_config="${tmp_dir}/hardware-configuration.nix"
-write_synthetic_nixos_hardware_config "$hardware_config"
-export NIXOS_HARDWARE_CONFIG_OVERRIDE="$hardware_config"
+use_synthetic_nixos_hardware_config "$tmp_dir"
 
 pre_setup_nix
 nix flake update --flake "path:${XDG_CONFIG_HOME}/nix"

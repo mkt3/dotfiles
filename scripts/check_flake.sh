@@ -25,9 +25,7 @@ case "$DISTRO" in
 esac
 
 if [ "$DISTRO" = "NixOS" ] && { [ "${USE_SYNTHETIC_NIXOS_HARDWARE:-n}" = "y" ] || [ ! -f /etc/nixos/hardware-configuration.nix ]; }; then
-    hardware_config="${tmp_dir}/hardware-configuration.nix"
-    write_synthetic_nixos_hardware_config "$hardware_config"
-    export NIXOS_HARDWARE_CONFIG_OVERRIDE="$hardware_config"
+    use_synthetic_nixos_hardware_config "$tmp_dir"
 fi
 
 pre_setup_nix

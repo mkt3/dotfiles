@@ -90,10 +90,10 @@ function format_duration() {
 }
 
 function _time_and_date_precmd() {
-    local timer_end=$SECONDS
-    local duration=$(( timer_end - TIMER_START ))
+    [[ -n ${TIMER_START:-} ]] || return 0
+    local duration=$(( SECONDS - TIMER_START ))
 
-    if [[ -n "$TIMER_START" && "$duration" -gt 300 ]]; then
+    if (( duration > 300 )); then
         print -P -- "\nCommand finished at %D{%Y-%m-%d %H:%M:%S}, took $(format_duration "$duration")"
     fi
 
