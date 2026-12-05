@@ -14,20 +14,23 @@
   slack nop0
   macskk nop0
 )
+(deftemplate fn-key (key media)
+  $key (switch ((input real fn)) $key break () $media break)
+)
 (deflayermap (base)
   fn fn
-  f1 (switch ((input real fn)) f1 break () brdn break)
-  f2 (switch ((input real fn)) f2 break () brup break)
-  f3 (switch ((input real fn)) f3 break () mctl break)
-  f4 (switch ((input real fn)) f4 break () lpad break)
-  f5 (switch ((input real fn)) f5 break () bldn break)
-  f6 (switch ((input real fn)) f6 break () blup break)
-  f7 (switch ((input real fn)) f7 break () prev break)
-  f8 (switch ((input real fn)) f8 break () pp break)
-  f9 (switch ((input real fn)) f9 break () next break)
-  f10 (switch ((input real fn)) f10 break () mute break)
-  f11 (switch ((input real fn)) f11 break () vold break)
-  f12 (switch ((input real fn)) f12 break () volu break)
+  (t! fn-key f1 brdn)
+  (t! fn-key f2 brup)
+  (t! fn-key f3 mctl)
+  (t! fn-key f4 lpad)
+  (t! fn-key f5 bldn)
+  (t! fn-key f6 blup)
+  (t! fn-key f7 prev)
+  (t! fn-key f8 pp)
+  (t! fn-key f9 next)
+  (t! fn-key f10 mute)
+  (t! fn-key f11 vold)
+  (t! fn-key f12 volu)
   caps lctl
   102d esc
   lalt (switch

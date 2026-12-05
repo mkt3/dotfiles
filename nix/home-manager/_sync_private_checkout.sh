@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+export GIT_TERMINAL_PROMPT=0
 
 label="$1"
 repository="$2"
@@ -10,7 +11,7 @@ checkout="$3"
 if [[ ! -e "$checkout" && ! -L "$checkout" ]]; then
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     mkdir -p "${checkout%/*}"
-    if ! GIT_TERMINAL_PROMPT=0 gh repo clone "$repository" "$checkout"; then
+    if ! gh repo clone "$repository" "$checkout"; then
       printf '%s: could not clone %s\n' "$label" "$repository" >&2
     fi
   fi
@@ -23,6 +24,6 @@ elif ! changes="$(git -C "$checkout" status --porcelain)"; then
   printf '%s: could not check local changes in %s\n' "$label" "$checkout" >&2
 elif [[ -n "$changes" ]]; then
   printf '%s: skipping pull because %s has local changes\n' "$label" "$checkout" >&2
-elif ! GIT_TERMINAL_PROMPT=0 git -C "$checkout" pull --ff-only; then
+elif ! git -C "$checkout" pull --ff-only; then
   printf '%s: could not update %s\n' "$label" "$checkout" >&2
 fi
