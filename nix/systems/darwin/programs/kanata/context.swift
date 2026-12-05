@@ -87,14 +87,18 @@ var connection: NWConnection?
 var sentContext: Set<Context>?
 var ready = false
 
+func keyActions(from previous: Set<Context>?, to active: Set<Context>) -> [(name: String, action: String)] {
+    let releases = (previous ?? Set(Context.allCases)).subtracting(active)
+    let presses = active.subtracting(previous ?? [])
+    return releases.map(\.rawValue).sorted().map { ($0, "Release") }
+        + presses.map(\.rawValue).sorted().map { ($0, "Press") }
+}
+
 func updateContext() {
     guard let client = connection, ready else { return }
     let active = currentContext(for: activeApplication())
     guard active != sentContext else { return }
-    let previous = sentContext ?? Set(Context.allCases)
-    let releases = previous.subtracting(active).map(\.rawValue).sorted().map { ($0, "Release") }
-    let presses = active.subtracting(sentContext ?? []).map(\.rawValue).sorted().map { ($0, "Press") }
-    let messages = (releases + presses).map { name, action in
+    let messages = keyActions(from: sentContext, to: active).map { name, action in
         "{\"ActOnFakeKey\":{\"name\":\"\(name)\",\"action\":\"\(action)\"}}\n"
     }.joined()
     sentContext = active

@@ -10,9 +10,10 @@ fi
 
 set -euo pipefail
 
-script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
-repo_dir="$(CDPATH='' cd -- "${script_dir}/.." && pwd)"
-ENV_FILE="${ENV_FILE:-${repo_dir}/results/env_settings}"
+if [[ -z "${ENV_FILE:-}" ]]; then
+    repo_dir="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
+    ENV_FILE="${repo_dir}/results/env_settings"
+fi
 host_name=""
 is_dev=""
 is_gui=""
