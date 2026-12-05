@@ -2280,18 +2280,9 @@ The default tab name uses the buffer name."
       :preface
       (defun my:ssh-config-hosts (file)
         "Return concrete host names declared in SSH config FILE."
-        (when (file-readable-p file)
-          (with-temp-buffer
-            (insert-file-contents file)
-            (goto-char (point-min))
-            (let (hosts)
-              (while (re-search-forward
-                      "^[[:space:]]*[Hh][Oo][Ss][Tt][[:space:]]+\\([^#\n]+\\)"
-                      nil t)
-                (dolist (host (split-string (match-string 1) "[[:space:]]+" t))
-                  (unless (string-match-p "[*?!,]" host)
-                    (push host hosts))))
-              hosts))))
+        (let ((default-directory (expand-file-name "~/")))
+          (when (file-readable-p file)
+            (nreverse (process-lines my:ssh-hosts-command (expand-file-name file))))))
 
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."

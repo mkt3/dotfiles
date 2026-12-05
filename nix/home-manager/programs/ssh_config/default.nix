@@ -1,5 +1,10 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 {
+  lib.sshConfigHosts = pkgs.writeShellApplication {
+    name = "ssh-config-hosts";
+    text = builtins.readFile ./list-hosts.sh;
+  };
+
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;

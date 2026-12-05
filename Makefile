@@ -85,9 +85,13 @@ update:
 upgrade:
 	+@$(LOCKED_MAKE) _upgrade
 
-.PHONY: _apply _upgrade
-_upgrade: upgrade_steps = update_repository upgrade-nix
-_apply _upgrade: create_env_file
+.PHONY: _upgrade
+_upgrade: update_repository
+	@$(MAKE) --no-print-directory -j1 _upgrade_after_pull
+
+.PHONY: _apply _upgrade_after_pull
+_upgrade_after_pull: upgrade_steps = upgrade-nix
+_apply _upgrade_after_pull: create_env_file
 	@$(WITH_ENV) $(MAKE) --no-print-directory -j1 $(upgrade_steps) install_essential_packages _install_packages install_git_hooks
 
 .PHONY: reset-env

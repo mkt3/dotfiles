@@ -11,6 +11,7 @@ let
   sshPicker = pkgs.writeShellApplication {
     name = "wezterm-ssh-picker";
     runtimeInputs = [
+      config.lib.sshConfigHosts
       config.programs.fzf.package
       pkgs.coreutils
     ] ++ lib.optional (!isDarwin) pkgs.openssh;
