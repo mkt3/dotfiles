@@ -1,8 +1,6 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
 
-local is_macos = wezterm.target_triple:find('apple%-darwin') ~= nil
-
 local function file_exists(path)
   local file = io.open(path, 'r')
   if file then

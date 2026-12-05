@@ -52,6 +52,7 @@ in
     package = if isDarwin then config.lib.appIdentity.stabilizeApp pkgs.wezterm else pkgs.wezterm;
     inherit settings;
     extraConfig = ''
+      local is_macos = ${lib.generators.toLua { } isDarwin}
       local tmux = ${lib.generators.toLua { } tmuxCommand}
       local ssh_picker = ${lib.generators.toLua { } (lib.getExe sshPicker)}
       ${builtins.readFile ./extra.lua}

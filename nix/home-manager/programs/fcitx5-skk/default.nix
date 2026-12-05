@@ -87,36 +87,16 @@ in
             ModifierOnlyKeyTimeout = 250;
 
           };
-          "Hotkey/AltTriggerKeys" = {
-            "0" = "Shift_L";
-          };
-          "Hotkey/EnumerateGroupForwardKeys" = {
-            "0" = "Super+space";
-          };
-          "Hotkey/EnumerateGroupBackwardKeys" = {
-            "0" = "Shift+Super+space";
-          };
-          "Hotkey/ActivateKeys" = {
-            "0" = "Hangul_Hanja";
-          };
-          "Hotkey/DeactivateKeys" = {
-            "0" = "Hangul_Romaja";
-          };
-          "Hotkey/PrevPage" = {
-            "0" = "Up";
-          };
-          "Hotkey/NextPage" = {
-            "0" = "Down";
-          };
-          "Hotkey/PrevCandidate" = {
-            "0" = "Shift+Tab";
-          };
-          "Hotkey/NextCandidate" = {
-            "0" = "Tab";
-          };
-          "Hotkey/TogglePreedit" = {
-            "0" = "Control+Alt+P";
-          };
+          "Hotkey/AltTriggerKeys"."0" = "Shift_L";
+          "Hotkey/EnumerateGroupForwardKeys"."0" = "Super+space";
+          "Hotkey/EnumerateGroupBackwardKeys"."0" = "Shift+Super+space";
+          "Hotkey/ActivateKeys"."0" = "Hangul_Hanja";
+          "Hotkey/DeactivateKeys"."0" = "Hangul_Romaja";
+          "Hotkey/PrevPage"."0" = "Up";
+          "Hotkey/NextPage"."0" = "Down";
+          "Hotkey/PrevCandidate"."0" = "Shift+Tab";
+          "Hotkey/NextCandidate"."0" = "Tab";
+          "Hotkey/TogglePreedit"."0" = "Control+Alt+P";
 
         };
         addons = {
@@ -169,18 +149,10 @@ in
               NTriggersToShowCandWin = 4;
             };
             sections = {
-              CandidatesPageUpKey = {
-                "0" = "Page_Up";
-              };
-              CandidatesPageDownKey = {
-                "0" = "Next";
-              };
-              CursorUp = {
-                "0" = "Up";
-              };
-              CursorDown = {
-                "0" = "Down";
-              };
+              CandidatesPageUpKey."0" = "Page_Up";
+              CandidatesPageDownKey."0" = "Next";
+              CursorUp."0" = "Up";
+              CursorDown."0" = "Down";
             };
           };
 
