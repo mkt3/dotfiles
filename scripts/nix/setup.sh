@@ -2,40 +2,29 @@
 
 set -euo pipefail
 
-log_nix_github_token_status() {
-    if [ "${NIX_GITHUB_TOKEN_LOG:-y}" = "y" ]; then
-        info "$1"
-    fi
-}
-
 setup_nix_github_token_from_gh() {
     if [ "${GUI_ENV:-n}" != "y" ]; then
-        log_nix_github_token_status "Skipping GitHub token setup for Nix because GUI_ENV is not enabled."
         return 0
     fi
 
     case "${NIX_CONFIG:-}" in
         *"github.com="*)
-            log_nix_github_token_status "GitHub token for Nix is already configured in NIX_CONFIG."
             return 0
             ;;
     esac
 
     if ! command -v gh > /dev/null 2>&1; then
-        log_nix_github_token_status "Skipping GitHub token setup for Nix because gh is not installed."
         return 0
     fi
 
     local github_token=""
     github_token=$(gh auth token 2>/dev/null || true)
     if [ -z "$github_token" ]; then
-        log_nix_github_token_status "Skipping GitHub token setup for Nix because gh auth token is unavailable."
         return 0
     fi
 
     export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}
 }access-tokens = github.com=${github_token}"
-    log_nix_github_token_status "Configured GitHub token for Nix from gh auth token."
 }
 
 ensure_trusted_users() {
@@ -162,14 +151,15 @@ use_synthetic_nixos_hardware_config() {
     export NIXOS_HARDWARE_CONFIG_OVERRIDE="$destination"
 }
 
-write_host_json() {
+write_host_json() (
     local host_json="$1"
     local nix_platform="$2"
     local os_name="$3"
-    local tmp_file=""
+    local tmp_file
 
-    tmp_file=$(mktemp "${host_json}.tmp.XXXXXX")
-    if env \
+    tmp_file=$(mktemp "${host_json}.tmp.XXXXXX") || return 1
+    trap 'rm -f -- "$tmp_file"' EXIT
+    env \
         HOST_CONFIG_PLATFORM="$nix_platform" \
         HOST_CONFIG_OS="$os_name" \
         HOST_CONFIG_HOSTNAME="$HOSTNAME_ENV" \
@@ -187,14 +177,10 @@ write_host_json() {
             isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "y";
             isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "y";
           }
-        ' > "$tmp_file"; then
-        chmod 600 "$tmp_file"
-        mv -f "$tmp_file" "$host_json"
-    else
-        rm -f "$tmp_file"
-        return 1
-    fi
-}
+        ' > "$tmp_file" || return 1
+    chmod 600 "$tmp_file" || return 1
+    mv -f "$tmp_file" "$host_json"
+)
 
 pre_setup_nix() {
     info "Preparing Nix configuration"

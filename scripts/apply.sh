@@ -96,7 +96,7 @@ apply_configuration() {
 }
 
 title "Prepare Nix configuration"
-NIX_GITHUB_TOKEN_LOG=n setup_nix_github_token_from_gh
+setup_nix_github_token_from_gh
 pre_setup_nix
 configure_ubuntu_nix_daemon_settings
 install_apt_packages
