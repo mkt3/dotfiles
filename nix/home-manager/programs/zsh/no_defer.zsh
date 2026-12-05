@@ -40,13 +40,13 @@ fi
 USER_FONT=$'\Uf007 '
 prompt_common_0="%{%(?.${fg[$host_color]}.${fg[red]})%}[${USER_FONT}%n${OS_FONT}%m]%{${reset_color}%}%u"
 
-function _set_prompt_common_1 {
+function _set_left_prompt {
+    local timestamp=${1-}
     local trailing_slash="/"
     [[ "$PWD" == "/" ]] && trailing_slash=""
-    prompt_common_1=$'\Uf115 '"%~${trailing_slash}"$'\n'"${V_ENV}"
+    local directory_prompt=$'\Uf115 '"%~${trailing_slash}"$'\n'"${V_ENV}"
+    PROMPT="${prompt_common_0}${prompt_git}${directory_prompt}${timestamp}%# "
 }
-
-_set_prompt_common_1
 
 setopt prompt_subst
 prompt_git=''
@@ -61,15 +61,13 @@ function _vcs_precmd {
     else
         V_ENV="("$'\Ue606 '"$V_ENV)"
     fi
-    _set_prompt_common_1
-    PROMPT="${prompt_common_0}${prompt_git}${prompt_common_1}%# "
+    _set_left_prompt
 }
 
 add-zsh-hook precmd _vcs_precmd
 
 function _date_exec {
-    _set_prompt_common_1
-    PROMPT="${prompt_common_0}${prompt_git}${prompt_common_1}[%D{%Y/%m/%d} %*] %# "
+    _set_left_prompt '[%D{%Y/%m/%d} %*] '
     zle .reset-prompt
     zle .accept-line
 }

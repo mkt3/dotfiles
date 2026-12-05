@@ -15,18 +15,9 @@ let
       "recollhelperpath = ${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/opt/homebrew/bin"
     else
       "";
-
-  recoll = pkgs.recoll.overrideAttrs (old: {
-    qtWrapperArgs = old.qtWrapperArgs ++ [
-      "--prefix"
-      "PYTHONPATH"
-      ":"
-      "${placeholder "out"}/${pkgs.python3.sitePackages}"
-    ];
-  });
 in
 {
-  home.packages = [ recoll ];
+  home.packages = [ pkgs.recoll ];
 
   xdg.configFile."recoll/recoll.conf" = {
     text = ''
@@ -45,6 +36,6 @@ in
   programs.zsh.envExtra = lib.mkAfter ''
     # recoll
     export RECOLL_CONFDIR="${config.xdg.configHome}/recoll"
-    export RECOLL_DATADIR="${recoll}/share/recoll"
+    export RECOLL_DATADIR="${pkgs.recoll}/share/recoll"
   '';
 }
