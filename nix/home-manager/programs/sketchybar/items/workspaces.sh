@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-PLUGIN_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar/plugins"
 STATE_DIR="/tmp/sketchybar-omniwm-${UID}"
 
 # The hidden observer turns OmniWM IPC notifications into targeted item

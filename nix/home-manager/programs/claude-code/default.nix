@@ -25,7 +25,7 @@ let
     notifications = lib.mapAttrs (
       event: message:
       let
-        command = config.lib.agentNotify.command "Claude Code" message;
+        hook = config.lib.agentNotify.hook "Claude Code" message;
       in
       {
         legacyCommands = lib.optionals (builtins.hasAttr event legacyMessages) [
@@ -33,11 +33,7 @@ let
           (legacyNotifyCommand (lib.escapeShellArg notifyPath) legacyMessages.${event})
         ];
         group.hooks = [
-          {
-            type = "command";
-            command = command + notificationMarker;
-            timeout = 5;
-          }
+          (hook // { command = hook.command + notificationMarker; })
         ];
       }
     ) config.lib.agentNotify.messages;

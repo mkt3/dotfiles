@@ -17,13 +17,7 @@
       tui.theme = "nord";
       hooks = lib.mapAttrs (_: message: [
         {
-          hooks = [
-            {
-              type = "command";
-              command = config.lib.agentNotify.command "Codex" message;
-              timeout = 5;
-            }
-          ];
+          hooks = [ (config.lib.agentNotify.hook "Codex" message) ];
         }
       ]) config.lib.agentNotify.messages;
     };

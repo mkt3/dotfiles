@@ -8,14 +8,17 @@ in
     PermissionRequest = "approval required";
   };
 
-  lib.agentNotify.command =
-    title: message:
-    lib.escapeShellArgs [
-      "${config.home.homeDirectory}/${notifyScript}"
-      title
-      message
-    ]
-    + " >/dev/null 2>&1 || true";
+  lib.agentNotify.hook = title: message: {
+    type = "command";
+    command =
+      lib.escapeShellArgs [
+        "${config.home.homeDirectory}/${notifyScript}"
+        title
+        message
+      ]
+      + " >/dev/null 2>&1 || true";
+    timeout = 5;
+  };
 
   home.file.${notifyScript} = {
     source = ./notify.sh;
