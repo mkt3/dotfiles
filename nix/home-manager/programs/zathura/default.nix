@@ -5,12 +5,12 @@
 
     options = {
       selection-clipboard = "clipboard";
-      incremental-search = "true";
+      incremental-search = true;
 
       zoom-step = 20;
       scroll-step = 80;
-      statusbar-home-tilde = "true";
-      window-title-basename = "true";
+      statusbar-home-tilde = true;
+      window-title-basename = true;
       guioptions = "cshv";
     };
     mappings = {
