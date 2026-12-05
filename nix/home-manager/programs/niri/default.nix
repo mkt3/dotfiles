@@ -19,26 +19,9 @@ let
   ];
   afterNiriDropIns = map (name: "systemd/user/${name}.d/after-niri.conf") afterNiriServices;
 
-  output =
-    {
-      criteria,
-      position ? null,
-      mode,
-      scale,
-      status ? "enable",
-    }:
-    {
-      inherit
-        criteria
-        mode
-        scale
-        status
-        ;
-    }
-    // (if position != null then { inherit position; } else { });
-
-  mainOutput = output {
+  mainOutput = {
     criteria = monitors.main;
+    status = "enable";
     position = "0,0";
     mode = "3840x2160";
     scale = 1.5;
@@ -82,11 +65,12 @@ in
         profile = {
           name = "laptop-only";
           outputs = [
-            (output {
+            {
               criteria = monitors.builtin;
+              status = "enable";
               mode = "2944x1840";
               scale = 1.75;
-            })
+            }
           ];
         };
       }
@@ -95,12 +79,13 @@ in
         profile = {
           name = "laptop-and-LG";
           outputs = [
-            (output {
+            {
               criteria = monitors.builtin;
+              status = "enable";
               position = "360,1440";
               mode = "2944x1840";
               scale = 1.6;
-            })
+            }
             mainOutput
           ];
           exec = moveWorkspacesCmd;
@@ -112,12 +97,13 @@ in
           name = "LG-and-CEX";
           outputs = [
             mainOutput
-            (output {
+            {
               criteria = monitors.sub;
+              status = "enable";
               position = "480,1440";
               mode = "2560x1600";
               scale = 1.25;
-            })
+            }
           ];
           exec = moveWorkspacesCmd;
         };
