@@ -129,7 +129,6 @@
      (load (locate-user-emacs-file "paths.el") nil 'nomessage)
      (defconst my:d:org-gtd (expand-file-name "gtd" my:d:org))
      (defconst my:f:org-gtd (expand-file-name "gtd.org" my:d:org-gtd))
-     (defconst my:d:paper-notes-papers (expand-file-name "papers" my:d:paper-notes))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))
      (defconst my:f:bib (expand-file-name "references.bib" my:d:paper-notes))
      (defconst my:f:prodigy-mail-config

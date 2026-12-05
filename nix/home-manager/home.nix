@@ -58,7 +58,7 @@ in
       ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
       PATH="${activationPath}:$PATH" \
         ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
-          dotfilesPaths.paperNotesDir
+          dotfilesPaths.paperNotesPapersDir
           dotfilesPaths.orgRoamDir
           dotfilesPaths.orgRoamPaperDir
         ]}

@@ -165,6 +165,7 @@ in
       (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})
       (defconst my:org-clock-task-file-name ${builtins.toJSON dotfilesPaths.orgClockTaskFileName})
       (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotesDir})
+      (defconst my:d:paper-notes-papers ${builtins.toJSON dotfilesPaths.paperNotesPapersDir})
     '';
     "emacs/early-init.el".source = ./early-init.el;
     "emacs/init.el".source = ./init.el;
