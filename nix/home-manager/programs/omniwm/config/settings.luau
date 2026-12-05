@@ -153,7 +153,7 @@ local settings: OmniWMSettings = {
         },
     },
     scratchpads = {
-        labels = {},
+        labels = { ["1"] = "Finder" },
     },
     shellPermissions = {
         programs = {},
@@ -266,6 +266,7 @@ local settings: OmniWMSettings = {
             bundleId = "com.apple.finder",
             id = "25F22E59-0ADB-4AA6-B132-F45B68448F37",
             layout = "float",
+            scratchpad = 1,
         },
         {
             bundleId = "com.raycast.macos",
