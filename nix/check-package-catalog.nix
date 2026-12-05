@@ -35,10 +35,10 @@ let
     "module"
   ];
 
-  contains = value: values: builtins.elem value values;
+  inherit (builtins) elem;
   ensure = condition: message: if condition then true else throw "packages.toml: ${message}";
   unknownKeys =
-    allowed: value: builtins.filter (key: !contains key allowed) (builtins.attrNames value);
+    allowed: value: builtins.filter (key: !elem key allowed) (builtins.attrNames value);
 
   checkEntry =
     groupName: source: entry:
@@ -60,17 +60,17 @@ let
           entry ? name && builtins.isString entry.name && entry.name != ""
         ) "${label} entry must have a non-empty string name")
         (ensure (
-          entry ? method && builtins.isString method && contains method allowedMethods
+          entry ? method && builtins.isString method && elem method allowedMethods
         ) "${label} entry '${name}' has an unsupported method")
         (ensure (
-          entry ? kind && builtins.isString entry.kind && contains entry.kind allowedKinds
+          entry ? kind && builtins.isString entry.kind && elem entry.kind allowedKinds
         ) "${label} entry '${name}' must have kind 'package' or 'module'")
         (ensure (
-          (entry.kind or null) != "module" || contains method moduleMethods
+          (entry.kind or null) != "module" || elem method moduleMethods
         ) "${label} entry '${name}' uses kind 'module' with unsupported method ${methodName}")
         (ensure (method != "apt" || source == "ubuntu") "${label} entry '${name}' uses apt outside ubuntu")
         (ensure (
-          !(contains method darwinMethods) || source == "darwin"
+          !(elem method darwinMethods) || source == "darwin"
         ) "${label} entry '${name}' uses ${methodName} outside darwin")
         (ensure (
           method != "mas" || (entry ? id && builtins.isInt entry.id && entry.id > 0)
@@ -99,7 +99,7 @@ let
           extraKeys == [ ]
         ) "group '${groupName}' contains unknown keys: ${builtins.concatStringsSep ", " extraKeys}")
         (ensure (
-          group ? type && contains group.type allowedTypes
+          group ? type && elem group.type allowedTypes
         ) "group '${groupName}' has an unsupported or missing type")
       ]
       ++ entries
@@ -142,7 +142,7 @@ let
           let
             selected = selectedCatalog os method;
             classificationCheck =
-              if contains method moduleMethods then
+              if elem method moduleMethods then
                 builtins.deepSeq selected.moduleNames (builtins.deepSeq selected.packageNames true)
               else
                 true;
