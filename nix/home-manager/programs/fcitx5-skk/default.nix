@@ -1,5 +1,7 @@
 { dotfilesPaths, pkgs, ... }:
 let
+  ruleName = "StickyShift";
+  ruleDir = "libskk/rules/${ruleName}";
   stickyShiftKeymap =
     mode:
     builtins.toJSON {
@@ -138,7 +140,7 @@ in
           };
           skk = {
             globalSection = {
-              Rule = "StickyShift";
+              Rule = ruleName;
               PunctuationStyle = "Japanese";
               InitialInputMode = "Latin";
               PageSize = 7;
@@ -162,15 +164,15 @@ in
   };
 
   # libskk
-  xdg.configFile."libskk/rules/StickyShift/metadata.json" = {
+  xdg.configFile."${ruleDir}/metadata.json" = {
     text = ''
       {
-        "name": "StickyShift",
+        "name": ${builtins.toJSON ruleName},
         "description": "Typing rule, support sticky key"
       }
     '';
   };
 
-  xdg.configFile."libskk/rules/StickyShift/keymap/hiragana.json".text = stickyShiftKeymap "hiragana";
-  xdg.configFile."libskk/rules/StickyShift/keymap/katakana.json".text = stickyShiftKeymap "katakana";
+  xdg.configFile."${ruleDir}/keymap/hiragana.json".text = stickyShiftKeymap "hiragana";
+  xdg.configFile."${ruleDir}/keymap/katakana.json".text = stickyShiftKeymap "katakana";
 }

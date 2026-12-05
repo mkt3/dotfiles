@@ -6,7 +6,7 @@
   ...
 }:
 let
-  commonSettings = {
+  settings = {
     "$schema" = "https://vicinae.com/schemas/config.json";
 
     keybinding = "emacs";
@@ -34,6 +34,8 @@ let
       };
       dark = {
         name = "nord";
+      } // lib.optionalAttrs (!isDarwin) {
+        icon_theme = "Nordzy-dark";
       };
     };
 
@@ -43,12 +45,16 @@ let
       "raycast-compat".enabled = false;
       theme.enabled = false;
       wm.enabled = false;
-      clipboard.preferences = {
-        eraseOnStartup = false;
-        evictionThreshold = "604800";
-        ignorePasswords = true;
-        monitoring = true;
-        preserveTagged = true;
+      clipboard = {
+        preferences = {
+          eraseOnStartup = false;
+          evictionThreshold = "604800";
+          ignorePasswords = true;
+          monitoring = true;
+          preserveTagged = true;
+        };
+      } // lib.optionalAttrs isDarwin {
+        entrypoints.history.shortcut = "control+Y";
       };
       power.entrypoints = {
         logout.preferences.confirm = false;
@@ -57,24 +63,13 @@ let
         reboot.preferences.confirm = false;
         suspend.preferences.confirm = false;
       };
+    } // lib.optionalAttrs isDarwin {
+      scripts.preferences.customDirs = [
+        "${dotfilesPaths.dataDir}/personal_config/wireguard"
+      ];
     };
   };
 
-  settings = lib.recursiveUpdate commonSettings (
-    if isDarwin then
-      {
-        providers = {
-          clipboard.entrypoints.history.shortcut = "control+Y";
-          scripts.preferences.customDirs = [
-            "${dotfilesPaths.dataDir}/personal_config/wireguard"
-          ];
-        };
-      }
-    else
-      {
-        theme.dark.icon_theme = "Nordzy-dark";
-      }
-  );
 in
 {
   home.packages = lib.mkIf isDarwin [ pkgs.vicinae ];
