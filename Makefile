@@ -11,6 +11,7 @@ NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
 LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
+TAPLO_FMT = $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
 
 .PHONY: all
 all: upgrade
@@ -103,7 +104,7 @@ check: check-format check-catalog check-shell check-workflow check-flake
 
 .PHONY: check-format
 check-format:
-	@$(CHECK_NIX_SHELL) taplo --command taplo fmt --check --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
+	@$(TAPLO_FMT) --check
 
 .PHONY: check-catalog
 check-catalog:
@@ -131,4 +132,4 @@ build-cache-targets:
 
 .PHONY: lint
 lint:
-	@RUST_LOG=warn $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
+	@RUST_LOG=warn $(TAPLO_FMT)

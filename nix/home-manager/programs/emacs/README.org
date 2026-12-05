@@ -2545,8 +2545,8 @@ The default tab name uses the buffer name."
                (browse-url-browser-function 'browse-url-default-browser))
            (if link
                (shr-browse-url)
-             (when (thing-at-point 'url)
-               (browse-url (thing-at-point 'url))))))
+             (when-let* ((url (thing-at-point 'url)))
+               (browse-url url)))))
        ;; M-x find-function RET message-citation-line-format for docs:
        ;; https://github.com/djcb/mu/issues/1136#issuecomment-1229005006
        (setf (plist-get (alist-get 'trash mu4e-marks) :action)
