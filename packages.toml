@@ -416,6 +416,10 @@ nixos = [
   { name = "noctalia", method = "nix-hm", kind = "module" },
 ]
 
+[luciole]
+type = "gui"
+nixos = [{ name = "luciole", method = "nix", kind = "module" }]
+
 ## other compornet
 [gui-others]
 type = "gui"
