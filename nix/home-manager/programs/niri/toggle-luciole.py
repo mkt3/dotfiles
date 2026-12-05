@@ -15,8 +15,6 @@ def request(message):
 
 
 def toggle():
-    workspaces = request("Workspaces")["Workspaces"]
-    current = next(ws for ws in workspaces if ws["is_focused"])
     windows = [
         win for win in request("Windows")["Windows"]
         if win["app_id"] == "dev.noctalia.luciole"
@@ -25,6 +23,8 @@ def toggle():
         request({"Action": {"Spawn": {"command": ["luciole"]}}})
         return
 
+    workspaces = request("Workspaces")["Workspaces"]
+    current = next(ws for ws in workspaces if ws["is_focused"])
     # Prefer the local browser, then one already parked in the scratchpad.
     stash = next(ws for ws in workspaces if ws["name"] == "scratchpad")
     window = max(windows, key=lambda w: (

@@ -1,5 +1,5 @@
 {
-  config,
+  lib,
   pkgs,
   ...
 }:
@@ -11,14 +11,13 @@ let
     builtin = "eDP-1";
   };
 
-  afterNiriUnit = ''
-    [Unit]
-    After=niri.service
-  '';
-
-  afterNiriDropIn = name: {
-    "systemd/user/${name}.d/after-niri.conf".text = afterNiriUnit;
-  };
+  afterNiriServices = [
+    "fcitx5-daemon.service"
+    "xremap.service"
+    "kanshi.service"
+    "xdg-desktop-portal-wlr.service"
+  ];
+  afterNiriDropIns = map (name: "systemd/user/${name}.d/after-niri.conf") afterNiriServices;
 
   output =
     {
@@ -67,10 +66,12 @@ in
   xdg.configFile = {
     "niri/config.kdl".source = ./config.kdl;
   }
-  // afterNiriDropIn "fcitx5-daemon.service"
-  // afterNiriDropIn "xremap.service"
-  // afterNiriDropIn "kanshi.service"
-  // afterNiriDropIn "xdg-desktop-portal-wlr.service";
+  // lib.genAttrs afterNiriDropIns (_: {
+    text = ''
+      [Unit]
+      After=niri.service
+    '';
+  });
 
   services.kanshi = {
     enable = true;
