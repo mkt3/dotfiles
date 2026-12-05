@@ -2,8 +2,11 @@
   username,
   ...
 }:
+let
+  profileBin = "/etc/profiles/per-user/${username}/bin";
+in
 {
-  security.sudo.extraConfig = "${username} ALL=(ALL) NOPASSWD: /etc/profiles/per-user/${username}/bin/wg-quick up *, /etc/profiles/per-user/${username}/bin/wg-quick down *, /etc/profiles/per-user/${username}/bin/wg show *
-";
-
+  security.sudo.extraConfig = ''
+    ${username} ALL=(ALL) NOPASSWD: ${profileBin}/wg-quick up *, ${profileBin}/wg-quick down *, ${profileBin}/wg show *
+  '';
 }
