@@ -1,4 +1,7 @@
 { pkgs, ... }:
+let
+  cursor = import ../../../../cursor-theme.nix { inherit pkgs; };
+in
 {
   services.greetd = {
     settings.default_session.user = "greeter";
@@ -8,9 +11,9 @@
     enable = true;
     settings = {
       cursor = {
-        theme = "Nordzy-cursors";
-        size = 24;
-        path = "${pkgs.nordzy-cursor-theme}/share/icons";
+        theme = cursor.name;
+        inherit (cursor) size;
+        path = "${cursor.package}/share/icons";
       };
       keyboard.layout = "us";
     };

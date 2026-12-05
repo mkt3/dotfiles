@@ -1,5 +1,6 @@
 { config, pkgs, ... }:
 let
+  cursor = import ../../../cursor-theme.nix { inherit pkgs; };
   qtAppearance = configDir: {
     style = "Fusion";
     custom_palette = true;
@@ -10,9 +11,7 @@ in
 {
   home.pointerCursor = {
     enable = true;
-    package = pkgs.nordzy-cursor-theme;
-    name = "Nordzy-cursors";
-    size = 24;
+    inherit (cursor) package name size;
     hyprcursor.enable = true;
     gtk.enable = true;
     x11.enable = true;
