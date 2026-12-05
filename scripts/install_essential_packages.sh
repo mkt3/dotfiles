@@ -7,26 +7,6 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
 . "${script_dir}/common.sh"
 
-install_essential_packages() {
-    title "Install/Update essential packages"
-
-    mkdir -p "$XDG_CONFIG_HOME"
-
-    mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
-    mkdir -p "${HOME}/.local/bin"
-
-    case "$OS" in
-        Darwin)
-            install_macos
-            ;;
-        Linux) ;;
-        *)
-            echo "${OS} is not supported."
-            exit 1
-            ;;
-    esac
-}
-
 install_macos() (
     if [ ! -e "/Library/Developer/CommandLineTools/" ]; then
         xcode-select --install
@@ -40,4 +20,17 @@ install_macos() (
     fi
 )
 
-install_essential_packages
+title "Install/Update essential packages"
+
+mkdir -p "$XDG_CONFIG_HOME"
+mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
+mkdir -p "${HOME}/.local/bin"
+
+case "$OS" in
+    Darwin) install_macos ;;
+    Linux) ;;
+    *)
+        echo "${OS} is not supported."
+        exit 1
+        ;;
+esac

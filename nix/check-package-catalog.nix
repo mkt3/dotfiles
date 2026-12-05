@@ -48,6 +48,7 @@ let
       let
         label = "${groupName}.${source}";
         method = entry.method or null;
+        kind = entry.kind or null;
         name = if entry ? name && builtins.isString entry.name then entry.name else "<unknown>";
         methodName = if builtins.isString method then method else "<invalid>";
         extraKeys = unknownKeys allowedEntryKeys entry;
@@ -59,14 +60,10 @@ let
         (ensure (
           entry ? name && builtins.isString entry.name && entry.name != ""
         ) "${label} entry must have a non-empty string name")
+        (ensure (elem method allowedMethods) "${label} entry '${name}' has an unsupported method")
+        (ensure (elem kind allowedKinds) "${label} entry '${name}' must have kind 'package' or 'module'")
         (ensure (
-          entry ? method && builtins.isString method && elem method allowedMethods
-        ) "${label} entry '${name}' has an unsupported method")
-        (ensure (
-          entry ? kind && builtins.isString entry.kind && elem entry.kind allowedKinds
-        ) "${label} entry '${name}' must have kind 'package' or 'module'")
-        (ensure (
-          (entry.kind or null) != "module" || elem method moduleMethods
+          kind != "module" || elem method moduleMethods
         ) "${label} entry '${name}' uses kind 'module' with unsupported method ${methodName}")
         (ensure (method != "apt" || source == "ubuntu") "${label} entry '${name}' uses apt outside ubuntu")
         (ensure (
