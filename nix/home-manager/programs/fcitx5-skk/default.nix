@@ -164,13 +164,9 @@ in
   };
 
   # libskk
-  xdg.configFile."${ruleDir}/metadata.json" = {
-    text = ''
-      {
-        "name": ${builtins.toJSON ruleName},
-        "description": "Typing rule, support sticky key"
-      }
-    '';
+  xdg.configFile."${ruleDir}/metadata.json".text = builtins.toJSON {
+    name = ruleName;
+    description = "Typing rule, support sticky key";
   };
 
   xdg.configFile."${ruleDir}/keymap/hiragana.json".text = stickyShiftKeymap "hiragana";
