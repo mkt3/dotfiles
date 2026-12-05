@@ -44,7 +44,7 @@ $(ENV_FILE_TARGET):
 
 .PHONY: setup_env
 setup_env: create_env_file
-	@REPO_DIR="$(REPO_DIR)" ENV_FILE="$(ENV_FILE)" /usr/bin/env bash "$(REPO_DIR)/scripts/load_env_settings.sh"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/load_env_settings.sh"
 
 .PHONY: update_repository
 update_repository:
@@ -52,7 +52,7 @@ update_repository:
 
 .PHONY: update-cache-flake-lock
 update-cache-flake-lock:
-	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/update_cache_flake_lock.sh"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/update_cache_flake_lock.sh"
 
 .PHONY: install_essential_packages
 install_essential_packages:
@@ -60,7 +60,7 @@ install_essential_packages:
 
 .PHONY: upgrade-nix
 upgrade-nix:
-	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/upgrade_nix.sh"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/upgrade_nix.sh"
 
 .PHONY: install_packages
 install_packages: create_env_file
@@ -72,7 +72,7 @@ _install_packages:
 
 .PHONY: install_git_hooks
 install_git_hooks:
-	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/install_git_hooks.sh"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/install_git_hooks.sh"
 
 .PHONY: apply
 apply:
@@ -120,15 +120,15 @@ check-workflow:
 
 .PHONY: check-flake
 check-flake:
-	@REPO_DIR="$(REPO_DIR)" HOSTNAME_ENV=check-host DEV_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
+	@HOSTNAME_ENV=check-host DEV_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: check-nixos
 check-nixos:
-	@REPO_DIR="$(REPO_DIR)" HOSTNAME_ENV=check-host DEV_ENV=y GUI_ENV=y CHECK_DISTRO=NixOS NIX_PLATFORM_OVERRIDE=x86_64-linux /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
+	@HOSTNAME_ENV=check-host DEV_ENV=y GUI_ENV=y CHECK_DISTRO=NixOS NIX_PLATFORM_OVERRIDE=x86_64-linux /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: build-cache-targets
 build-cache-targets:
-	@REPO_DIR="$(REPO_DIR)" /usr/bin/env bash "$(REPO_DIR)/scripts/build_cache_targets.sh"
+	@/usr/bin/env bash "$(REPO_DIR)/scripts/build_cache_targets.sh"
 
 .PHONY: lint
 lint:

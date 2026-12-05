@@ -1,5 +1,7 @@
 { username, xremap, ... }:
 let
+  magicKeyboard = "Apple Inc. Magic Keyboard";
+  weztermAppId = "org.wezfurlong.wezterm";
   commonRemap = {
     "CapsLock" = "Ctrl_L";
     "KEY_102ND" = "KEY_GRAVE";
@@ -29,7 +31,7 @@ in
           device = {
             "not" = [
               "Yowkees Keyball44"
-              "Apple Inc. Magic Keyboard"
+              magicKeyboard
             ];
           };
         }
@@ -42,7 +44,7 @@ in
           };
           device = {
             "only" = [
-              "Apple Inc. Magic Keyboard"
+              magicKeyboard
             ];
           };
         }
@@ -51,7 +53,7 @@ in
         {
           name = "Default";
           application.not = [
-            "org.wezfurlong.wezterm"
+            weztermAppId
             "emacs"
           ];
           remap = {
@@ -205,7 +207,7 @@ in
         # {
         #   name = "Default Forward word";
         #   application.not = [
-        #     "org.wezfurlong.wezterm"
+        #     weztermAppId
         #     "emacs"
         #     "vivaldi-stable"
         #   ];
@@ -217,7 +219,7 @@ in
         # }
         {
           name = "Wezterm";
-          application.only = [ "org.wezfurlong.wezterm" ];
+          application.only = [ weztermAppId ];
           remap = {
             "Ctrl_R-c" = "C-Shift-c";
             "Ctrl_R-v" = "C-Shift-v";
