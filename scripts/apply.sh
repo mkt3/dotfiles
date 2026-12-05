@@ -9,7 +9,6 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/setup.sh"
 
-export CONFIGS_DIR="${REPO_DIR}/nix"
 NIX_DIR="${XDG_CONFIG_HOME}/nix"
 
 run_with_nh_environment() {
@@ -38,21 +37,16 @@ install_apt_packages() {
     local package
     local package_output
     local packages=()
+    local is_dev=false is_gui=false
 
     if [ "$DISTRO" != "Ubuntu" ]; then
         return 0
     fi
 
-    package_output=$(env \
-        APT_PACKAGES_NIX="${REPO_DIR}/nix/apt-packages.nix" \
-        DEV_ENV="${DEV_ENV:-n}" \
-        GUI_ENV="${GUI_ENV:-n}" \
-        nix eval --impure --raw --expr '
-          import (builtins.getEnv "APT_PACKAGES_NIX") {
-            isDev = builtins.getEnv "DEV_ENV" == "y";
-            isGUI = builtins.getEnv "GUI_ENV" == "y";
-          }
-        ')
+    [[ ${DEV_ENV:-n} == y ]] && is_dev=true
+    [[ ${GUI_ENV:-n} == y ]] && is_gui=true
+    package_output=$(nix eval --raw --file "${REPO_DIR}/nix/apt-packages.nix" \
+        --apply "packages: packages { isDev = $is_dev; isGUI = $is_gui; }")
 
     while IFS= read -r package; do
         if [ -n "$package" ]; then

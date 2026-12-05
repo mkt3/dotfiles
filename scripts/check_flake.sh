@@ -17,8 +17,6 @@ export XDG_CACHE_HOME="${tmp_dir}/cache"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/setup.sh"
 
-export CONFIGS_DIR="${REPO_DIR}/nix"
-
 DISTRO="${CHECK_DISTRO:-$DISTRO}"
 case "$DISTRO" in
     Ubuntu) GUI_ENV="${GUI_ENV:-n}" ;;

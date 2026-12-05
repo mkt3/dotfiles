@@ -11,7 +11,6 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 export XDG_CONFIG_HOME="${tmp_dir}/config"
 export XDG_CACHE_HOME="${tmp_dir}/cache"
-export CONFIGS_DIR="${REPO_DIR}/nix"
 export HOSTNAME_ENV="cache-nixos-gui"
 export DEV_ENV="y"
 export GUI_ENV="y"

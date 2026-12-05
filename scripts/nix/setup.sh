@@ -198,7 +198,6 @@ write_host_json() {
 pre_setup_nix() {
     info "Preparing Nix configuration"
 
-    local nix_config_dir="${CONFIGS_DIR}"
     local nix_main_flake_dir="${XDG_CONFIG_HOME}/nix"
     local nix_source_flake="${nix_main_flake_dir}/flake.source.nix"
     local nix_main_flake="${nix_main_flake_dir}/flake.nix"
@@ -220,7 +219,7 @@ pre_setup_nix() {
         *) os_name="ubuntu" ;;
     esac
 
-    sync_flake_sources "$nix_config_dir" "$nix_main_flake_dir"
+    sync_flake_sources "${REPO_DIR}/nix" "$nix_main_flake_dir"
     mv -f "$nix_source_flake" "$nix_main_flake"
     if [ -n "$hardware_config" ]; then
         cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
