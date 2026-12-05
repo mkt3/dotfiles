@@ -1554,10 +1554,10 @@ The default tab name uses the buffer name."
          (defun my:org-link-make-string-for-buffer-normalize-nov
              (orig link &optional description interactive-p)
            "Make nov links follow `org-link-file-path-type'."
-           (let ((case-fold-search nil))
-             (when (string-match "\\`nov:" link)
-               (let* ((type (match-string-no-properties 0 link))
-                      (path-start (match-end 0))
+           (let ((case-fold-search nil)
+                 (prefix "nov:"))
+             (when (string-prefix-p prefix link)
+               (let* ((path-start (length prefix))
                       (search (and (string-match "::\\(.*\\)\\'" link path-start)
                                    (match-string 1 link)))
                       (path
@@ -1567,7 +1567,7 @@ The default tab name uses the buffer name."
                       (path (if (org-string-nw-p path) path (buffer-file-name)))
                       (origpath path))
                  (setq path (org-link--normalize-filename path org-link-file-path-type))
-                 (setq link (concat type path (and search (concat "::" search))))
+                 (setq link (concat prefix path (and search (concat "::" search))))
                  (when (equal description origpath)
                    (setq description path)))))
            (funcall orig link description interactive-p))
