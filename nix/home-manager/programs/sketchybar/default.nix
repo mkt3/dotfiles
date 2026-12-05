@@ -50,7 +50,6 @@ in
     extraPackages = with pkgs; [
       coreutils
       gnugrep
-      gnused
       wireguard-tools
     ];
   };
