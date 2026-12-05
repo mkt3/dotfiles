@@ -1,5 +1,5 @@
 # Tmux
-if [[ ! -n $TMUX ]]; then
+if [[ -z $TMUX ]]; then
     function _tmux_session_widget {
         BUFFER='tmux-session'
         CURSOR=$#BUFFER
@@ -7,10 +7,10 @@ if [[ ! -n $TMUX ]]; then
     }
     zle -N _tmux_session_widget
     bindkey '^Qo' _tmux_session_widget
-fi
 
-if [[ ! -n $TMUX && $- == *l* && "$TERM" != "dumb" && "$TERM" != "xterm-ghostty" ]]; then
-    tmux new-session -A -s @mainSessionName@
+    if [[ $- == *l* && "$TERM" != "dumb" && "$TERM" != "xterm-ghostty" ]]; then
+        tmux new-session -A -s @mainSessionName@
+    fi
 fi
 
 # Emacs keybind

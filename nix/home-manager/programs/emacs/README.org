@@ -1489,16 +1489,16 @@ The default tab name uses the buffer name."
              (user-error "Save the current Org buffer before inserting an image"))
            (when (file-remote-p buffer-file-name)
              (user-error "Clipboard image insertion is unavailable for remote files"))
-           (unless (executable-find "pngpaste")
-             (user-error "Cannot find pngpaste"))
-           (let ((image-directory
+           (let ((pngpaste (or (executable-find "pngpaste")
+                               (user-error "Cannot find pngpaste")))
+                 (image-directory
                   (expand-file-name
                    (concat (file-name-nondirectory buffer-file-name) "_image")
                    default-directory)))
              (make-directory image-directory t)
              (let ((filename
                     (my:org-clipboard-image-filename image-directory)))
-               (unless (eq 0 (call-process "pngpaste" nil nil nil filename))
+               (unless (eq 0 (call-process pngpaste nil nil nil filename))
                  (user-error "pngpaste failed to save the clipboard image"))
                (insert
                 (org-link-make-string
