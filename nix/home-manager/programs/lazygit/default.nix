@@ -1,6 +1,10 @@
 { ... }:
 let
   nord = import ../nord/palette.nix;
+  activeBorderStyle = [
+    nord.accent
+    "bold"
+  ];
 in
 {
   programs.lazygit = {
@@ -8,15 +12,9 @@ in
     enableZshIntegration = true;
     settings = {
       gui.theme = {
-        activeBorderColor = [
-          nord.accent
-          "bold"
-        ];
+        activeBorderColor = activeBorderStyle;
         inactiveBorderColor = [ nord.muted ];
-        searchingActiveBorderColor = [
-          nord.accent
-          "bold"
-        ];
+        searchingActiveBorderColor = activeBorderStyle;
         optionsTextColor = [ nord.accent ];
         selectedLineBgColor = [ nord.selection ];
         inactiveViewSelectedLineBgColor = [ nord.surface ];
