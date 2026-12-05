@@ -95,9 +95,7 @@ let
   });
   darwinEmacsCli = pkgs.runCommand "emacs-with-packages-cli-${lib.getVersion emacsPackage}" { } ''
     mkdir -p "$out/bin"
-    for executable in ${configuredEmacs}/bin/*; do
-      ln -s "$executable" "$out/bin/$(basename "$executable")"
-    done
+    ln -s ${configuredEmacs}/bin/* "$out/bin/"
   '';
   tangledEmacsConfig = pkgs.runCommand "emacs-config.el" { } ''
     ${emacsPackage}/bin/emacs --batch -Q \
@@ -122,7 +120,7 @@ in
       genericName = "Text Editor";
       comment = "Edit text";
 
-      exec = "env COLORTERM=truecolor env GTK_IM_MODULE=xim emacs %F";
+      exec = "env COLORTERM=truecolor GTK_IM_MODULE=xim emacs %F";
 
       icon = "emacs";
       type = "Application";
