@@ -1115,7 +1115,6 @@ The default tab name uses the buffer name."
       "Restore the garbage collection threshold after startup."
       (setopt gc-cons-threshold (* 1024 1024 1024)))
 
-    (setopt gc-cons-threshold most-positive-fixnum)
     (if after-init-time
         (my:restore-gc-cons-threshold)
       (add-hook 'emacs-startup-hook #'my:restore-gc-cons-threshold))
