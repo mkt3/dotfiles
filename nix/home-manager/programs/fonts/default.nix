@@ -4,24 +4,27 @@
   isLinux,
   ...
 }:
+let
+  emojiFont = "Noto Color Emoji";
+in
 {
   fonts.fontconfig = {
     enable = true;
     defaultFonts = lib.optionalAttrs isLinux {
       serif = [
         "Noto Serif"
-        "Noto Color Emoji"
+        emojiFont
       ];
       sansSerif = [
         "Noto Sans CJK JP"
         "Noto Sans"
-        "Noto Color Emoji"
+        emojiFont
       ];
       monospace = [
         "Noto Sans Mono"
-        "Noto Color Emoji"
+        emojiFont
       ];
-      emoji = [ "Noto Color Emoji" ];
+      emoji = [ emojiFont ];
     };
   };
 
