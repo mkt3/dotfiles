@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   ...
 }:
 
@@ -57,6 +58,12 @@ let
 
 in
 {
+  home.packages = [
+    (pkgs.writeScriptBin "toggle-luciole" (
+      "#!${pkgs.python3}/bin/python3\n" + builtins.readFile ./toggle-luciole.py
+    ))
+  ];
+
   xdg.configFile = {
     "niri/config.kdl".source = ./config.kdl;
   }

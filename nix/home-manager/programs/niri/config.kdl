@@ -259,6 +259,7 @@ workspace "tmp" {
   open-on-output "HDMI-A-1"
 }
 workspace "steam"
+workspace "scratchpad"
 
 window-rule {
   open-focused true
@@ -353,6 +354,11 @@ window-rule {
   open-floating true
   default-column-width { fixed 1080; }
   default-window-height { fixed 920; }
+}
+
+window-rule {
+  match app-id=r#"^dev\.noctalia\.luciole$"#
+  open-floating true
 }
 
 debug {
@@ -581,7 +587,7 @@ binds {
   Mod+Shift+R { switch-preset-window-height; }
   Mod+Ctrl+R { reset-window-height; }
   Mod+Space { maximize-column; }
-  // Mod+Shift+F { fullscreen-window; }
+  Mod+Shift+F repeat=false hotkey-overlay-title="Toggle Luciole" { spawn "toggle-luciole"; }
 
   // Expand the focused column to space not taken up by other fully visible columns.
   // Makes the column "fill the rest of the space".
