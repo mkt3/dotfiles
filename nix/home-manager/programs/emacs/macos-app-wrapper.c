@@ -35,7 +35,7 @@ static void executable_directory(char directory[PATH_MAX]) {
 static char *add_before_first_empty(const char *value, const char *addition) {
   size_t value_length;
   size_t addition_length = strlen(addition);
-  size_t insertion = (size_t)-1;
+  size_t insertion;
   char *result;
 
   if (value == NULL) {
@@ -46,19 +46,14 @@ static char *add_before_first_empty(const char *value, const char *addition) {
   if (value_length == 0 || value[0] == ':') {
     insertion = 0;
   } else {
-    for (size_t i = 1; i < value_length; ++i) {
-      if (value[i - 1] == ':' && value[i] == ':') {
-        insertion = i;
-        break;
-      }
-    }
-    if (insertion == (size_t)-1 && value[value_length - 1] == ':') {
+    const char *separator = strstr(value, "::");
+    if (separator != NULL) {
+      insertion = (size_t)(separator - value) + 1;
+    } else if (value[value_length - 1] == ':') {
       insertion = value_length;
+    } else {
+      return strdup(value);
     }
-  }
-
-  if (insertion == (size_t)-1) {
-    return strdup(value);
   }
 
   result = malloc(value_length + addition_length + 2);
