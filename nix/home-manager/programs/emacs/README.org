@@ -586,15 +586,10 @@ Use LOCAL-HOST-LABEL for a local directory when it is non-nil."
        (defun my:name-tab-by-project-or-default ()
          "Return a project and host name, or the default tab name.
 The default tab name uses the buffer name."
-         (let* ((project-current (project-current))
-                (project-name (if project-current
-                                  (project-name project-current)
-                                nil)))
-           (if project-name
-               (my:name-with-file-host project-name
-                                       (project-root project-current)
-                                       "local")
-             (tab-bar-tab-name-current))))
+         (if-let* ((project (project-current))
+                   (name (project-name project)))
+             (my:name-with-file-host name (project-root project) "local")
+           (tab-bar-tab-name-current)))
        (setopt tab-bar-tab-name-function #'my:name-tab-by-project-or-default
                tab-bar-select-tab-modifiers '(meta)
                tab-bar-tab-hints t)

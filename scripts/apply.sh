@@ -79,8 +79,7 @@ apply_configuration() {
                 echo "Setting up initial nix-darwin..."
                 backup_before_nix_darwin /etc/shells
                 backup_before_nix_darwin /etc/nix/nix.conf
-                NIX_SSL_CERT_FILE=/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt \
-                    run_nixpkgs_nh "${darwin_args[@]}"
+                run_nixpkgs_nh "${darwin_args[@]}"
             else
                 run_available_nh "${darwin_args[@]}"
             fi
