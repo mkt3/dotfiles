@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 
-readonly main_session_name=main_session
+readonly main_session_name=@mainSessionName@
 declare -A session_ids=() repo_sessions=()
 
 read_sessions() {

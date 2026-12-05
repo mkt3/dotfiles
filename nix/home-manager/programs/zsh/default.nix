@@ -5,6 +5,7 @@
   isGUI,
   isLinux,
   lib,
+  tmuxMainSessionName,
   ...
 }:
 let
@@ -207,7 +208,9 @@ in
 
   xdg.configFile = {
     "zsh/no_defer.zsh" = {
-      source = ./no_defer.zsh;
+      source = pkgs.replaceVars ./no_defer.zsh {
+        mainSessionName = lib.escapeShellArg tmuxMainSessionName;
+      };
     };
 
     "zsh/env.sh" = {

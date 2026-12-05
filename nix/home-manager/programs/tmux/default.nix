@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  tmuxMainSessionName,
   ...
 }:
 let
@@ -23,7 +24,9 @@ let
       pkgs.ghq
       pkgs.coreutils
     ];
-    text = builtins.readFile ./tmux-session.sh;
+    text = builtins.replaceStrings [ "@mainSessionName@" ] [ (lib.escapeShellArg tmuxMainSessionName) ] (
+      builtins.readFile ./tmux-session.sh
+    );
   };
   tmuxNavi = pkgs.writeShellApplication {
     name = "tmux-navi";

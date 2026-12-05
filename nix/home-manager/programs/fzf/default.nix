@@ -3,7 +3,7 @@
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
-    defaultCommand = "rg --files --hidden --glob \\\"!.git\\\"";
+    defaultCommand = "rg --files --hidden --glob '!.git'";
     defaultOptions = [
       "--reverse"
       "--border"

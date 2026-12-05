@@ -31,6 +31,7 @@ let
   '';
 in
 {
+  _module.args.tmuxMainSessionName = "main_session";
   _module.args.dotfilesPaths = dotfilesPaths;
 
   home = {

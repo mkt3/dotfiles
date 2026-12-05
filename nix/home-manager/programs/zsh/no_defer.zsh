@@ -10,7 +10,7 @@ if [[ ! -n $TMUX ]]; then
 fi
 
 if [[ ! -n $TMUX && $- == *l* && "$TERM" != "dumb" && "$TERM" != "xterm-ghostty" ]]; then
-    tmux new-session -A -s main_session
+    tmux new-session -A -s @mainSessionName@
 fi
 
 # Emacs keybind
