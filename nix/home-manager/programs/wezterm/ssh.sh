@@ -6,7 +6,7 @@ if [ ! -r "$ssh_config_file" ]; then
   exit 0
 fi
 
-if ! ssh_host=$(fzf --reverse --border --ansi --prompt='Server:' < <(ssh-config-hosts "$ssh_config_file") | cut -d: -f1); then
+if ! ssh_host=$(fzf --reverse --border --ansi --prompt='Server:' < <(ssh-config-hosts "$ssh_config_file")); then
   exit 0
 fi
 if [[ -z "$ssh_host" ]]; then

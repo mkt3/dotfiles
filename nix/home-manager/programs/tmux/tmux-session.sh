@@ -15,6 +15,24 @@ read_sessions() {
     done < <(tmux list-sessions -F $'#{session_id}\t#{session_name}\t#{session_path}' 2>/dev/null)
 }
 
+repo_session_name() {
+    local dir=$1 name parent owner qualified suffix
+    name=${dir##*/}
+    name=${name//[:.]/_}
+    if [[ $name == "$main_session_name" || -n ${session_ids[$name]-} ]]; then
+        parent=${dir%/*}
+        owner=${parent##*/}
+        qualified=${owner//[:.]/_}-$name
+        name=$qualified
+        suffix=2
+        while [[ -n ${session_ids[$name]-} ]]; do
+            name=$qualified-$suffix
+            ((suffix++))
+        done
+    fi
+    printf '%s\n' "$name"
+}
+
 print_row() {
     local key=$1 label=$2 session=$3
     if [[ -n $session ]]; then
@@ -54,19 +72,7 @@ while true; do
         id=${repo_sessions[$dir]-}
         [[ -z $id ]] || break
 
-        name=${dir##*/}
-        name=${name//[:.]/_}
-        if [[ $name == "$main_session_name" || -n ${session_ids[$name]-} ]]; then
-            parent=${dir%/*}
-            owner=${parent##*/}
-            qualified=${owner//[:.]/_}-$name
-            name=$qualified
-            suffix=2
-            while [[ -n ${session_ids[$name]-} ]]; do
-                name=$qualified-$suffix
-                ((suffix++))
-            done
-        fi
+        name=$(repo_session_name "$dir")
     fi
     if id=$(tmux new-session -dP -F '#{session_id}' -s "$name" -c "$dir"); then
         break

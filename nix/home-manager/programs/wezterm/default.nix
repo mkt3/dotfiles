@@ -13,7 +13,6 @@ let
     runtimeInputs = [
       config.lib.sshConfigHosts
       config.programs.fzf.package
-      pkgs.coreutils
     ] ++ lib.optional (!isDarwin) pkgs.openssh;
     text = builtins.readFile ./ssh.sh;
   };
