@@ -79,7 +79,6 @@ in
         (lib.getExe config.programs.sketchybar.finalPackage)
         "--trigger"
         "omniwm_refresh"
-        "OMNIWM_EVENT_CHANNEL=workspace-bar"
       ];
       RunAtLoad = true;
       KeepAlive = true;

@@ -24,17 +24,17 @@ def toggle():
         return
 
     workspaces = request("Workspaces")["Workspaces"]
-    current = next(ws for ws in workspaces if ws["is_focused"])
+    current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
+    stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
     # Prefer the local browser, then one already parked in the scratchpad.
-    stash = next(ws for ws in workspaces if ws["name"] == "scratchpad")
     window = max(windows, key=lambda w: (
-        w["is_focused"], w["workspace_id"] == current["id"],
-        w["workspace_id"] == stash["id"], w["id"],
+        w["is_focused"], w["workspace_id"] == current_id,
+        w["workspace_id"] == stash_id, w["id"],
     ))
-    hide = window["workspace_id"] == current["id"] and current != stash
-    destination = stash if hide else current
+    hide = window["workspace_id"] == current_id and current_id != stash_id
+    destination_id = stash_id if hide else current_id
     request({"Action": {"MoveWindowToWorkspace": {
-        "window_id": window["id"], "reference": {"Id": destination["id"]}, "focus": False,
+        "window_id": window["id"], "reference": {"Id": destination_id}, "focus": False,
     }}})
     if not hide:
         request({"Action": {"FocusWindow": {"id": window["id"]}}})
