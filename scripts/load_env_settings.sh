@@ -23,17 +23,10 @@ chmod 600 "$env_file"
 while IFS= read -r line || [[ -n "$line" ]]; do
     case "$line" in
         ""|'#'*) continue ;;
-        HOSTNAME_ENV=*)
-            [[ -z "${HOSTNAME_ENV+x}" ]] || fail "HOSTNAME_ENV is duplicated"
-            HOSTNAME_ENV="${line#HOSTNAME_ENV=}"
-            ;;
-        DEV_ENV=*)
-            [[ -z "${DEV_ENV+x}" ]] || fail "DEV_ENV is duplicated"
-            DEV_ENV="${line#DEV_ENV=}"
-            ;;
-        GUI_ENV=*)
-            [[ -z "${GUI_ENV+x}" ]] || fail "GUI_ENV is duplicated"
-            GUI_ENV="${line#GUI_ENV=}"
+        HOSTNAME_ENV=*|DEV_ENV=*|GUI_ENV=*)
+            setting_name=${line%%=*}
+            [[ -z "${!setting_name+x}" ]] || fail "$setting_name is duplicated"
+            printf -v "$setting_name" '%s' "${line#*=}"
             ;;
         *) fail "unknown or malformed entry: ${line}" ;;
     esac

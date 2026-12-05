@@ -1,6 +1,10 @@
 { config, ... }:
 let
   nord = import ../nord/palette.nix;
+  resourceThresholds = {
+    critical = 90;
+    warn = 70;
+  };
   chartColors = [
     nord.accent
     nord.accentBlue
@@ -71,14 +75,8 @@ in
           showTime = false;
         };
         thresholds = {
-          cpu = {
-            critical = 90;
-            warn = 70;
-          };
-          memory = {
-            critical = 90;
-            warn = 70;
-          };
+          cpu = resourceThresholds;
+          memory = resourceThresholds;
         };
         defaultView = "pods";
       };
