@@ -1443,13 +1443,17 @@ The default tab name uses the buffer name."
            "Ask before evaluating Babel code outside trusted local files."
            (not (my:org-babel-trusted-file-p buffer-file-name)))
 
+         (defun my:org-roam-config-buffer-p ()
+           "Return non-nil when the current file path contains /roam/config/."
+           (and buffer-file-name
+                (string-match-p "/roam/config/" buffer-file-name)))
+
          (defun my:org-buffer-read-only-by-policy-p ()
            "Return non-nil when the current Org buffer should be read-only."
            (or (save-excursion
                  (goto-char (point-min))
                  (search-forward " -*- buffer-read-only: t -*-" nil t))
-               (and buffer-file-name
-                    (string-match-p "/roam/config/" buffer-file-name))))
+               (my:org-roam-config-buffer-p)))
 
          (defun my:org-edit-special-with-policy-read-only (original &rest args)
            "Temporarily unlock a policy-based read-only Org source buffer."
@@ -1746,6 +1750,10 @@ The default tab name uses the buffer name."
       #+end_src
 **** Org-roam
      #+begin_src emacs-lisp
+       (defconst my:org-roam-capture-header
+         "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n"
+         "Common metadata for new Org-roam notes.")
+
        (use-package org-roam
          :ensure t
          :if (file-directory-p my:d:org-roam)
@@ -1789,52 +1797,52 @@ The default tab name uses the buffer name."
          :custom
          (org-roam-directory my:d:org-roam)
          (org-roam-dailies-directory my:org-roam-dailies-directory)
-         (org-roam-capture-templates '(("i" "idea" plain "%?"
+         (org-roam-capture-templates `(("i" "idea" plain "%?"
                                         :if-new
                                         (file+head "idea/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n#+hugo_draft: true\n\n")
+                                                   ,(concat my:org-roam-capture-header "#+hugo_draft: true\n\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("n" "note" plain "%?"
                                         :if-new
                                         (file+head "note/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n#+hugo_draft: true\n\n")
+                                                   ,(concat my:org-roam-capture-header "#+hugo_draft: true\n\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("j" "project" plain "%?"
                                         :if-new
                                         (file+head "project/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n* External links\n\n* Tasks\n\n* Work log\n")
+                                                   ,(concat my:org-roam-capture-header "\n* External links\n\n* Tasks\n\n* Work log\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("b" "book" plain "%?"
                                         :if-new
                                         (file+head "reference/book/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
+                                                   ,(concat my:org-roam-capture-header "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("w" "web" plain "%?"
                                         :if-new
                                         (file+head "reference/web/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n")
+                                                   ,(concat my:org-roam-capture-header "\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("c" "config" plain "%?"
                                         :if-new
                                         (file+head "config/${slug}.org.gpg"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n")
+                                                   ,(concat my:org-roam-capture-header "\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("r" "record" plain "%?"
                                         :if-new
                                         (file+head "record/${slug}.org.gpg"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n")
+                                                   ,(concat my:org-roam-capture-header "\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ("m" "memo" plain "%?"
                                         :if-new
                                         (file+head "memo/${slug}.org"
-                                                   "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n\n")
+                                                   ,(concat my:org-roam-capture-header "\n"))
                                         :immediate-finish t
                                         :unnarrowed t)
                                        ))
@@ -1896,8 +1904,7 @@ The default tab name uses the buffer name."
 
          (defun my:org-roam-read-only ()
            "Enable read-only mode for org-roam files, unless the buffer is empty."
-           (when (and (buffer-file-name)
-                      (string-match-p "/roam/config/" (buffer-file-name))
+           (when (and (my:org-roam-config-buffer-p)
                       (> (buffer-size) 0))
              (read-only-mode 1)))
 
