@@ -89,7 +89,7 @@ in
     gc = lib.mkIf (os == "ubuntu") {
       automatic = true;
       dates = "daily";
-      options = "--delete-older-than 7d";
+      options = import ../gc-options.nix;
     };
   };
 }

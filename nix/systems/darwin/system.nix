@@ -11,7 +11,7 @@ in
 {
   nix.gc = {
     automatic = true;
-    options = "--delete-older-than 7d";
+    options = import ../../gc-options.nix;
   };
 
   networking.computerName = hostname;
