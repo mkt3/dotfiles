@@ -62,7 +62,7 @@ if [ ! -e "$INSTALL_DIR" ]; then
     echo "Cloning dotfiles..."
     nix shell nixpkgs#git --command git clone "$REPO_URL" "$INSTALL_DIR"
     make_target=apply
-elif [ ! -d "$INSTALL_DIR/.git" ]; then
+elif ! nix shell nixpkgs#git --command git -C "$INSTALL_DIR" rev-parse --resolve-git-dir .git >/dev/null 2>&1; then
     echo "install.sh expected $INSTALL_DIR to be a git repository, but it is not."
     exit 1
 else

@@ -1,6 +1,6 @@
 % nix
 
-$ project_type: echo "minimal\npython"
+$ project_type: printf '%s\n' minimal python
 
 # Delete generations older than 7 days
 nh clean all --keep-since 7d --no-gcroots
