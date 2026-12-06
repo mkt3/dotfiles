@@ -29,7 +29,7 @@ in
       git = {
         diffRenderers = [
           {
-            command = "delta --dark --paging=never --24-bit-color=auto -n";
+            command = "delta --paging=never --24-bit-color=auto";
             colorArg = "always";
           }
         ];
