@@ -4,4 +4,7 @@
 uv pip freeze | uv pip compile - -o requirements.txt
 
 # add activation to .envrc
-echo 'source .venv/bin/activate' >> .envrc
+if ! grep -Fqx 'source .venv/bin/activate' .envrc 2>/dev/null; then
+  if [ -s .envrc ] && [ -n "$(tail -c 1 .envrc)" ]; then printf '\n' >> .envrc; fi;
+  printf '%s\n' 'source .venv/bin/activate' >> .envrc;
+fi
