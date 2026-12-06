@@ -42,8 +42,13 @@ bindkey -M emacs '^R' fzf-history-widget
 zstyle ':completion:*' completer _complete _complete:-fuzzy _correct _approximate _ignored
 
 +autocomplete:recent-directories() {
-  typeset -ga reply=("${(@f)$(zoxide query -l)}")
-  }
+  local dirs
+  typeset -ga reply=()
+  dirs=$(zoxide query -l) || return 0
+  if [[ -n $dirs ]]; then
+    reply=("${(@f)dirs}")
+  fi
+}
 '''
 
 [plugins.syntax-highlight]
