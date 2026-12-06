@@ -156,7 +156,7 @@ in
     "emacs/paths.el".text = ''
       ;;; paths.el -*- lexical-binding: t; -*-
 
-      (defconst my:ssh-hosts-command ${builtins.toJSON (lib.getExe config.lib.sshConfigHosts)})
+      (defconst my:ssh-hosts-command ${builtins.toJSON (lib.getExe config.lib.sshConfig.hostsPackage)})
       (defconst my:ssh-extra-config-file ${builtins.toJSON config.lib.sshConfig.extraConfigFile})
       (defconst my:d:data-dir ${builtins.toJSON dotfilesPaths.dataDir})
       (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})

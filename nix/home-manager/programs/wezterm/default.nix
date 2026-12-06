@@ -12,7 +12,7 @@ let
     name = "wezterm-ssh-picker";
     runtimeEnv.SSH_EXTRA_CONFIG_FILE = config.lib.sshConfig.extraConfigFile;
     runtimeInputs = [
-      config.lib.sshConfigHosts
+      config.lib.sshConfig.hostsPackage
       config.programs.fzf.package
     ] ++ lib.optional (!isDarwin) pkgs.openssh;
     text = builtins.readFile ./ssh.sh;

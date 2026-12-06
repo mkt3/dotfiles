@@ -1,9 +1,11 @@
 { config, pkgs, ... }:
 {
-  lib.sshConfig.extraConfigFile = "${config.home.homeDirectory}/.ssh/extra_config";
-  lib.sshConfigHosts = pkgs.writeShellApplication {
-    name = "ssh-config-hosts";
-    text = builtins.readFile ./list-hosts.sh;
+  lib.sshConfig = {
+    extraConfigFile = "${config.home.homeDirectory}/.ssh/extra_config";
+    hostsPackage = pkgs.writeShellApplication {
+      name = "ssh-config-hosts";
+      text = builtins.readFile ./list-hosts.sh;
+    };
   };
 
   programs.ssh = {
