@@ -137,13 +137,16 @@ let
           method:
           let
             selected = selectedCatalog os method;
-            classificationCheck =
+            classifiedNames =
               if elem method moduleMethods then
-                builtins.deepSeq selected.moduleNames (builtins.deepSeq selected.packageNames true)
+                [
+                  selected.moduleNames
+                  selected.packageNames
+                ]
               else
-                true;
+                [ ];
           in
-          builtins.deepSeq classificationCheck (checkUniqueNames "${os}/${method}" selected.names)
+          builtins.deepSeq classifiedNames (checkUniqueNames "${os}/${method}" selected.names)
         ) allowedMethods
       )
       platforms;

@@ -18,15 +18,14 @@ let
     + "#[fg=${bg},bg=${nord.background},nobold,noitalics,nounderscore]";
   tmuxSession = pkgs.writeShellApplication {
     name = "tmux-session";
+    runtimeEnv.TMUX_MAIN_SESSION_NAME = tmuxMainSessionName;
     runtimeInputs = [
       config.programs.tmux.package
       config.programs.fzf.package
       pkgs.ghq
       pkgs.coreutils
     ];
-    text = builtins.replaceStrings [ "@mainSessionName@" ] [ (lib.escapeShellArg tmuxMainSessionName) ] (
-      builtins.readFile ./tmux-session.sh
-    );
+    text = builtins.readFile ./tmux-session.sh;
   };
   tmuxNavi = pkgs.writeShellApplication {
     name = "tmux-navi";
