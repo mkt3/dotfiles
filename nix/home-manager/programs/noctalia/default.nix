@@ -1,4 +1,5 @@
 {
+  cjkSansFont,
   dotfilesPaths,
   ...
 }:
@@ -59,7 +60,7 @@ in
 
       shell = {
         avatar_path = "${dotfilesPaths.dataDir}/Picture/icon/portrait.png";
-        font_family = "Noto Sans CJK JP";
+        font_family = cjkSansFont;
         settings_show_advanced = true;
       };
 

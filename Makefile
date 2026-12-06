@@ -111,7 +111,7 @@ check-catalog:
 
 .PHONY: check-shell
 check-shell:
-	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command sh -c 'rg --files -0 -g "*.sh" -g sketchybarrc -g pre-commit "$$1" | xargs -0 shellcheck' sh "$(REPO_DIR)"
+	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command bash -o pipefail -c 'rg --files -0 -g "*.sh" -g sketchybarrc -g pre-commit "$$1" | xargs -0 shellcheck' bash "$(REPO_DIR)"
 
 .PHONY: check-workflow
 check-workflow:

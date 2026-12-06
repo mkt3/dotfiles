@@ -1,4 +1,5 @@
 {
+  cjkSansFont,
   pkgs,
   lib,
   isLinux,
@@ -16,7 +17,7 @@ in
         emojiFont
       ];
       sansSerif = [
-        "Noto Sans CJK JP"
+        cjkSansFont
         "Noto Sans"
         emojiFont
       ];

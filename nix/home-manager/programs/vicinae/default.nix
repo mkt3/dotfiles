@@ -1,4 +1,5 @@
 {
+  cjkSansFont,
   config,
   lib,
   pkgs,
@@ -25,7 +26,7 @@ let
 
     font.normal = {
       size = 12;
-      family = "Noto Sans CJK JP";
+      family = cjkSansFont;
     };
 
     theme = {
