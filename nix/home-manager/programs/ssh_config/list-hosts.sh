@@ -2,6 +2,7 @@
 
 directive='^[[:space:]]*[Hh][Oo][Ss][Tt]([[:space:]]*=[[:space:]]*|[[:space:]]+)(.*)$'
 while IFS= read -r line || [[ -n $line ]]; do
+  line=${line%$'\r'}
   [[ $line =~ $directive ]] || continue
   aliases=${BASH_REMATCH[2]%%#*}
   read -r -a hosts <<< "${aliases//,/ }"

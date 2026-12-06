@@ -12,11 +12,11 @@ find "<path>" -type f -mtime -7
 # Find all files larger than 100MB
 find "<path>" -type f -size +100M
 
-# Find all files with a specific extension (e.g., .txt)
-find "<path>" -type f -name "*.txt"
+# Find files by extension without the leading dot (e.g., txt)
+find "<path>" -type f -name "*.<extension>"
 
 # Find files and remove them
 find "<path>" -type f -name "*.log" -exec rm {} \;
 
-# Find files with a specific permission (e.g., 755)
-find "<path>" -type f -perm 0755
+# Find files with exact permissions (e.g., 0755)
+find "<path>" -type f -perm "<mode>"
