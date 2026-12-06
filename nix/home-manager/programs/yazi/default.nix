@@ -17,17 +17,13 @@
       #   max_height = 1000;
       # };
       plugin = {
-        prepend_fetchers = [
-          {
-            url = "*";
-            run = "git";
-            group = "git";
-          }
-          {
-            url = "*/";
-            run = "git";
-            group = "git";
-          }
+        prepend_fetchers = map (url: {
+          inherit url;
+          run = "git";
+          group = "git";
+        }) [
+          "*"
+          "*/"
         ];
       };
     };
