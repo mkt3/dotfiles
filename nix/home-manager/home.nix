@@ -77,14 +77,7 @@ in
   };
 
   nix = {
-    settings = {
-      use-xdg-base-directories = true;
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      cores = 0;
-    };
+    settings = import ../common-nix-settings.nix;
 
     gc = lib.mkIf (os == "ubuntu") {
       automatic = true;
