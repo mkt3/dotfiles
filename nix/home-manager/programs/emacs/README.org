@@ -62,6 +62,10 @@
              (not (string= value ""))
              value)))
 
+    (defun my:live-process-p (process)
+      "Return non-nil if PROCESS is a live process object."
+      (and (processp process) (process-live-p process)))
+
     (defun my:replace-timer (variable timer)
       "Cancel the timer in VARIABLE and replace it with TIMER."
       (when (and (boundp variable)
@@ -1640,8 +1644,7 @@ The default tab name uses the buffer name."
          (defun my:copy-calendar ()
            "Start the calendar copy script unless it is already running."
            (when (and (file-readable-p my:copy-calendar-script)
-                      (not (and (processp my:copy-calendar-process)
-                                (process-live-p my:copy-calendar-process))))
+                      (not (my:live-process-p my:copy-calendar-process)))
              (setq my:copy-calendar-process
                    (start-process
                     "copy-calendar" nil "bash"
@@ -2842,8 +2845,7 @@ The default tab name uses the buffer name."
      (defun my:update-recoll-index ()
        "Start a Recoll index update unless one is already running."
        (when (and my:d:recoll-config
-                  (not (and (processp my:recoll-index-process)
-                            (process-live-p my:recoll-index-process))))
+                  (not (my:live-process-p my:recoll-index-process)))
          (setq my:recoll-index-process
                (start-process "recollindex" nil "recollindex"
                               "-c" my:d:recoll-config))))

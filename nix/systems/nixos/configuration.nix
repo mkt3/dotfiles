@@ -1,6 +1,5 @@
 {
   username,
-  nixosHostModules,
   pkgs,
   ...
 }:
@@ -9,8 +8,7 @@
   imports = [
     ./hardware-configuration.nix
     ./catalog-packages.nix
-  ]
-  ++ nixosHostModules;
+  ];
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
 

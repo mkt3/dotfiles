@@ -135,7 +135,6 @@
       nixosConfigurations."${hostname}" = nixpkgs.lib.nixosSystem {
         inherit pkgs;
         specialArgs = specialArgs // {
-          nixosHostModules = hostProfile.nixosModules;
           useImmurok = hostProfile.useImmurok or false;
         };
         modules = [
@@ -143,7 +142,7 @@
           ./systems/nixos/configuration.nix
           home-manager.nixosModules.home-manager
           homeManagerModule
-        ];
+        ] ++ hostProfile.nixosModules;
       };
     }
     // nixpkgs.lib.optionalAttrs (os == "darwin") {
