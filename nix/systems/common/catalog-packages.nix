@@ -15,9 +15,8 @@ let
       os
       isDev
       isGUI
+      programsDir
       ;
-    catalogFile = ../../packages.toml;
-    inherit programsDir;
     methods = [ "nix" ];
   };
 in

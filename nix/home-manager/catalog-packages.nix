@@ -15,7 +15,6 @@ let
       isDev
       isGUI
       ;
-    catalogFile = ../packages.toml;
     programsDir = ./programs;
     methods = lib.optional (os == "ubuntu") "nix" ++ [ "nix-hm" ];
   };

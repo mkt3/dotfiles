@@ -1,7 +1,7 @@
 {
   pkgs,
   lib,
-  catalogFile,
+  catalogFile ? ./packages.toml,
   programsDir,
   os,
   isDev,
