@@ -22,8 +22,8 @@ hook_is_current() {
 
 title "Install/Update git hooks"
 
-if ! git -C "$repo_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    info "Skip git hook install: ${repo_dir} is not a git repository."
+if [[ $(git -C "$repo_dir" rev-parse --is-inside-work-tree 2>/dev/null) != true ]]; then
+    info "Skip git hook install: ${repo_dir} is not inside a Git worktree."
     exit 0
 fi
 

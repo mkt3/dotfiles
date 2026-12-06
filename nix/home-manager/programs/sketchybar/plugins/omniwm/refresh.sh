@@ -56,22 +56,7 @@ if ! omniwmctl query workspace-bar --json >"$raw_file" 2>/dev/null; then
   exit 0
 fi
 
-if ! jq -e --arg prefix "$workspace_prefix" '
-  if .ok == true and .result.kind == "workspace-bar" then
-    [
-      .result.payload.monitors[]?.workspaces[]?
-      | {
-          item: ($prefix + (.id | gsub("[^A-Za-z0-9_-]"; "_"))),
-          rawName: .rawName,
-          displayName: (.displayName // .rawName),
-          number: .number,
-          isFocused: .isFocused
-        }
-    ]
-  else
-    error("unexpected OmniWM response")
-  end
-' "$raw_file" >"$next_file" 2>/dev/null; then
+if ! jq -e --arg prefix "$workspace_prefix" -f "$SCRIPT_DIR/workspaces.jq" "$raw_file" >"$next_file" 2>/dev/null; then
   debug "refresh skipped: unexpected workspace-bar JSON"
   exit 0
 fi
