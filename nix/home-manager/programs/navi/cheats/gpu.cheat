@@ -3,8 +3,5 @@
 # Don't use GPU
 export CUDA_VISIBLE_DEVICES="-1"
 
-# Use a specific number of GPUs
-export CUDA_VISIBLE_DEVICES="<number>"
-
-# Use multiple GPUs
-export CUDA_VISIBLE_DEVICES="<number0>,<number1>"
+# Select GPUs by ID (e.g. 2 or 0,2,3)
+export CUDA_VISIBLE_DEVICES="<ids>"

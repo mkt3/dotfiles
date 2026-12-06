@@ -1,16 +1,12 @@
 % default.target
 
+$ target: printf '%s\n' multi-user.target graphical.target
+
 # Get default target
 sudo systemctl get-default
 
-# Switch to multi-user.target
-sudo systemctl isolate multi-user.target
+# Switch to a target immediately
+sudo systemctl isolate <target>
 
-# Switch to graphical.target
-sudo systemctl isolate graphical.target
-
-# Set multi-user.target
-sudo systemctl set-default multi-user.target
-
-# Set graphical.target
-sudo systemctl set-default graphical.target
+# Set the default target for future boots
+sudo systemctl set-default <target>
