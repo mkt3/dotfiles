@@ -72,19 +72,20 @@ func currentContext(for app: String?) -> Set<Context> {
     return active
 }
 
-if CommandLine.arguments.contains("--print") {
+let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments == ["--print"] {
     let app = activeApplication()
     print(app ?? "(none)")
     print(currentContext(for: app).map(\.rawValue).sorted().joined(separator: " "))
     exit(0)
 }
 
-guard CommandLine.arguments.count == 3,
-      let port = NWEndpoint.Port(CommandLine.arguments[2]) else {
-    fputs("Usage: kanata-context HOST PORT\n", stderr)
+guard arguments.count == 2, !arguments.contains("--print"),
+      let port = NWEndpoint.Port(arguments[1]) else {
+    fputs("Usage: kanata-context --print | HOST PORT\n", stderr)
     exit(2)
 }
-let host = NWEndpoint.Host(CommandLine.arguments[1])
+let host = NWEndpoint.Host(arguments[0])
 
 var connection: NWConnection?
 var sentContext: Set<Context>?

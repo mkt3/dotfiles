@@ -6,11 +6,15 @@ git config --local user.name "<name>"
 # Set the Git user email for this repository
 git config --local user.email "<email>"
 
-# Commit with "fixup!" in the HEAD commit Meddage
+# Create a fixup commit for HEAD
 git commit --fixup HEAD
 
-# Rebase fixup
-git rebase -i --autosquash HEAD~2
+# Autosquash the latest fixup into the preceding commit
+if [ "$(git rev-list --count --max-count=3 HEAD)" = 2 ] && [ "$(git rev-parse --is-shallow-repository)" = false ]; then
+  git rebase -i --autosquash --root
+else
+  git rebase -i --autosquash HEAD~2
+fi
 
 # Modify the last commit
 git commit --amend
