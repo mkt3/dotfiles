@@ -20,6 +20,7 @@ fi
 chmod 600 "$env_file"
 
 while IFS= read -r line || [[ -n "$line" ]]; do
+    line=${line%$'\r'}
     case "$line" in
         ""|'#'*) continue ;;
         HOSTNAME_ENV=*|DEV_ENV=*|GUI_ENV=*)
