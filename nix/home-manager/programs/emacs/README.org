@@ -460,16 +460,11 @@
 ** Font
    #+begin_src emacs-lisp
      (when (display-graphic-p)
-       (set-face-attribute 'default nil
-                           :family "PlemolJP Console NF"
-                           :height 160)
-
-       (set-face-attribute 'fixed-pitch nil
-                           :family "PlemolJP Console NF")
-
-       (dolist (charset '(japanese-jisx0208 japanese-jisx0212 katakana-jisx0201))
-         (set-fontset-font t charset
-                           (font-spec :family "PlemolJP Console NF")))
+       (let ((font-family "PlemolJP Console NF"))
+         (set-face-attribute 'default nil :family font-family :height 160)
+         (set-face-attribute 'fixed-pitch nil :family font-family)
+         (dolist (charset '(japanese-jisx0208 japanese-jisx0212 katakana-jisx0201))
+           (set-fontset-font t charset (font-spec :family font-family))))
 
        (set-fontset-font t 'symbol (font-spec :family "Hack Nerd Font") nil 'append)
        (set-fontset-font t 'unicode (font-spec :family "Hack Nerd Font") nil 'append)
