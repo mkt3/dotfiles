@@ -2,19 +2,13 @@
 
 % enroot
 
-# Basic Usage
+$ transport: printf '%s\n' docker dockerd
 
-## Import a Docker image from a registry
-enroot import docker://<docker_image>:<tag>
+# Import a Docker image with the default output name
+enroot import "<transport>://<docker_image>:<tag>"
 
-## Import a Docker image from the Docker daemon
-enroot import dockerd://<docker_image>:<tag>
-
-## Import a Docker image as sqsh file from a registry
-enroot import -o <output_sqsh> docker://<docker_image>:<tag>
-
-## Import a Docker image as sqsh file from the Docker daemon
-enroot import -o <output_sqsh> dockerd://<docker_image>:<tag>
+# Import a Docker image to a named sqsh file
+enroot import -o "<output_sqsh>" "<transport>://<docker_image>:<tag>"
 
 ##  Execute a command in an image as root
 enroot start --root <image.sqsh> <command>

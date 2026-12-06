@@ -6,7 +6,7 @@ $ mount_point: mount | awk '$5=="btrfs"{print $3}'
 sudo mkfs.btrfs -L "label name" -m raid1 -d raid1 "device list"
 
 # Add new devices to a mounted filesystem
-sudo btrfs device add "device" "mount dir"
+sudo btrfs device add "<device>" "<mount_point>"
 
 # Show a list of all the btrfs filesystems on the systems and which devices they include
 sudo btrfs filesystem show
@@ -21,4 +21,4 @@ btrfs filesystem df <mount_point>
 sudo btrfs balance start <mount_point>
 
 # Remove devices online
-sudo btrfs device delete "device" <mount_point>
+sudo btrfs device delete "<device>" "<mount_point>"
