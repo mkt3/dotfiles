@@ -32,9 +32,11 @@
 (setq skk-jisx0208-latin-mode-string "[Ａ]")
 (setq skk-jisx0201-mode-string "[_ｱ]")
 
+(defconst my:skk-inline-background "#272C36")
+
 ;; カーソル付近にモード切り替えを表示する
 (setq skk-show-mode-show t); M-x skk-show-mode でトグル可。
-(set-face-background 'skk-show-mode-inline-face "#272C36")
+(set-face-background 'skk-show-mode-inline-face my:skk-inline-background)
 
 ;; 半角カナ
 (setq skk-use-jisx0201-input-method t)
@@ -50,8 +52,8 @@
 (unless (display-graphic-p)
   (setq skk-show-inline 'vertical
         skk-inline-show-face nil
-        skk-inline-show-background-color "#272C36"
-        skk-inline-show-background-color-odd "#272C36"
+        skk-inline-show-background-color my:skk-inline-background
+        skk-inline-show-background-color-odd my:skk-inline-background
         skk-show-candidates-always-pop-to-buffer t))
 
 ;; 候補表示件数を2列に
@@ -67,7 +69,7 @@
 (setq skk-dcomp-multiple-rows 10) ; 動的補完の候補表示件数
 ;; 動的補完の複数表示群のフェイス
 (set-face-foreground 'skk-dcomp-multiple-face "White")
-(set-face-background 'skk-dcomp-multiple-face "#272C36")
+(set-face-background 'skk-dcomp-multiple-face my:skk-inline-background)
 (set-face-bold-p 'skk-dcomp-multiple-face nil)
 ;; 動的補完の複数表示郡の補完部分のフェイス
 (set-face-foreground 'skk-dcomp-multiple-trailing-face "dim gray")
