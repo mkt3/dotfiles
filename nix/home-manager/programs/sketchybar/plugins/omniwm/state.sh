@@ -1,3 +1,5 @@
 # shellcheck shell=bash
 STATE_DIR="/tmp/sketchybar-omniwm-${UID}"
+# The workspace scripts source this file and use STATE_FILE in their own shell.
+# shellcheck disable=SC2034
 STATE_FILE="$STATE_DIR/workspaces.json"
