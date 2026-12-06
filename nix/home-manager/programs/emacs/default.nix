@@ -181,8 +181,8 @@ in
         unsetopt zle
         unsetopt prompt_cr
         unsetopt prompt_subst
-        unfunction precmd
-        unfunction preexec
+        (( $+functions[precmd] )) && unfunction precmd
+        (( $+functions[preexec] )) && unfunction preexec
         PS1='$ '
       fi
     ''

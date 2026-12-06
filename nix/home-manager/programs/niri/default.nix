@@ -34,16 +34,16 @@ let
     scale = 1.75;
   };
 
-  moveWorkspacesCmd =
-    let
-      workspaces = [
-        "main"
-        "chat"
-        "zotero"
-      ];
-      move = ws: "niri msg action move-workspace-to-monitor --reference \"${ws}\" \"${monitors.main}\"";
-    in
-    lib.concatMapStringsSep "; " move workspaces + ";";
+  moveWorkspacesCmd = pkgs.writeShellScript "move-lg-workspaces" ''
+    status=0
+    for workspace in main chat zotero; do
+      if ! niri msg action move-workspace-to-monitor --reference "$workspace" ${lib.escapeShellArg monitors.main}; then
+        printf 'Failed to move workspace %s to the LG monitor\n' "$workspace" >&2
+        status=1
+      fi
+    done
+    exit "$status"
+  '';
 
 in
 {
@@ -82,7 +82,7 @@ in
             (builtinOutput // { position = "439,1440"; })
             mainOutput
           ];
-          exec = moveWorkspacesCmd;
+          exec = "${moveWorkspacesCmd}";
         };
       }
 
@@ -99,7 +99,7 @@ in
               scale = 1.25;
             }
           ];
-          exec = moveWorkspacesCmd;
+          exec = "${moveWorkspacesCmd}";
         };
       }
     ];
