@@ -42,9 +42,14 @@ prompt_common_0="%{%(?.${fg[$host_color]}.${fg[red]})%}[${USER_FONT}%n${OS_FONT}
 
 function _set_left_prompt {
     local timestamp=${1-}
+    local env_name="$VIRTUAL_ENV:h:t"
+    local env_label=""
+    if [[ "$env_name" != "." ]]; then
+        env_label="("$'\Ue606 '"$env_name)"
+    fi
     local trailing_slash="/"
     [[ "$PWD" == "/" ]] && trailing_slash=""
-    local directory_prompt=$'\Uf115 '"%~${trailing_slash}"$'\n'"${V_ENV}"
+    local directory_prompt=$'\Uf115 '"%~${trailing_slash}"$'\n'"${env_label}"
     PROMPT="${prompt_common_0}${prompt_git}${directory_prompt}${timestamp}%# "
 }
 
@@ -54,17 +59,7 @@ if (( $+functions[gitprompt] )); then
     prompt_git='$(gitprompt)'
 fi
 
-function _vcs_precmd {
-    V_ENV="$VIRTUAL_ENV:h:t"
-    if [[ "$V_ENV" == "." ]]; then
-        V_ENV=""
-    else
-        V_ENV="("$'\Ue606 '"$V_ENV)"
-    fi
-    _set_left_prompt
-}
-
-add-zsh-hook precmd _vcs_precmd
+add-zsh-hook precmd _set_left_prompt
 
 function _date_exec {
     _set_left_prompt '[%D{%Y/%m/%d} %*] '

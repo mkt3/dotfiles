@@ -34,7 +34,6 @@ run_available_nh() {
 }
 
 install_apt_packages() {
-    local package
     local package_output
     local packages=()
     local is_dev=false is_gui=false
@@ -48,15 +47,10 @@ install_apt_packages() {
     package_output=$(nix eval --raw --file "${REPO_DIR}/nix/apt-packages.nix" \
         --apply "packages: packages { isDev = $is_dev; isGUI = $is_gui; }")
 
-    while IFS= read -r package; do
-        if [ -n "$package" ]; then
-            packages+=("$package")
-        fi
-    done <<< "$package_output"
-
-    if [ ${#packages[@]} -eq 0 ]; then
+    if [ -z "$package_output" ]; then
         return 0
     fi
+    mapfile -t packages <<< "$package_output"
 
     title "Install/Update packages from apt"
     sudo apt-get -y install "${packages[@]}"
