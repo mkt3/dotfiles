@@ -1,4 +1,4 @@
-{ ... }:
+{ config, lib, ... }:
 let
   nord = import ../nord/palette.nix;
   activeBorderStyle = [
@@ -29,7 +29,7 @@ in
       git = {
         diffRenderers = [
           {
-            command = "delta --paging=never --24-bit-color=auto";
+            command = "${lib.getExe config.programs.delta.package} --paging=never --24-bit-color=auto";
             colorArg = "always";
           }
         ];
