@@ -54,7 +54,7 @@ in
   # Keep paper notes available to Zotero, Citar, and Org-roam on GUI hosts.
   # The script never overwrites local changes or starts GitHub authentication.
   home.activation.paperNotes = lib.mkIf isGUI (
-    lib.hm.dag.entryAfter [ "sharedSKKDictionary" ] ''
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
       PATH="${activationPath}:$PATH" \
         ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
