@@ -1,6 +1,7 @@
 { ... }:
 let
   localRegistry = "localhost:5000";
+  acceptUnsigned = [ { type = "insecureAcceptAnything"; } ];
 in
 {
   services.podman = {
@@ -11,9 +12,9 @@ in
       policy = {
         default = [ { type = "reject"; } ];
         transports = {
-          docker.${localRegistry} = [ { type = "insecureAcceptAnything"; } ];
-          "docker-archive"."" = [ { type = "insecureAcceptAnything"; } ];
-          "containers-storage"."" = [ { type = "insecureAcceptAnything"; } ];
+          docker.${localRegistry} = acceptUnsigned;
+          "docker-archive"."" = acceptUnsigned;
+          "containers-storage"."" = acceptUnsigned;
         };
       };
 

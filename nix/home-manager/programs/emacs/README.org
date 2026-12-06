@@ -49,6 +49,8 @@
  #+end_src
 ** Runtime state and shared helpers
   #+begin_src emacs-lisp
+    (require 'xdg)
+
     (defun my:ensure-private-directory (directory)
       "Create DIRECTORY when needed and restrict access to its owner."
       (make-directory directory t)
@@ -74,17 +76,13 @@
       (set variable timer))
 
     (defconst my:d:emacs-cache
-      (expand-file-name
-       "emacs/"
-       (or (my:getenv-nonempty "XDG_CACHE_HOME") "~/.cache/"))
+      (expand-file-name "emacs/" (xdg-cache-home))
       "Directory for disposable Emacs data.")
     (defconst my:d:tramp-auto-save
       (expand-file-name "tramp-auto-save/" my:d:emacs-cache)
       "Directory for TRAMP auto-save files.")
     (defconst my:d:emacs-state
-      (expand-file-name
-       "emacs/"
-       (or (my:getenv-nonempty "XDG_STATE_HOME") "~/.local/state/"))
+      (expand-file-name "emacs/" (xdg-state-home))
       "Directory for persistent Emacs state that is not configuration.")
 
     (mapc #'my:ensure-private-directory
@@ -1199,10 +1197,7 @@ The default tab name uses the buffer name."
        (setq flymake-ruff--default-configs
              (list "ruff.toml"
                    ".ruff.toml"
-                   (expand-file-name "ruff/ruff.toml"
-                                     (or (my:getenv-nonempty
-                                          "XDG_CONFIG_HOME")
-                                         "~/.config")))))
+                   (expand-file-name "ruff/ruff.toml" (xdg-config-home)))))
    #+end_src
 * Programming
 ** General
