@@ -15,8 +15,8 @@ find "<path>" -type f -size +100M
 # Find files by extension without the leading dot (e.g., txt)
 find "<path>" -type f -name "*.<extension>"
 
-# Find files and remove them
-find "<path>" -type f -name "*.log" -exec rm {} \;
+# Delete .log files under a directory
+find "<path>" -type f -name "*.log" -delete
 
 # Find files with exact permissions (e.g., 0755)
 find "<path>" -type f -perm "<mode>"

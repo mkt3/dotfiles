@@ -1,10 +1,10 @@
 % git
 
-# Set global git user name
-git config --global user.name "<name>"
+# Set the Git user name for this repository
+git config --local user.name "<name>"
 
-# Set global git user email
-git config --global user.email <email>
+# Set the Git user email for this repository
+git config --local user.email "<email>"
 
 # Commit with "fixup!" in the HEAD commit Meddage
 git commit --fixup HEAD
