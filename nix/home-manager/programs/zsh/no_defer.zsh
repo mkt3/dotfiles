@@ -14,7 +14,9 @@ if [[ -z $TMUX ]]; then
 fi
 
 # Completion
-fpath+=$ZSH_COMPLETION_DIR
+if [[ -d ${ZSH_COMPLETION_DIR:-} ]]; then
+    fpath+=("$ZSH_COMPLETION_DIR")
+fi
 
 # Prompt
 autoload -Uz colors add-zsh-hook
