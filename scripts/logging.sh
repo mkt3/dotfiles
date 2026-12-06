@@ -20,7 +20,7 @@ error() {
 }
 
 warning() {
-    printf '%bWarning: %b%s\n' "$COLOR_YELLOW" "$COLOR_NONE" "$1"
+    printf '%bWarning: %b%s\n' "$COLOR_YELLOW" "$COLOR_NONE" "$1" >&2
 }
 
 info() {

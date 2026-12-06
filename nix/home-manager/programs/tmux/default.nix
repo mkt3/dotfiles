@@ -81,7 +81,6 @@ in
       set -s extended-keys on
       set -g set-clipboard on
       set -g allow-passthrough on
-      set -as terminal-features ',xterm*:clipboard'
 
       bind r source-file ${config.xdg.configHome}/tmux/tmux.conf \; display "tmux.conf has been reloaded"
 
@@ -97,7 +96,9 @@ in
       bind C-o select-pane -t :.+
 
       # 24bit color端末を使用する
-      set-option -ga terminal-overrides ",$TERM:Tc"
+      if-shell -F "#{!:#{m:* $TERM:Tc *, #{terminal-overrides} }}" {
+        set-option -sa terminal-overrides ",$TERM:Tc"
+      }
 
       # ウィンドウを閉じた時に番号を詰める
       set-option -g renumber-windows on
