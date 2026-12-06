@@ -6,7 +6,7 @@ ARCH="$(uname -m)"
 export OS ARCH
 DISTRO="$OS"
 if [ "$DISTRO" = "Linux" ]; then
-    DISTRO=$(awk -F= '$1=="NAME"{print $2}' /etc/os-release | tr -d '"')
+    DISTRO=$(awk -F= '$1 == "NAME" { gsub(/"/, "", $2); print $2 }' /etc/os-release)
 fi
 export DISTRO
 
