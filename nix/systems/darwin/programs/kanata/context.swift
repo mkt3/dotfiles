@@ -32,22 +32,25 @@ let macSKKSourceIDs = Set(["ascii", "hiragana", "katakana", "hankaku", "eisu"].m
 
 func activeApplication() -> String? {
     // Vicinae opens a panel without activating its application on macOS.
-    let vicinaePID = Set(vicinaeApps.flatMap {
-        NSRunningApplication.runningApplications(withBundleIdentifier: $0)
-    }.map(\.processIdentifier))
-    if !vicinaePID.isEmpty,
+    var bundleIDByPID: [pid_t: String] = [:]
+    for bundleID in vicinaeApps {
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {
+            bundleIDByPID[app.processIdentifier] = bundleID
+        }
+    }
+    if !bundleIDByPID.isEmpty,
        let windows = CGWindowListCopyWindowInfo(
            [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
        ) as? [[String: Any]] {
         let panelLevel = CGWindowLevelForKey(.statusWindow)
         for window in windows {
             guard let owner = window[kCGWindowOwnerPID as String] as? pid_t,
-                  vicinaePID.contains(owner),
+                  let bundleID = bundleIDByPID[owner],
                   window[kCGWindowLayer as String] as? Int32 == panelLevel,
                   let dimensions = window[kCGWindowBounds as String] as? [String: CGFloat],
                   let width = dimensions["Width"], let height = dimensions["Height"],
                   width >= 200, height >= 100 else { continue }
-            return vicinaeApps.first
+            return bundleID
         }
     }
     return NSWorkspace.shared.frontmostApplication?.bundleIdentifier

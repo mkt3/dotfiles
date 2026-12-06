@@ -74,6 +74,11 @@ final class Reminder: NSObject {
     }
 }
 
+guard CommandLine.arguments.count == 2 else {
+    fputs("Usage: org-task-reminder TASK_FILE\n", stderr)
+    exit(2)
+}
+
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
 let reminder = Reminder(taskFile: URL(fileURLWithPath: CommandLine.arguments[1]))
