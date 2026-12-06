@@ -6,7 +6,6 @@
   ...
 }:
 let
-  omniwm = pkgs.callPackage ../../packages/omniwm { };
   nord = import ../nord/palette.nix;
   argb = color: "0xff${lib.removePrefix "#" color}";
   colors = pkgs.writeText "sketchybar-colors.sh" ''
@@ -72,7 +71,7 @@ in
     enable = true;
     config = {
       ProgramArguments = [
-        (lib.getExe' omniwm "omniwmctl")
+        (lib.getExe' config.lib.omniwm.package "omniwmctl")
         "watch"
         "workspace-bar"
         "--reconnect"

@@ -4,11 +4,10 @@
   dotfilesPaths,
   ...
 }:
-let
-  omniwm = pkgs.callPackage ../../packages/omniwm { };
-in
 {
-  home.packages = [ omniwm ];
+  lib.omniwm.package = pkgs.callPackage ../../packages/omniwm { };
+
+  home.packages = [ config.lib.omniwm.package ];
 
   xdg.configFile."omniwm" = {
     source = config.lib.file.mkOutOfStoreSymlink "${dotfilesPaths.dotfilesDir}/nix/home-manager/programs/omniwm/config";
