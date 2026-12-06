@@ -7,11 +7,12 @@
   ...
 }:
 let
+  retentionDays = 7;
   pruneCommand = [
     (lib.getExe pkgs.gtrash)
     "prune"
     "--day"
-    "7"
+    (toString retentionDays)
     "--force"
   ];
   pruneEnvironment = {
@@ -28,7 +29,7 @@ in
   };
 
   systemd.user.services.gtrash-prune = lib.mkIf isLinux {
-    Unit.Description = "Prune trash older than seven days";
+    Unit.Description = "Prune trash older than ${toString retentionDays} days";
     Service = {
       Type = "oneshot";
       ExecStart = lib.hm.strings.escapeSystemdExecArgs pruneCommand;
