@@ -59,7 +59,7 @@ in
     enable = true;
     config = {
       ProgramArguments = [
-        "${taskReminder}/bin/org-task-reminder"
+        (lib.getExe taskReminder)
         taskFile
       ];
       KeepAlive = true;

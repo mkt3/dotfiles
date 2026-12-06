@@ -76,7 +76,7 @@ in
   launchd.user.agents.kanata-context.serviceConfig = {
     Label = "dev.kanata.context";
     ProgramArguments = [
-      "${contextAgent}/bin/kanata-context"
+      (lib.getExe contextAgent)
       contextAddress
       contextPort
     ];

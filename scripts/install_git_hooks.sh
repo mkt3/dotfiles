@@ -3,14 +3,12 @@
 set -euo pipefail
 
 script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-repo_dir="${TARGET_REPO_DIR:-${REPO_DIR:-}}"
-if [ -z "$repo_dir" ]; then
-    repo_dir="$(CDPATH='' cd -- "${script_dir}/.." && pwd)"
-fi
-
+# shellcheck source=/dev/null
+. "${script_dir}/repository.sh"
 # shellcheck source=/dev/null
 . "${script_dir}/logging.sh"
 
+repo_dir="${TARGET_REPO_DIR:-$REPO_DIR}"
 config_file="${repo_dir}/.pre-commit-config.yaml"
 
 hook_is_current() {
