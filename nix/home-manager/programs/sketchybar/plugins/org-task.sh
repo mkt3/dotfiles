@@ -3,7 +3,7 @@
 TASK_FILE=@TASK_FILE@
 LABEL=$(cat "$TASK_FILE" 2>/dev/null || true)
 
-if [[ -n "$LABEL" ]]; then
+if [[ $LABEL =~ [^[:space:]] ]]; then
     ICON=""
 else
     ICON="󰀦"
