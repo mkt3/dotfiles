@@ -9,14 +9,12 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/setup.sh"
 
-NIX_DIR="${XDG_CONFIG_HOME}/nix"
-
 run_with_nh_environment() {
     env \
-        "NH_FLAKE=${NIX_DIR}" \
-        "NH_OS_FLAKE=${NIX_DIR}" \
-        "NH_HOME_FLAKE=${NIX_DIR}" \
-        "NH_DARWIN_FLAKE=${NIX_DIR}" \
+        "NH_FLAKE=${NIX_FLAKE_DIR}" \
+        "NH_OS_FLAKE=${NIX_FLAKE_DIR}" \
+        "NH_HOME_FLAKE=${NIX_FLAKE_DIR}" \
+        "NH_DARWIN_FLAKE=${NIX_FLAKE_DIR}" \
         "$@"
 }
 
@@ -67,7 +65,7 @@ backup_before_nix_darwin() {
 apply_configuration() {
     case "$DISTRO" in
         Darwin)
-            local darwin_args=(darwin switch "$NIX_DIR" -H "$HOSTNAME_ENV")
+            local darwin_args=(darwin switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV")
             title "Setup with nix-darwin"
             if ! command -v darwin-rebuild >/dev/null 2>&1; then
                 echo "Setting up initial nix-darwin..."
@@ -80,11 +78,11 @@ apply_configuration() {
             ;;
         NixOS)
             title "Setup NixOS"
-            run_available_nh os switch "$NIX_DIR" -H "$HOSTNAME_ENV"
+            run_available_nh os switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV"
             ;;
         *)
             title "Install/Update packages from Home Manager"
-            run_available_nh home switch "$NIX_DIR" -c "$USER"
+            run_available_nh home switch "$NIX_FLAKE_DIR" -c "$USER"
             ;;
     esac
 }

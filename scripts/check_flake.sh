@@ -29,7 +29,7 @@ if [ "$DISTRO" = "NixOS" ] && { [ "${USE_SYNTHETIC_NIXOS_HARDWARE:-n}" = "y" ] |
 fi
 
 pre_setup_nix
-flake_ref="path:${XDG_CONFIG_HOME}/nix"
+flake_ref="path:${NIX_FLAKE_DIR}"
 if [ "${SKIP_FLAKE_SHOW:-n}" != "y" ]; then
     nix flake show "$flake_ref"
 fi

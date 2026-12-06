@@ -214,10 +214,10 @@
      (when (executable-find "gtrash")
        (defun system-move-file-to-trash (filename)
          "Move FILENAME to trash using `gtrash put`."
-         (let ((exit-code
+         (let ((status
                 (call-process "gtrash" nil nil nil "put" filename)))
-           (unless (zerop exit-code)
-             (error "gtrash put failed for %s" filename))
+           (unless (eq status 0)
+             (error "gtrash put failed for %s: %s" filename status))
            t)))
    #+end_src
 ** Disambiguate buffers by directory

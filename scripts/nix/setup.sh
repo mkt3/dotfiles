@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+NIX_FLAKE_DIR="${XDG_CONFIG_HOME}/nix"
+
 setup_nix_github_token_from_gh() {
     if [ "${GUI_ENV:-n}" != "y" ]; then
         return 0
@@ -171,10 +173,9 @@ write_host_json() (
 pre_setup_nix() {
     info "Preparing Nix configuration"
 
-    local nix_main_flake_dir="${XDG_CONFIG_HOME}/nix"
-    local nix_source_flake="${nix_main_flake_dir}/flake.source.nix"
-    local nix_main_flake="${nix_main_flake_dir}/flake.nix"
-    local host_json="${nix_main_flake_dir}/host.json"
+    local nix_source_flake="${NIX_FLAKE_DIR}/flake.source.nix"
+    local nix_main_flake="${NIX_FLAKE_DIR}/flake.nix"
+    local host_json="${NIX_FLAKE_DIR}/host.json"
     local hardware_config=""
     local nix_platform=""
     local os_name=""
@@ -192,10 +193,10 @@ pre_setup_nix() {
         *) os_name="ubuntu" ;;
     esac
 
-    sync_flake_sources "${REPO_DIR}/nix" "$nix_main_flake_dir"
+    sync_flake_sources "${REPO_DIR}/nix" "$NIX_FLAKE_DIR"
     mv -f "$nix_source_flake" "$nix_main_flake"
     if [ -n "$hardware_config" ]; then
-        cp -f "$hardware_config" "${nix_main_flake_dir}/systems/nixos/hardware-configuration.nix"
+        cp -f "$hardware_config" "${NIX_FLAKE_DIR}/systems/nixos/hardware-configuration.nix"
     fi
     write_host_json "$host_json" "$nix_platform" "$os_name"
 

@@ -39,5 +39,5 @@ fi
 export NIXOS_HARDWARE_CONFIG_OVERRIDE="${REPO_DIR}/scripts/nix/synthetic-hardware-configuration.nix"
 
 pre_setup_nix
-nix flake update --flake "path:${XDG_CONFIG_HOME}/nix"
-sync_flake_lock_to_repo "${XDG_CONFIG_HOME}/nix/flake.lock"
+nix flake update --flake "path:${NIX_FLAKE_DIR}"
+sync_flake_lock_to_repo "${NIX_FLAKE_DIR}/flake.lock"
