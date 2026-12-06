@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   os,
@@ -31,6 +32,7 @@ let
   '';
 in
 {
+  _module.args.claudeConfigDir = "${config.xdg.configHome}/claude";
   _module.args.tmuxMainSessionName = "main_session";
   _module.args.dotfilesPaths = dotfilesPaths;
 

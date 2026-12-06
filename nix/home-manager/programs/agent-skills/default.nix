@@ -1,5 +1,6 @@
 {
   agent-skills,
+  claudeConfigDir,
   config,
   ...
 }:
@@ -41,7 +42,7 @@
     };
     targets.claude = {
       enable = true;
-      dest = "${config.xdg.configHome}/claude/skills";
+      dest = "${claudeConfigDir}/skills";
     };
   };
 }

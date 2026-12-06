@@ -176,36 +176,26 @@ in
     "emacs/SKK-JISYO.shared".source =
       config.lib.file.mkOutOfStoreSymlink dotfilesPaths.skkDictionaryFile;
 
-    "zsh/defer.zsh" = {
-      text = lib.mkMerge (
-        [
-          ''
-            if [[ "$TERM" == "dumb" ]]; then
-              unsetopt zle
-              unsetopt prompt_cr
-              unsetopt prompt_subst
-              unfunction precmd
-              unfunction preexec
-              PS1='$ '
-            fi
-          ''
-        ]
-        ++ lib.optionals isDarwin [
-          ''
-            alias emacs="${config.home.homeDirectory}/Applications/Home\ Manager\ Apps/Emacs.app/Contents/MacOS/Emacs -nw"
-          ''
-        ]
-        ++ lib.optionals isLinux [
-          ''
-            if [[ -f "/usr/lib/x86_64-linux-gnu/libnss_sss.so.2" ]]; then
-              alias emacs="LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libnss_sss.so.2 emacs -nw"
-            else
-              alias emacs="emacs -nw"
-            fi
-          ''
-        ]
-      );
-    };
+    "zsh/defer.zsh".text = ''
+      if [[ "$TERM" == "dumb" ]]; then
+        unsetopt zle
+        unsetopt prompt_cr
+        unsetopt prompt_subst
+        unfunction precmd
+        unfunction preexec
+        PS1='$ '
+      fi
+    ''
+    + lib.optionalString isDarwin ''
+      alias emacs="${config.home.homeDirectory}/Applications/Home\ Manager\ Apps/Emacs.app/Contents/MacOS/Emacs -nw"
+    ''
+    + lib.optionalString isLinux ''
+      if [[ -f "/usr/lib/x86_64-linux-gnu/libnss_sss.so.2" ]]; then
+        alias emacs="LD_PRELOAD=/usr/lib/x86_64-linux-gnu/libnss_sss.so.2 emacs -nw"
+      else
+        alias emacs="emacs -nw"
+      fi
+    '';
   };
 
   programs.zsh.envExtra = lib.mkAfter (
