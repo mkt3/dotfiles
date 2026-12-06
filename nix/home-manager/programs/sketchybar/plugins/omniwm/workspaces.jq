@@ -1,6 +1,9 @@
-if .ok == true and .result.kind == "workspace-bar" then
+.result.payload.monitors as $monitors
+| if .ok == true and .result.kind == "workspace-bar"
+  and ($monitors | type == "array")
+  and all($monitors[]; .workspaces | type == "array") then
   [
-    .result.payload.monitors[]?.workspaces[]?
+    $monitors[].workspaces[]
     | {
         item: ($prefix + (.id | gsub("[^A-Za-z0-9_-]"; "_"))),
         rawName: .rawName,

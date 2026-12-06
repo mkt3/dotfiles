@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 ITEM_DIR="$CONFIG_DIR/items"
@@ -81,4 +83,5 @@ sketchybar --add item clock right                              \
                          update_freq=10                        \
            --subscribe network wifi_change
 # sketchybar --hotload on
-sketchybar --update && echo "sketchybar configuration loaded"
+sketchybar --update
+echo "sketchybar configuration loaded"
