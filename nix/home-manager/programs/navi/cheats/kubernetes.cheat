@@ -1,5 +1,6 @@
 % kubernetes, k8s
 
+$ context: kubectl config get-contexts -o name
 $ nodes: kubectl get nodes -o custom-columns=NAME:.metadata.name --no-headers
 $ namespace: kubectl get namespaces -o custom-columns=NAME:.metadata.name --no-headers
 
