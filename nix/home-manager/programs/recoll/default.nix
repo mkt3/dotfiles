@@ -11,10 +11,8 @@ let
   inherit (dotfilesPaths) dataDir orgDir;
 
   recollHelperPath =
-    if isDarwin then
-      "recollhelperpath = ${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/opt/homebrew/bin"
-    else
-      "";
+    lib.optionalString isDarwin
+      "recollhelperpath = ${config.home.profileDirectory}/bin:/run/current-system/sw/bin:/opt/homebrew/bin";
 in
 {
   home.packages = [ pkgs.recoll ];
