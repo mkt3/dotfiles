@@ -8,7 +8,7 @@ active_vpn_profile() {
   fi
 
   shopt -s nullglob
-  configs=("${HOME}/.config/wg/"*.conf)
+  configs=(@WG_CONFIG_DIR@/*.conf)
   (( ${#configs[@]} )) || return 0
   read -r -a interfaces < <(sudo -n "$wg_bin" show interfaces 2>/dev/null)
   (( ${#interfaces[@]} )) || return 0

@@ -20,6 +20,7 @@ let
   networkPlugin = pkgs.replaceVars ./plugins/network.sh {
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
+    WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
   };
   taskFile = "${config.xdg.stateHome}/emacs/${dotfilesPaths.orgClockTaskFileName}";
   taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {

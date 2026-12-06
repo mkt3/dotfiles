@@ -23,7 +23,9 @@ install_macos() (
 title "Install/Update essential packages"
 
 mkdir -p "$XDG_CONFIG_HOME"
-mkdir -p "$GNUPGHOME" && chmod 700 "$GNUPGHOME"
+gnupg_home=${GNUPGHOME:-${HOME}/.gnupg}
+mkdir -p "$gnupg_home"
+chmod 700 "$gnupg_home"
 mkdir -p "${HOME}/.local/bin"
 
 case "$OS" in
