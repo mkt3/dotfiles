@@ -22,7 +22,7 @@ let
   syncPrivateCheckout = label: repository: checkout: ''
     PATH="${activationPath}:$PATH" \
       SSH_AUTH_SOCK="$(${lib.getExe' pkgs.gnupg "gpgconf"} --list-dirs agent-ssh-socket)" \
-      ${lib.getExe pkgs.bash} ${./_sync_private_checkout.sh} ${
+      run ${lib.getExe pkgs.bash} ${./_sync_private_checkout.sh} ${
         lib.escapeShellArgs [
           label
           repository
@@ -60,7 +60,7 @@ in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
       PATH="${activationPath}:$PATH" \
-        ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
+        run ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
           dotfilesPaths.paperNotesPapersDir
           dotfilesPaths.orgRoamDir
           dotfilesPaths.orgRoamPaperDir

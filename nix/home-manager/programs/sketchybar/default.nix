@@ -16,6 +16,10 @@ let
     NORD_SNOW_STORM=${argb nord.textBright}
     NORD_FROST=${argb nord.accent}
   '';
+  omniwmLogFile = "${config.home.homeDirectory}/Library/Logs/sketchybar-omniwm.log";
+  refreshPlugin = pkgs.replaceVars ./plugins/omniwm/refresh.sh {
+    LOG_FILE = lib.escapeShellArg omniwmLogFile;
+  };
   networkPlugin = pkgs.replaceVars ./plugins/network.sh {
     # sudoers matches this profile path.
     WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
@@ -36,7 +40,8 @@ let
     install -m755 ${colors} "$out/colors.sh"
     cp -R ${./items} "$out/items"
     cp -R ${./plugins}/. "$out/plugins/"
-    chmod u+w "$out/plugins"
+    chmod u+w "$out/plugins" "$out/plugins/omniwm"
+    install -m755 ${refreshPlugin} "$out/plugins/omniwm/refresh.sh"
     install -m755 ${networkPlugin} "$out/plugins/network.sh"
     install -m755 ${taskPlugin} "$out/plugins/org-task.sh"
   '';
@@ -83,8 +88,8 @@ in
       RunAtLoad = true;
       KeepAlive = true;
       ThrottleInterval = 5;
-      StandardOutPath = "/tmp/sketchybar_omniwm.log";
-      StandardErrorPath = "/tmp/sketchybar_omniwm.log";
+      StandardOutPath = omniwmLogFile;
+      StandardErrorPath = omniwmLogFile;
     };
   };
 }

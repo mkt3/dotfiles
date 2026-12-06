@@ -6,10 +6,10 @@
 }:
 {
   home.activation.macosKeyboardShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${lib.getExe pkgs.bash} ${./_configure_shortcuts.sh}
+    run ${lib.getExe pkgs.bash} ${./_configure_shortcuts.sh}
   '';
 
   home.activation.macSKKDictionary = lib.hm.dag.entryAfter [ "sharedSKKDictionary" ] ''
-    ${lib.getExe pkgs.bash} ${./_copy_macskk_dictionary.sh} ${lib.escapeShellArg dotfilesPaths.skkDictionaryFile}
+    run ${lib.getExe pkgs.bash} ${./_copy_macskk_dictionary.sh} ${lib.escapeShellArg dotfilesPaths.skkDictionaryFile}
   '';
 }

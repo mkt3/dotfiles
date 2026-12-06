@@ -11,7 +11,7 @@ source "$CONFIG_DIR/colors.sh"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=/dev/null
 source "$SCRIPT_DIR/state.sh" || exit 1
-LOG_FILE="/tmp/sketchybar_omniwm.log"
+LOG_FILE=@LOG_FILE@
 workspace_prefix="omniwm.workspace."
 
 mkdir -p "$STATE_DIR" || exit 0
