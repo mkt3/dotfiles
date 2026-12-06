@@ -12,9 +12,4 @@
     enable = true;
     capSysNice = true;
   };
-
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
 }
