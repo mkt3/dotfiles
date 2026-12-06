@@ -1,13 +1,12 @@
 let
   catalogFile = ../packages.toml;
   catalog = builtins.fromTOML (builtins.readFile catalogFile);
-  sources = [
-    "common"
-    "linux"
+  platforms = [
     "ubuntu"
     "nixos"
     "darwin"
   ];
+  sources = [ "common" "linux" ] ++ platforms;
   allowedGroupKeys = [ "type" ] ++ sources;
   allowedTypes = [
     "basic"
@@ -147,11 +146,7 @@ let
           builtins.deepSeq classificationCheck (checkUniqueNames "${os}/${method}" selected.names)
         ) allowedMethods
       )
-      [
-        "ubuntu"
-        "nixos"
-        "darwin"
-      ];
+      platforms;
 
   ubuntuHomeCheck = checkUniqueNames "ubuntu/nix+nix-hm" (
     (selectedCatalog "ubuntu" "nix").names ++ (selectedCatalog "ubuntu" "nix-hm").names
