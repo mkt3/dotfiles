@@ -27,6 +27,13 @@ let
     scale = 1.5;
   };
 
+  builtinOutput = {
+    criteria = monitors.builtin;
+    status = "enable";
+    mode = "2944x1840";
+    scale = 1.75;
+  };
+
   moveWorkspacesCmd =
     let
       workspaces = [
@@ -64,14 +71,7 @@ in
       {
         profile = {
           name = "laptop-only";
-          outputs = [
-            {
-              criteria = monitors.builtin;
-              status = "enable";
-              mode = "2944x1840";
-              scale = 1.75;
-            }
-          ];
+          outputs = [ builtinOutput ];
         };
       }
 
@@ -79,13 +79,7 @@ in
         profile = {
           name = "laptop-and-LG";
           outputs = [
-            {
-              criteria = monitors.builtin;
-              status = "enable";
-              position = "360,1440";
-              mode = "2944x1840";
-              scale = 1.6;
-            }
+            (builtinOutput // { position = "439,1440"; })
             mainOutput
           ];
           exec = moveWorkspacesCmd;

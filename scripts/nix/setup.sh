@@ -137,20 +137,6 @@ sync_flake_lock_to_repo() {
     cp -f "$source_lock" "${REPO_DIR}/nix/flake.lock"
 }
 
-use_synthetic_nixos_hardware_config() {
-    local destination="$1/hardware-configuration.nix"
-
-    printf '%s\n' \
-        '{ ... }:' \
-        '{' \
-        '  fileSystems."/" = {' \
-        '    device = "/dev/disk/by-label/nixos";' \
-        '    fsType = "ext4";' \
-        '  };' \
-        '}' > "$destination" || return 1
-    export NIXOS_HARDWARE_CONFIG_OVERRIDE="$destination"
-}
-
 write_host_json() (
     local host_json="$1"
     local nix_platform="$2"
