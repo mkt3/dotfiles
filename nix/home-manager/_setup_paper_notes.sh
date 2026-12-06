@@ -11,7 +11,7 @@ paper_link="$3"
 mkdir -p "${paper_link%/*}"
 
 if [[ -L "$paper_link" ]]; then
-  if [[ "$(readlink "$paper_link")" != "$papers_dir" ]]; then
+  if [[ ! "$paper_link" -ef "$papers_dir" ]]; then
     echo "paper notes: existing Org-roam link points elsewhere: $paper_link" >&2
   fi
 elif [[ -e "$paper_link" ]]; then

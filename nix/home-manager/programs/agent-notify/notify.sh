@@ -59,8 +59,7 @@ emit() {
 
 # Hooks may run with a private PTY or without a controlling terminal.
 # Prefer the originating tmux pane over the hook process's /dev/tty.
-if [ -n "$pane_tty" ] && [ -w "$pane_tty" ]; then
-  emit > "$pane_tty"
+if [ -w "$pane_tty" ] && (emit > "$pane_tty") 2>/dev/null; then
   exit 0
 fi
 
