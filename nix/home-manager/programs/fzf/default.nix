@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
   programs.fzf = {
     enable = true;
@@ -11,7 +11,7 @@
     ];
 
     fileWidget = {
-      command = "rg --files --hidden --follow --ignore-file=${config.xdg.configHome}/ripgrep/ignore";
+      command = "rg --files --hidden --follow --ignore-file ${lib.escapeShellArg "${config.xdg.configHome}/ripgrep/ignore"}";
       options = [
         "--preview 'bat --color=always --style=header,grid --line-range :100 -- {}'"
       ];

@@ -1663,8 +1663,9 @@ The default tab name uses the buffer name."
            "Write TASK to the status file and notify SketchyBar when available."
            (with-temp-file my:org-clock-current-task-file
              (insert task))
-           (when (and (eq system-type 'darwin) (executable-find "sketchybar"))
-             (call-process "sketchybar" nil 0 nil "--trigger" "org_clock_change")))
+           (when-let* (((eq system-type 'darwin))
+                       (sketchybar (executable-find "sketchybar")))
+             (call-process sketchybar nil 0 nil "--trigger" "org_clock_change")))
 
          (defun my:org-clock-current-task-to-file ()
            "Publish the current clock task."
