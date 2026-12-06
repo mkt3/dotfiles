@@ -10,6 +10,7 @@ let
   tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
   sshPicker = pkgs.writeShellApplication {
     name = "wezterm-ssh-picker";
+    runtimeEnv.SSH_EXTRA_CONFIG_FILE = config.lib.sshConfig.extraConfigFile;
     runtimeInputs = [
       config.lib.sshConfigHosts
       config.programs.fzf.package

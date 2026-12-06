@@ -25,10 +25,11 @@ let
   taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {
     TASK_FILE = lib.escapeShellArg taskFile;
   };
-  taskReminder = pkgs.runCommand "org-task-reminder" { nativeBuildInputs = [ pkgs.swift ]; } ''
-    mkdir -p "$out/bin"
-    swiftc -O -module-cache-path "$TMPDIR/swift-cache" ${./task-reminder.swift} -o "$out/bin/org-task-reminder"
-  '';
+  taskReminder = import ../../../build-swift-binary.nix {
+    inherit pkgs;
+    name = "org-task-reminder";
+    src = ./task-reminder.swift;
+  };
   configDirectory = pkgs.runCommandLocal "sketchybar-config" { } ''
     mkdir -p "$out/plugins"
     install -m755 ${./sketchybarrc} "$out/sketchybarrc"

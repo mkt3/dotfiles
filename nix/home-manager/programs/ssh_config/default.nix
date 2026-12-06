@@ -1,5 +1,6 @@
 { config, pkgs, ... }:
 {
+  lib.sshConfig.extraConfigFile = "${config.home.homeDirectory}/.ssh/extra_config";
   lib.sshConfigHosts = pkgs.writeShellApplication {
     name = "ssh-config-hosts";
     text = builtins.readFile ./list-hosts.sh;
@@ -8,7 +9,7 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    includes = [ "${config.home.homeDirectory}/.ssh/extra_config" ];
+    includes = [ config.lib.sshConfig.extraConfigFile ];
     settings."*" = {
       ForwardAgent = false;
       ServerAliveInterval = 60;

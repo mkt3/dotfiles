@@ -6,10 +6,11 @@ let
     ${lib.getExe kanata} --check --cfg ${./kanata.kbd}
     cp ${./kanata.kbd} "$out"
   '';
-  contextAgent = pkgs.runCommand "kanata-context" { nativeBuildInputs = [ pkgs.swift ]; } ''
-    mkdir -p "$out/bin"
-    swiftc -O -module-cache-path "$TMPDIR/swift-cache" ${./context.swift} -o "$out/bin/kanata-context"
-  '';
+  contextAgent = import ../../../../build-swift-binary.nix {
+    inherit pkgs;
+    name = "kanata-context";
+    src = ./context.swift;
+  };
   contextAddress = "127.0.0.1";
   contextPort = "5829";
 
