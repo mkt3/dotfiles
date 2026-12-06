@@ -4,7 +4,6 @@ pane=$(tmux display-message -p '#{pane_id}')
 export FZF_DEFAULT_OPTS="-m --layout=reverse --border"
 
 snippet=$(navi --print)
-snippet=${snippet//$'\n'/}
 if [[ -z "$snippet" ]]; then
   exit 0
 fi
