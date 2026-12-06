@@ -32,8 +32,8 @@ ask_yes_no() {
     while true; do
         read -r -p "$prompt (y/n): " answer
         case "$answer" in
-            [Yy]* ) printf -v "$result_var" '%s' "y"; break;;
-            [Nn]* ) printf -v "$result_var" '%s' "n"; break;;
+            [Yy]|[Yy][Ee][Ss]) printf -v "$result_var" '%s' "y"; break;;
+            [Nn]|[Nn][Oo]) printf -v "$result_var" '%s' "n"; break;;
             * ) echo "Please answer y or n.";;
         esac
     done

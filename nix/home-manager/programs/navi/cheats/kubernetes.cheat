@@ -11,7 +11,7 @@ kubectl config get-contexts
 kubectl config current-context
 
 # Set context of kubeconfig
-kubectl config use-context <context>
+kubectl config use-context "<context>"
 
 # Print resource documentation
 kubectl explain <resource>
