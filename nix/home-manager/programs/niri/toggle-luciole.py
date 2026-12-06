@@ -14,13 +14,17 @@ def request(message):
     return reply["Ok"]
 
 
+def send_action(name, **params):
+    request({"Action": {name: params}})
+
+
 def toggle():
     windows = [
         win for win in request("Windows")["Windows"]
         if win["app_id"] == "dev.noctalia.luciole"
     ]
     if not windows:
-        request({"Action": {"Spawn": {"command": ["luciole"]}}})
+        send_action("Spawn", command=["luciole"])
         return
 
     workspaces = request("Workspaces")["Workspaces"]
@@ -33,11 +37,14 @@ def toggle():
     ))
     hide = window["workspace_id"] == current_id and current_id != stash_id
     destination_id = stash_id if hide else current_id
-    request({"Action": {"MoveWindowToWorkspace": {
-        "window_id": window["id"], "reference": {"Id": destination_id}, "focus": False,
-    }}})
+    send_action(
+        "MoveWindowToWorkspace",
+        window_id=window["id"],
+        reference={"Id": destination_id},
+        focus=False,
+    )
     if not hide:
-        request({"Action": {"FocusWindow": {"id": window["id"]}}})
+        send_action("FocusWindow", id=window["id"])
 
 
 if __name__ == "__main__":

@@ -74,6 +74,9 @@
        "emacs/"
        (or (my:getenv-nonempty "XDG_CACHE_HOME") "~/.cache/"))
       "Directory for disposable Emacs data.")
+    (defconst my:d:tramp-auto-save
+      (expand-file-name "tramp-auto-save/" my:d:emacs-cache)
+      "Directory for TRAMP auto-save files.")
     (defconst my:d:emacs-state
       (expand-file-name
        "emacs/"
@@ -242,16 +245,14 @@
    #+end_src
 ** Backup and auto-save files
    #+begin_src emacs-lisp
-     (let* ((backup-directory
-             (expand-file-name "backups/" my:d:emacs-cache))
-            (auto-save-directory
-             (expand-file-name "auto-save/" my:d:emacs-cache))
-            (tramp-auto-save-directory
-             (expand-file-name "tramp-auto-save/" my:d:emacs-cache)))
+     (let ((backup-directory
+            (expand-file-name "backups/" my:d:emacs-cache))
+           (auto-save-directory
+            (expand-file-name "auto-save/" my:d:emacs-cache)))
        (mapc #'my:ensure-private-directory
              (list backup-directory
                    auto-save-directory
-                   tramp-auto-save-directory))
+                   my:d:tramp-auto-save))
 
        (setopt make-backup-files t
                backup-by-copying t
@@ -2305,8 +2306,7 @@ The default tab name uses the buffer name."
       :bind ("C-c s" . my:find-ssh-file)
       :custom
       (tramp-default-method "ssh")
-      (tramp-auto-save-directory
-       (expand-file-name "tramp-auto-save/" my:d:emacs-cache))
+      (tramp-auto-save-directory my:d:tramp-auto-save)
       (tramp-persistency-file-name
        (expand-file-name "tramp-connection-history" my:d:emacs-state))
       (password-cache-expiry nil)
