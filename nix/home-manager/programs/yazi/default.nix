@@ -117,33 +117,33 @@
           desc = "Chmod on selected files";
         }
         {
-          on = [ "y" ];
+          on = "y";
           run = [
             "yank"
             "plugin clipboard -- --action=copy"
           ];
         }
         {
-          on = [ "<C-p>" ];
+          on = "<C-p>";
           run = "plugin clipboard -- --action=paste";
         }
         {
-          on = [ "T" ];
+          on = "T";
           run = "plugin toggle-pane min-preview";
           desc = "Show or hide the preview pane";
         }
         {
-          on = [ "i" ];
+          on = "i";
           run = "plugin toggle-pane max-preview";
           desc = "Maximize or restore the preview pane";
         }
         {
-          on = [ "m" ];
+          on = "m";
           run = "plugin bookmarks save";
           desc = "Save current position as a bookmark";
         }
         {
-          on = [ "'" ];
+          on = "'";
           run = "plugin bookmarks jump";
           desc = "Jump to a bookmark";
         }

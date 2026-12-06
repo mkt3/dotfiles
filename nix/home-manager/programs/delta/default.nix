@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   programs.delta = {
     enable = true;
@@ -6,7 +6,7 @@
       dark = true;
       navigate = true;
       line-numbers = true;
-      syntax-theme = "Nord";
+      syntax-theme = config.programs.bat.config.theme;
     };
   };
 
