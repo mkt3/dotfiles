@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 
+declare -A seen=()
 directive='^[[:space:]]*[Hh][Oo][Ss][Tt]([[:space:]]*=[[:space:]]*|[[:space:]]+)(.*)$'
 while IFS= read -r line || [[ -n $line ]]; do
   line=${line%$'\r'}
@@ -13,6 +14,8 @@ while IFS= read -r line || [[ -n $line ]]; do
     case $host in
       ''|!*|*\**|*\?*) continue ;;
     esac
+    [[ -z ${seen[$host]+x} ]] || continue
+    seen["$host"]=1
     printf '%s\n' "$host"
   done
 done < "$1"

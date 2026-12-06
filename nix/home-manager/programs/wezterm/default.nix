@@ -8,6 +8,7 @@
 let
   tmux = config.programs.tmux.package;
   tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
+  notifySend = if isDarwin then null else lib.getExe' pkgs.libnotify "notify-send";
   sshPicker = pkgs.writeShellApplication {
     name = "wezterm-ssh-picker";
     runtimeEnv.SSH_EXTRA_CONFIG_FILE = config.lib.sshConfig.extraConfigFile;
@@ -52,7 +53,7 @@ in
     package = if isDarwin then config.lib.appIdentity.stabilizeApp pkgs.wezterm else pkgs.wezterm;
     inherit settings;
     extraConfig = ''
-      local is_macos = ${lib.generators.toLua { } isDarwin}
+      local notify_send = ${lib.generators.toLua { } notifySend}
       local tmux = ${lib.generators.toLua { } tmuxCommand}
       local ssh_picker = ${lib.generators.toLua { } (lib.getExe sshPicker)}
       ${builtins.readFile ./extra.lua}

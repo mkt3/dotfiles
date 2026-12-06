@@ -11,7 +11,9 @@ local function file_exists(path)
 end
 
 local function notify(title, message)
-  if is_macos then
+  if notify_send then
+    wezterm.background_child_process { notify_send, title, message }
+  else
     local script = [[
       on run argv
         display notification (item 2 of argv) with title (item 1 of argv)
@@ -20,8 +22,6 @@ local function notify(title, message)
     title = title:gsub('[\r\n]+', ' ')
     message = message:gsub('[\r\n]+', ' ')
     wezterm.background_child_process { 'osascript', '-e', script, '--', title, message }
-  else
-    wezterm.background_child_process { 'notify-send', title, message }
   end
 end
 
