@@ -163,7 +163,6 @@ in
     history = {
       path = "${config.xdg.dataHome}/zsh/zsh_history";
       size = 50000;
-      save = 50000;
       ignoreAllDups = true;
       findNoDups = true;
       ignoreSpace = true;

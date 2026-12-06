@@ -39,7 +39,6 @@ help:
 create_env_file: $(ENV_FILE_TARGET)
 
 $(ENV_FILE_TARGET):
-	@mkdir -p "$$(dirname -- "$@")"
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/setup_env.sh"
 
 .PHONY: setup_env

@@ -22,6 +22,7 @@ is_dev=""
 is_gui=""
 
 umask 077
+mkdir -p -- "$(dirname -- "$env_file")"
 
 ask_yes_no() {
     local prompt="$1"
