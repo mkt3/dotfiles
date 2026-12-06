@@ -240,8 +240,8 @@ animations {
 //       path "${lib.getExe pkgs.xwayland-satellite}"
 // }
 
-spawn-sh-at-startup "nextcloud --background"
-spawn-sh-at-startup "thunar --daemon"
+spawn-at-startup "nextcloud" "--background"
+spawn-at-startup "thunar" "--daemon"
 spawn-at-startup "wezterm"
 spawn-at-startup "vivaldi"
 spawn-at-startup "slack"
@@ -408,7 +408,7 @@ binds {
   // Suggested binds for running programs: terminal, app launcher, screen locker.
   Alt+Space repeat=false { spawn "vicinae" "toggle"; }
   // Alt+Space hotkey-overlay-title="Run an Application" repeat=false { spawn "noctalia-shell" "ipc" "call" "launcher" "toggle"; }
-  Mod+Ctrl+L hotkey-overlay-title="Lock the Screen" { spawn-sh "noctalia msg session lock"; }
+  Mod+Ctrl+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
   Mod+Y { spawn "vicinae" "vicinae://launch/clipboard/history"; }
 
   // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
@@ -416,27 +416,21 @@ binds {
   // For example, this is a standard bind to toggle the screen reader (orca).
   Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
-  // Example volume keys mappings for PipeWire & WirePlumber.
-  // The allow-when-locked=true property makes them work even when the session is locked.
-  // Using spawn-sh allows to pass multiple arguments together with the command.
-  // "-l 1.0" limits the volume to 100%.
-  XF86AudioRaiseVolume { spawn-sh "noctalia msg volume-up"; }
-  XF86AudioLowerVolume { spawn-sh "noctalia msg volume-down"; }
-  XF86AudioMute { spawn-sh "noctalia msg volume-mute"; }
-  XF86AudioMicMute { spawn-sh "noctalia msg mic-mute"; }
+  // Volume keys
+  XF86AudioRaiseVolume { spawn "noctalia" "msg" "volume-up"; }
+  XF86AudioLowerVolume { spawn "noctalia" "msg" "volume-down"; }
+  XF86AudioMute { spawn "noctalia" "msg" "volume-mute"; }
+  XF86AudioMicMute { spawn "noctalia" "msg" "mic-mute"; }
 
-  // Example media keys mapping using playerctl.
-  // This will work with any MPRIS-enabled media player.
-  XF86AudioPlay { spawn-sh "noctalia msg media toggle"; }
-  XF86AudioStop { spawn-sh "noctalia msg media stop"; }
-  XF86AudioPrev { spawn-sh "noctalia msg media previous"; }
-  XF86AudioNext { spawn-sh "noctalia msg media next"; }
+  // Media keys
+  XF86AudioPlay { spawn "noctalia" "msg" "media" "toggle"; }
+  XF86AudioStop { spawn "noctalia" "msg" "media" "stop"; }
+  XF86AudioPrev { spawn "noctalia" "msg" "media" "previous"; }
+  XF86AudioNext { spawn "noctalia" "msg" "media" "next"; }
 
-  // Example brightness key mappings for brightnessctl.
-  // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
-  // but you need to manually put each argument in separate "" quotes.
-  XF86MonBrightnessUp { spawn-sh "noctalia msg brightness-up"; }
-  XF86MonBrightnessDown { spawn-sh "noctalia msg brightness-down"; }
+  // Brightness keys
+  XF86MonBrightnessUp { spawn "noctalia" "msg" "brightness-up"; }
+  XF86MonBrightnessDown { spawn "noctalia" "msg" "brightness-down"; }
 
 
   // Open/close the Overview: a zoomed-out view of workspaces and windows.
