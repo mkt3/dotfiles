@@ -81,6 +81,4 @@ sketchybar --add item clock right                              \
                          update_freq=10                        \
            --subscribe network wifi_change
 # sketchybar --hotload on
-sketchybar --update
-
-echo "sketchybar configuration loaded.."
+sketchybar --update && echo "sketchybar configuration loaded"

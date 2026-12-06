@@ -8,7 +8,10 @@ while IFS= read -r line || [[ -n $line ]]; do
   read -r -a hosts <<< "${aliases//,/ }"
   for host in "${hosts[@]}"; do
     case $host in
-      !*|*\**|*\?*) continue ;;
+      \"*\"|\'*\') host=${host:1:${#host}-2} ;;
+    esac
+    case $host in
+      ''|!*|*\**|*\?*) continue ;;
     esac
     printf '%s\n' "$host"
   done
