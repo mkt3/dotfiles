@@ -37,7 +37,12 @@ It is not a plain collection of dotfiles. The repository also contains:
 2. Run:
 
 ```bash
-sh <(curl -sSL https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh)
+(
+  installer=$(mktemp) || exit 1
+  trap 'rm -f -- "$installer"' EXIT
+  curl -fsSL -o "$installer" https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh &&
+    sh "$installer"
+)
 ```
 
 3. During setup, the installer asks for:
@@ -73,11 +78,7 @@ keeps their macOS privacy-permission identities stable across package upgrades
 without a local certificate or a post-copy signing hook.
 
 ## Update
-Run the installer again:
-
-```bash
-sh <(curl -sSL https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh)
-```
+Run the installer again using the command in [First-time setup](#first-time-setup).
 
 This reuses the existing repository and current environment settings. Run `make reset-env` to remove the saved hostname and dev/GUI choices before the next apply.
 

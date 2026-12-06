@@ -4,4 +4,9 @@
 make -C "${INSTALL_DIR:-$HOME/workspace/ghq/github.com/mkt3/dotfiles}" apply
 
 # Bootstrap dotfiles (first-time setup)
-sh <(curl -sSL https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh)
+(
+  installer=$(mktemp) || exit 1
+  trap 'rm -f -- "$installer"' EXIT
+  curl -fsSL -o "$installer" https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh &&
+    sh "$installer"
+)

@@ -1688,8 +1688,7 @@ The default tab name uses the buffer name."
           'my:copy-calendar-timer
           (when (and (eq system-type 'gnu/linux)
                      (display-graphic-p)
-                     (executable-find "gdrive")
-                     (file-readable-p my:copy-calendar-script))
+                     (executable-find "gdrive"))
             (run-at-time 0 (* 5 60) #'my:copy-calendar)))
          :custom
          (org-agenda-window-setup 'other-tab)
