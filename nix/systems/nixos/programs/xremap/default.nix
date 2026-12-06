@@ -58,50 +58,26 @@ in
           ];
           remap = {
             # Cursor
-            "C-b" = {
-              with_mark = "left";
-            };
-            "C-f" = {
-              with_mark = "right";
-            };
-            "C-p" = {
-              with_mark = "up";
-            };
-            "C-n" = {
-              with_mark = "down";
-            };
+            "C-b".with_mark = "left";
+            "C-f".with_mark = "right";
+            "C-p".with_mark = "up";
+            "C-n".with_mark = "down";
 
             # Forward/Backward word
-            "Alt-b" = {
-              with_mark = "C-left";
-            };
-            "Alt-f" = {
-              with_mark = "C-right";
-            };
+            "Alt-b".with_mark = "C-left";
+            "Alt-f".with_mark = "C-right";
 
             # Beginning/End of line
-            "C-a" = {
-              with_mark = "home";
-            };
-            "C-e" = {
-              with_mark = "end";
-            };
+            "C-a".with_mark = "home";
+            "C-e".with_mark = "end";
 
             # # Page up/down
-            "Alt-v" = {
-              with_mark = "pageup";
-            };
-            "C-v" = {
-              with_mark = "pagedown";
-            };
+            "Alt-v".with_mark = "pageup";
+            "C-v".with_mark = "pagedown";
 
             # Beginning/End of file
-            "Alt-Shift-comma" = {
-              with_mark = "C-home";
-            };
-            "Alt-Shift-dot" = {
-              with_mark = "C-end";
-            };
+            "Alt-Shift-comma".with_mark = "C-home";
+            "Alt-Shift-dot".with_mark = "C-end";
 
             # Newline
             "C-m" = "enter";

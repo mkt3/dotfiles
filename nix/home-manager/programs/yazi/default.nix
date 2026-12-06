@@ -38,14 +38,18 @@
     };
 
     plugins = {
+      inherit (pkgs.yaziPlugins)
+        chmod
+        smart-enter
+        jump-to-char
+        smart-filter
+        clipboard
+        toggle-pane
+        ;
       full-border = {
         package = pkgs.yaziPlugins.full-border;
         setup = true;
       };
-      chmod = pkgs.yaziPlugins.chmod;
-      smart-enter = pkgs.yaziPlugins.smart-enter;
-      jump-to-char = pkgs.yaziPlugins.jump-to-char;
-      smart-filter = pkgs.yaziPlugins.smart-filter;
       git = {
         package = pkgs.yaziPlugins.git;
         setup = true;
@@ -60,8 +64,6 @@
           branch_borders = "()";
         };
       };
-      clipboard = pkgs.yaziPlugins.clipboard;
-      toggle-pane = pkgs.yaziPlugins.toggle-pane;
       bookmarks = {
         package = pkgs.yaziPlugins.bookmarks;
         setup = true;
