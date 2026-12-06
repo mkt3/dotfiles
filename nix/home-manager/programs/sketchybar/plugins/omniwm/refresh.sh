@@ -12,6 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=/dev/null
 source "$SCRIPT_DIR/state.sh" || exit 1
 LOG_FILE="/tmp/sketchybar_omniwm.log"
+workspace_prefix="omniwm.workspace."
 
 mkdir -p "$STATE_DIR" || exit 0
 
@@ -55,12 +56,12 @@ if ! omniwmctl query workspace-bar --json >"$raw_file" 2>/dev/null; then
   exit 0
 fi
 
-if ! jq -e '
+if ! jq -e --arg prefix "$workspace_prefix" '
   if .ok == true and .result.kind == "workspace-bar" then
     [
       .result.payload.monitors[]?.workspaces[]?
       | {
-          item: ("omniwm.workspace." + (.id | gsub("[^A-Za-z0-9_-]"; "_"))),
+          item: ($prefix + (.id | gsub("[^A-Za-z0-9_-]"; "_"))),
           rawName: .rawName,
           displayName: (.displayName // .rawName),
           number: .number,
@@ -77,12 +78,12 @@ fi
 
 # Use the running bar as the inventory so a retry can recover from partial updates.
 if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
-   ! jq -s -r --slurpfile next "$next_file" '
+   ! jq -s -r --arg prefix "$workspace_prefix" --slurpfile next "$next_file" '
      if length == 1 then .[0].items else null end
      | if type != "array" or index("workspace_separator") == null then
          error("workspace separator is unavailable")
        else
-         map(select(startswith("omniwm.workspace."))) - [$next[0][].item]
+         map(select(startswith($prefix))) - [$next[0][].item]
        end
      | .[]
    ' "$tmp_dir/bar.json" >"$tmp_dir/remove" 2>>"$LOG_FILE"; then
@@ -125,12 +126,12 @@ done <"$tmp_dir/items"
 # The query at the end confirms that SketchyBar received the update batch.
 commands+=(--query bar)
 if ! sketchybar "${commands[@]}" >"$tmp_dir/applied.json" 2>>"$LOG_FILE" ||
-   ! jq -e -s --slurpfile next "$next_file" '
+   ! jq -e -s --arg prefix "$workspace_prefix" --slurpfile next "$next_file" '
      (if length == 1 then .[0].items else null end) as $items
      | [$next[0][].item] as $expected
      | ($items | index("workspace_separator")) as $separator
      | $separator != null
-       and ([$items[] | select(startswith("omniwm.workspace."))] == $expected)
+       and ([$items[] | select(startswith($prefix))] == $expected)
        and ($items[($separator - ($expected | length)):$separator] == $expected)
    ' "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
   debug "refresh failed: SketchyBar did not apply the workspace update"

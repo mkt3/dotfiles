@@ -68,16 +68,14 @@
 (setq skk-dcomp-multiple-activate t) ; 動的補完の複数候補表示
 (setq skk-dcomp-multiple-rows 10) ; 動的補完の候補表示件数
 ;; 動的補完の複数表示群のフェイス
-(set-face-foreground 'skk-dcomp-multiple-face "White")
-(set-face-background 'skk-dcomp-multiple-face my:skk-inline-background)
-(set-face-bold-p 'skk-dcomp-multiple-face nil)
+(set-face-attribute 'skk-dcomp-multiple-face nil
+                    :foreground "White" :background my:skk-inline-background :weight 'normal)
 ;; 動的補完の複数表示郡の補完部分のフェイス
-(set-face-foreground 'skk-dcomp-multiple-trailing-face "dim gray")
-(set-face-bold-p 'skk-dcomp-multiple-trailing-face nil)
+(set-face-attribute 'skk-dcomp-multiple-trailing-face nil
+                    :foreground "dim gray" :weight 'normal)
 ;; 動的補完の複数表示郡の選択対象のフェイス
-(set-face-foreground 'skk-dcomp-multiple-selected-face "White")
-(set-face-background 'skk-dcomp-multiple-selected-face "#5E81AC")
-(set-face-bold-p 'skk-dcomp-multiple-selected-face nil)
+(set-face-attribute 'skk-dcomp-multiple-selected-face nil
+                    :foreground "White" :background "#5E81AC" :weight 'normal)
 
 ;; 変換の学習
 (require 'skk-study)
