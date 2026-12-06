@@ -9,8 +9,8 @@ CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar"
 source "$CONFIG_DIR/colors.sh"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-STATE_DIR="/tmp/sketchybar-omniwm-${UID}"
-STATE_FILE="$STATE_DIR/workspaces.json"
+# shellcheck source=/dev/null
+source "$SCRIPT_DIR/state.sh" || exit 1
 LOG_FILE="/tmp/sketchybar_omniwm.log"
 
 mkdir -p "$STATE_DIR" || exit 0
