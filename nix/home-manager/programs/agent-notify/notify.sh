@@ -33,9 +33,7 @@ message=$(printf '%s\n%s' "$message" "$context")
 
 case ${AGENT_NOTIFY_TRANSPORT:-uservar} in
   osc777)
-    # The trailing backslash is part of the OSC string terminator.
-    # shellcheck disable=SC1003
-    osc=$(printf '\033]777;notify;%s;%s\033\\' "$title" "$message")
+    osc=$(printf '\033]777;notify;%s;%s\a' "$title" "$message")
     ;;
   uservar)
     payload=$(printf '%s\n%s' "$title" "$message" | base64 | tr -d '\n')

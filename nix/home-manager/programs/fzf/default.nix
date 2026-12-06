@@ -26,8 +26,14 @@
   };
 
   programs.zsh.siteFunctions.fkill = ''
-    local pids
-    pids=$(ps -ef | fzf -m --header-lines=1 --accept-nth=2) || return 0
+    local pids fzf_status
+    pids=$(ps -ef | fzf -m --header-lines=1 --accept-nth=2) || {
+      fzf_status=$?
+      case $fzf_status in
+        1|130) return 0 ;;
+        *) return "$fzf_status" ;;
+      esac
+    }
 
     if [ -n "$pids" ]; then
       kill "-''${1:-9}" "''${(@f)pids}"
