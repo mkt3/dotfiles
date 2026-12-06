@@ -25,7 +25,6 @@ in
 
   programs.zsh.shellAliases = {
     rm = "echo -e 'If you want to use rm really, then use \"\\\\rm\" instead.'; false";
-    ping = "echo -e 'If you want to ping, consider using \"nc -zv <host> <port>\" to check specific service availability instead.'; false";
   };
 
   systemd.user.services.gtrash-prune = lib.mkIf isLinux {

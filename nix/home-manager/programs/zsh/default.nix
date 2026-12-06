@@ -193,6 +193,7 @@ in
     '';
 
     shellAliases = {
+      ping = "echo -e 'If you want to ping, consider using \"nc -zv <host> <port>\" to check specific service availability instead.'; false";
       wget = "wget --hsts-file=\"${config.xdg.cacheHome}/wget-hsts\"";
       sudo = "TERM=xterm-256color sudo";
       grep = "grep --color=auto";
