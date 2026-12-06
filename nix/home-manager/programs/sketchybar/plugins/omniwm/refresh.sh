@@ -56,7 +56,7 @@ if ! omniwmctl query workspace-bar --json >"$raw_file" 2>/dev/null; then
   exit 0
 fi
 
-if ! jq -e --arg prefix "$workspace_prefix" -f "$SCRIPT_DIR/workspaces.jq" "$raw_file" >"$next_file" 2>/dev/null; then
+if ! jq -e -s --arg prefix "$workspace_prefix" -f "$SCRIPT_DIR/workspaces.jq" "$raw_file" >"$next_file" 2>/dev/null; then
   debug "refresh skipped: unexpected workspace-bar JSON"
   exit 0
 fi
