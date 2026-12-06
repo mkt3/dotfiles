@@ -43,14 +43,14 @@ prompt_common_0="%{%(?.${fg[$host_color]}.${fg[red]})%}[${USER_FONT}%n${OS_FONT}
 function _set_left_prompt {
     local timestamp=${1-}
     local env_name="$VIRTUAL_ENV:h:t"
-    local env_label=""
+    prompt_env_label=""
     if [[ "$env_name" != "." ]]; then
-        env_label="("$'\Ue606 '"$env_name)"
+        prompt_env_label="("$'\Ue606 '"${env_name//\%/%%})"
     fi
     local trailing_slash="/"
     [[ "$PWD" == "/" ]] && trailing_slash=""
-    local directory_prompt=$'\Uf115 '"%~${trailing_slash}"$'\n'"${env_label}"
-    PROMPT="${prompt_common_0}${prompt_git}${directory_prompt}${timestamp}%# "
+    local directory_prompt=$'\Uf115 '"%~${trailing_slash}"$'\n'
+    PROMPT="${prompt_common_0}${prompt_git}${directory_prompt}\${prompt_env_label}${timestamp}%# "
 }
 
 setopt prompt_subst

@@ -13,4 +13,4 @@ gpg --edit-key "<gpg key id>" trust quit
 gpg --list-keys
 
 # encrypt file
-gpg --encrypt --recipient <public_key> <input_filename>
+gpg --encrypt --recipient "<public_key>" -- "<input_filename>"
