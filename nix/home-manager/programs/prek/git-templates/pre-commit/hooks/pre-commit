@@ -7,4 +7,4 @@ ARGS=(hook-impl --config=.pre-commit-config.yaml --hook-type=pre-commit --skip-o
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 ARGS+=(--hook-dir "$HERE" -- "$@")
 
-exec prek "${ARGS[@]}"
+exec @PREK@ "${ARGS[@]}"

@@ -1,32 +1,34 @@
 #!/usr/bin/env bash
 
-COLOR_GRAY="\033[1;38;5;243m"
-COLOR_BLUE="\033[1;34m"
-COLOR_GREEN="\033[1;32m"
-COLOR_RED="\033[1;31m"
-COLOR_PURPLE="\033[1;35m"
-COLOR_YELLOW="\033[1;33m"
-COLOR_NONE="\033[0m"
+print_log_line() {
+    local color=$1 text=$2 suffix=${3-}
+    if [[ -t 1 ]]; then
+        printf '\033[%sm%s\033[0m%s\n' "$color" "$text" "$suffix"
+    else
+        printf '%s%s\n' "$text" "$suffix"
+    fi
+}
 
 title() {
-    printf '\n%b=============================================%b\n' "$COLOR_GRAY" "$COLOR_NONE"
-    printf '%b%s%b\n' "$COLOR_PURPLE" "$1" "$COLOR_NONE"
-    printf '%b---------------------------------------------%b\n' "$COLOR_GRAY" "$COLOR_NONE"
+    printf '\n'
+    print_log_line '1;38;5;243' '============================================='
+    print_log_line '1;35' "$1"
+    print_log_line '1;38;5;243' '---------------------------------------------'
 }
 
 error() {
-    printf '%bError: %b%s\n' "$COLOR_RED" "$COLOR_NONE" "$1" >&2
+    print_log_line '1;31' 'Error: ' "$1" >&2
     exit 1
 }
 
 warning() {
-    printf '%bWarning: %b%s\n' "$COLOR_YELLOW" "$COLOR_NONE" "$1" >&2
+    print_log_line '1;33' 'Warning: ' "$1" >&2
 }
 
 info() {
-    printf '%bInfo: %b%s\n' "$COLOR_BLUE" "$COLOR_NONE" "$1"
+    print_log_line '1;34' 'Info: ' "$1"
 }
 
 success() {
-    printf '%b%s%b\n' "$COLOR_GREEN" "$1" "$COLOR_NONE"
+    print_log_line '1;32' "$1"
 }
