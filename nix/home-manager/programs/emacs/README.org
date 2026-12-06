@@ -711,6 +711,14 @@ The default tab name uses the buffer name."
    #+end_src
 ** Japanese input with SKK
    #+begin_src emacs-lisp
+     (defmacro my:skk-with-shared-jisyo (&rest body)
+       "Evaluate BODY with the shared SKK dictionary and its backup."
+       (declare (indent 0))
+       `(let ((skk-jisyo (cons (file-truename my:skk-shared-jisyo) 'utf-8))
+              (skk-backup-jisyo my:skk-shared-jisyo-backup)
+              (skk-share-private-jisyo nil))
+          ,@body))
+
      (use-package ddskk
        :ensure t
        ;; `skk-kakutei' can autoload `skk' without loading the `ddskk'
@@ -780,25 +788,21 @@ The default tab name uses the buffer name."
          (defun my:skk-update-shared-jisyo-on-registration (original word &optional purge)
            "Save words registered via the registration prompt to the shared dictionary."
            (if (and skk-jisyo-updated (not purge))
-               (let ((skk-jisyo (cons (file-truename my:skk-shared-jisyo) 'utf-8))
-                     (skk-backup-jisyo my:skk-shared-jisyo-backup)
-                     (skk-share-private-jisyo nil)
-                     (skk-save-jisyo-instantly nil))
-                 (funcall original word purge)
-                 (skk-save-jisyo 'quiet)
-                 ;; `skk-update-jisyo' normally clears this after an
-                 ;; instantaneous save.  The binding above disables that
-                 ;; path while writing the shared dictionary, so clear it
-                 ;; here to avoid treating later conversions as registrations.
-                 (setq skk-jisyo-updated nil))
+               (my:skk-with-shared-jisyo
+                 (let ((skk-save-jisyo-instantly nil))
+                   (funcall original word purge)
+                   (skk-save-jisyo 'quiet)
+                   ;; `skk-update-jisyo' normally clears this after an
+                   ;; instantaneous save.  The binding above disables that
+                   ;; path while writing the shared dictionary, so clear it
+                   ;; here to avoid treating later conversions as registrations.
+                   (setq skk-jisyo-updated nil)))
              (funcall original word purge)))
          (advice-add #'skk-update-jisyo :around
                      #'my:skk-update-shared-jisyo-on-registration)
          (defun my:skk-purge-from-shared-jisyo (original &optional arg)
            "Purge the current candidate from the shared dictionary."
-           (let ((skk-jisyo (cons (file-truename my:skk-shared-jisyo) 'utf-8))
-                 (skk-backup-jisyo my:skk-shared-jisyo-backup)
-                 (skk-share-private-jisyo nil))
+           (my:skk-with-shared-jisyo
              (funcall original arg)))
          (advice-add #'skk-purge-from-jisyo :around
                      #'my:skk-purge-from-shared-jisyo)))

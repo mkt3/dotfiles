@@ -1,4 +1,7 @@
 { config, ... }:
+let
+  cheatsDir = "navi/cheats";
+in
 {
   programs.navi = {
     enable = true;
@@ -7,7 +10,7 @@
     settings = {
       cheats = {
         paths = [
-          "${config.xdg.configHome}/navi/cheats"
+          "${config.xdg.configHome}/${cheatsDir}"
         ];
       };
       shell = {
@@ -35,6 +38,6 @@
   };
 
   xdg.configFile = {
-    "navi/cheats".source = ./cheats;
+    ${cheatsDir}.source = ./cheats;
   };
 }
