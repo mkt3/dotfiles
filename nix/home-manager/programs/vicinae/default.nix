@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   isDarwin,
@@ -35,7 +36,7 @@ let
       dark = {
         name = "nord";
       } // lib.optionalAttrs (!isDarwin) {
-        icon_theme = "Nordzy-dark";
+        icon_theme = config.gtk.iconTheme.name or "Nordzy-dark";
       };
     };
 
