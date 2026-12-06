@@ -91,6 +91,7 @@ let
     in
     builtins.deepSeq (
       [
+        (ensure (builtins.isAttrs group) "group '${groupName}' must be a table")
         (ensure (
           extraKeys == [ ]
         ) "group '${groupName}' contains unknown keys: ${builtins.concatStringsSep ", " extraKeys}")
@@ -101,7 +102,7 @@ let
       ++ entries
     ) true;
 
-  groupChecks = builtins.map (name: checkGroup name catalog.${name}) (builtins.attrNames catalog);
+  groupChecks = builtins.mapAttrs checkGroup catalog;
 
   checkUniqueNames =
     label: names:
