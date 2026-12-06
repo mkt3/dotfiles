@@ -169,8 +169,10 @@ in
     "emacs/early-init.el".source = ./early-init.el;
     "emacs/init.el".source = ./init.el;
     "emacs/templates".source = ./templates;
-    "emacs/ddskk.d/init.el".source = ./ddskk.d/init.el;
-    "emacs/ddskk.d/SKK-JISYO.lisp".source = ./ddskk.d/SKK-JISYO.lisp;
+    "emacs/ddskk.d" = {
+      source = ./ddskk.d;
+      recursive = true;
+    };
     "emacs/SKK-JISYO.shared".source =
       config.lib.file.mkOutOfStoreSymlink dotfilesPaths.skkDictionaryFile;
 
