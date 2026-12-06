@@ -216,7 +216,7 @@ in
       source = ./env.sh;
     };
 
-    "zsh/abbreviations".source = ./abbreviations;
+    "zsh-abbr/user-abbreviations".source = ./abbreviations;
 
     "zsh/defer.zsh" = {
       text = ''

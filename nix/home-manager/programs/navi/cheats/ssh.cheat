@@ -16,4 +16,4 @@ ssh-keygen -R "<hostname>"
 ssh-keygen -R "[<hostname>]:<port>"
 
 # Scp with rsync
-rsync -avh --stats --info=progress2 -e 'ssh' <source> <destination>
+rsync -avh --stats --info=progress2 -e 'ssh' -- "<source>" "<destination>"
