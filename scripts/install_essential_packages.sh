@@ -8,7 +8,7 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 . "${script_dir}/common.sh"
 
 install_macos() (
-    if [ ! -e "/Library/Developer/CommandLineTools/" ]; then
+    if ! developer_dir=$(xcode-select -p 2>/dev/null) || [[ ! -d "$developer_dir" ]]; then
         xcode-select --install
     fi
 
