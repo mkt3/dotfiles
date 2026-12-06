@@ -13,9 +13,6 @@ if [[ -z $TMUX ]]; then
     fi
 fi
 
-# Emacs keybind
-bindkey -e
-
 # Completion
 fpath+=$ZSH_COMPLETION_DIR
 

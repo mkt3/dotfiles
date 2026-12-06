@@ -28,7 +28,6 @@ ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg_bold[green]%}✔ "
 
 [plugins.zsh-autocomplete]
 github = 'marlonrichert/zsh-autocomplete'
-hooks.pre = 'bindkey -e'
 hooks.post = '''
 bindkey '\t' menu-select
 bindkey -M menuselect '\t' menu-complete

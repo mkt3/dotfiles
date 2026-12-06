@@ -135,6 +135,7 @@ in
          fi
        }
 
+      bindkey -e
       sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
       sheldon_header="# ${builtins.hashFile "sha256" ./plugins.toml} ${pkgs.sheldon.version}"
       if { [[ -s "$sheldon_cache" ]] && IFS= read -r cached_header < "$sheldon_cache" &&
