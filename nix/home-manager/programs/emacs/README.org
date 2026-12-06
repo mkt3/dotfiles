@@ -128,6 +128,8 @@
    #+begin_src emacs-lisp
      (load (locate-user-emacs-file "paths.el") nil 'nomessage)
      (defconst my:d:org-gtd (expand-file-name "gtd" my:d:org))
+     (defconst my:org-roam-dailies-directory "daily_notes/"
+       "Daily note directory relative to the Org-roam root.")
      (defconst my:f:org-gtd (expand-file-name "gtd.org" my:d:org-gtd))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))
      (defconst my:f:bib (expand-file-name "references.bib" my:d:paper-notes))
@@ -1643,7 +1645,7 @@ The default tab name uses the buffer name."
            "Return GTD, project, and daily-note files for clock reports."
            (let* ((directories (list my:d:org-gtd
                                      (expand-file-name "project" my:d:org-roam)
-                                     (expand-file-name "daily_notes" my:d:org-roam)))
+                                     (expand-file-name my:org-roam-dailies-directory my:d:org-roam)))
                   (files
                    (seq-uniq
                     (mapcan (lambda (directory)
@@ -1785,7 +1787,7 @@ The default tab name uses the buffer name."
            (advice-add function :before #'my:org-agenda-prepare-org-roam))
          :custom
          (org-roam-directory my:d:org-roam)
-         (org-roam-dailies-directory "daily_notes/")
+         (org-roam-dailies-directory my:org-roam-dailies-directory)
          (org-roam-capture-templates '(("i" "idea" plain "%?"
                                         :if-new
                                         (file+head "idea/${slug}.org"

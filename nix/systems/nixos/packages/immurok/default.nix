@@ -1,6 +1,6 @@
 {
   lib,
-  pkgs,
+  callPackage,
   rustPlatform,
   pkg-config,
   glib,
@@ -14,7 +14,7 @@
   python3,
 }:
 let
-  source = (pkgs.callPackage ../../../../_sources/generated.nix { }).immurok;
+  source = (callPackage ../../../../_sources/generated.nix { }).immurok;
   python = python3.withPackages (ps: [
     ps.dbus-fast
     ps.pygobject3
