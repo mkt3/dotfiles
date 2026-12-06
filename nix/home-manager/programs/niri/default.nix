@@ -36,7 +36,7 @@ let
       ];
       move = ws: "niri msg action move-workspace-to-monitor --reference \"${ws}\" \"${monitors.main}\"";
     in
-    builtins.concatStringsSep "; " (map move workspaces) + ";";
+    lib.concatMapStringsSep "; " move workspaces + ";";
 
 in
 {

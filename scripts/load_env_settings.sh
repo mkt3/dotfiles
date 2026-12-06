@@ -32,9 +32,9 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     esac
 done < "$env_file"
 
-[[ -n "${HOSTNAME_ENV+x}" ]] || fail "HOSTNAME_ENV is missing"
-[[ -n "${DEV_ENV+x}" ]] || fail "DEV_ENV is missing"
-[[ -n "${GUI_ENV+x}" ]] || fail "GUI_ENV is missing"
+for setting_name in HOSTNAME_ENV DEV_ENV GUI_ENV; do
+    [[ -n "${!setting_name+x}" ]] || fail "$setting_name is missing"
+done
 is_valid_hostname "$HOSTNAME_ENV" || fail "HOSTNAME_ENV contains unsupported characters"
 [[ "$DEV_ENV" == y || "$DEV_ENV" == n ]] || fail "DEV_ENV must be y or n"
 [[ "$GUI_ENV" == y || "$GUI_ENV" == n ]] || fail "GUI_ENV must be y or n"
