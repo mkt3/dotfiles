@@ -53,9 +53,13 @@ list_candidates() {
     print_row "$TMUX_MAIN_SESSION_NAME" "$TMUX_MAIN_SESSION_NAME" "${session_ids[$TMUX_MAIN_SESSION_NAME]-}"
 }
 
-if ! selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 < <(list_candidates)); then
-    exit 0
-fi
+selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 < <(list_candidates)) || {
+    status=$?
+    case $status in
+        1|130) exit 0 ;;
+        *) exit "$status" ;;
+    esac
+}
 [[ -n $selected ]] || exit 0
 
 # Refresh after the picker closes. A different client may have created a session.

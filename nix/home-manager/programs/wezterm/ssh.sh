@@ -4,9 +4,13 @@ if [ ! -r "$SSH_EXTRA_CONFIG_FILE" ]; then
   exit 0
 fi
 
-if ! ssh_host=$(fzf --reverse --border --ansi --prompt='Server:' < <(ssh-config-hosts "$SSH_EXTRA_CONFIG_FILE")); then
-  exit 0
-fi
+ssh_host=$(fzf --reverse --border --ansi --prompt='Server:' < <(ssh-config-hosts "$SSH_EXTRA_CONFIG_FILE")) || {
+  status=$?
+  case $status in
+    1|130) exit 0 ;;
+    *) exit "$status" ;;
+  esac
+}
 if [[ -z "$ssh_host" ]]; then
   exit 0
 fi

@@ -11,7 +11,12 @@ tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
 output_file="${CACHE_TARGETS_OUTPUT:-${tmp_dir}/store-paths}"
 trap 'rm -rf "$tmp_dir"' EXIT
 
-: > "$output_file"
+if [[ -d $output_file ]]; then
+    printf 'Expected an output file, got a directory: %s\n' "$output_file" >&2
+    exit 1
+fi
+pending_file=$(mktemp "${output_file}.XXXXXX")
+trap 'rm -f -- "$pending_file"; rm -rf -- "$tmp_dir"' EXIT
 
 build_target() {
     local target="$1"
@@ -40,10 +45,11 @@ build_target() {
         return 1
     fi
 
-    printf '%s\n' "$store_path" >> "$output_file"
+    printf '%s\n' "$store_path" >> "$pending_file"
     printf 'Built cache target %s: %s\n' "$target" "$store_path" >&2
 }
 
 build_target "cache-nixos-gui" "NixOS" "y" "y"
 
+mv -f -- "$pending_file" "$output_file"
 cat "$output_file"
