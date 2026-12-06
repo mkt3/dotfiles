@@ -4,16 +4,19 @@ is_valid_hostname() {
     [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
 }
 
+env_settings_file() {
+    # shellcheck source=/dev/null
+    . "$(dirname -- "${BASH_SOURCE[0]}")/repository.sh" || return 1
+    printf '%s\n' "${ENV_FILE:-${REPO_DIR}/results/env_settings}"
+}
+
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
     return 0
 fi
 
 set -euo pipefail
 
-if [[ -z "${ENV_FILE:-}" ]]; then
-    repo_dir="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
-    ENV_FILE="${repo_dir}/results/env_settings"
-fi
+env_file=$(env_settings_file)
 host_name=""
 is_dev=""
 is_gui=""
@@ -64,15 +67,15 @@ ask_hostname
 ask_yes_no "Is this a development environment? (Installs coding/tooling packages)" is_dev
 ask_yes_no "Is this a GUI environment? (Installs desktop/window manager packages)" is_gui
 
-echo "Saving environment variables to $ENV_FILE"
+echo "Saving environment variables to $env_file"
 
-tmp_file=$(mktemp "${ENV_FILE}.XXXXXX")
+tmp_file=$(mktemp "${env_file}.XXXXXX")
 trap 'rm -f -- "$tmp_file"' EXIT
 {
     echo "HOSTNAME_ENV=${host_name}"
     echo "DEV_ENV=${is_dev}"
     echo "GUI_ENV=${is_gui}"
 } > "$tmp_file"
-mv -f -- "$tmp_file" "$ENV_FILE"
+mv -f -- "$tmp_file" "$env_file"
 
 echo "Setup complete."

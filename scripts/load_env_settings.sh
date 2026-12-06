@@ -3,11 +3,10 @@
 set -euo pipefail
 
 script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-repo_dir="${REPO_DIR:-$(CDPATH='' cd -- "${script_dir}/.." && pwd)}"
-env_file="${ENV_FILE:-${repo_dir}/results/env_settings}"
 # shellcheck source=/dev/null
 . "${script_dir}/setup_env.sh"
 
+env_file=$(env_settings_file)
 unset HOSTNAME_ENV DEV_ENV GUI_ENV
 
 fail() {
