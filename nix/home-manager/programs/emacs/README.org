@@ -2285,7 +2285,7 @@ The default tab name uses the buffer name."
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."
         (delete-dups
-         (mapcan #'my:ssh-config-hosts '("~/.ssh/config" "~/.ssh/extra_config"))))
+         (mapcan #'my:ssh-config-hosts (list "~/.ssh/config" my:ssh-extra-config-file))))
 
       (defun my:find-ssh-file ()
         "Select an SSH host, then visit a file below its home directory."
