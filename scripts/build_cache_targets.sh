@@ -21,12 +21,12 @@ fi
 trap 'rm -f -- "$pending_file"' EXIT
 
 printf 'Building cache target %s\n' "$HOSTNAME_ENV" >&2
-env \
-    REPO_DIR="$REPO_DIR" \
-    USE_SYNTHETIC_NIXOS_HARDWARE="y" \
-    SKIP_FLAKE_SHOW="y" \
-    BUILD_OUTPUT_FILE="$pending_file" \
-    /usr/bin/env bash "${REPO_DIR}/scripts/check_flake.sh" > /dev/null
+check_flake_script="${REPO_DIR}/scripts/check_flake.sh"
+REPO_DIR="$REPO_DIR" \
+USE_SYNTHETIC_NIXOS_HARDWARE="y" \
+SKIP_FLAKE_SHOW="y" \
+BUILD_OUTPUT_FILE="$pending_file" \
+    bash "$check_flake_script" > /dev/null
 
 store_path="$(<"$pending_file")"
 if [ -z "$store_path" ]; then

@@ -26,11 +26,11 @@
 (setq skk-undo-kakutei-word-only t)
 
 ;; モードラインの表示
-(setq skk-latin-mode-string "[_A]")
-(setq skk-hiragana-mode-string "[あ]")
-(setq skk-katakana-mode-string "[ア]")
-(setq skk-jisx0208-latin-mode-string "[Ａ]")
-(setq skk-jisx0201-mode-string "[_ｱ]")
+(setq skk-latin-mode-string "[_A]"
+      skk-hiragana-mode-string "[あ]"
+      skk-katakana-mode-string "[ア]"
+      skk-jisx0208-latin-mode-string "[Ａ]"
+      skk-jisx0201-mode-string "[_ｱ]")
 
 (defconst my:skk-inline-background "#272C36")
 
