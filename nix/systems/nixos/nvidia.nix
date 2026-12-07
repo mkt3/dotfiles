@@ -20,10 +20,7 @@
     display = {
       edid.packages = [
         (pkgs.runCommand "lg-hdr-4k-edid" { } ''
-          mkdir -p $out/lib/firmware/edid
-          base64 -d > $out/lib/firmware/edid/lg-hdr-4k.bin <<'EOF'
-          AP///////wAebQZ3aFQDAAQeAQOAPCJ46j4xrlBHrCcMUFQhCABxQIGAgcCpwNHAgQABAQEBCOgAMPJwWoCwWIoAWFQhAAAeBHQAMPJwWoCwWIoAWFQhAAAaAAAA/QA4PR6HPAAKICAgICAgAAAA/ABMRyBIRFIgNEsKICAgAR0CAzhxTQQiIB8SAwQBYWBdXl8jCQcHbQMMABAAuDwgAGABAgNn2F3EAXiAA+MPAAPjBcAA4wYFAQI6gBhxOC1AWCxFAFhUIQAAHlZeAKCgoClQMCA1AFhUIQAAGgAAAP8AMDA0TlRBQjZFMjE2CgAAAAAAAAAAAAAAAAAAAAAAlg==
-          EOF
+          install -Dm644 ${./lg-hdr-4k.bin} "$out/lib/firmware/edid/lg-hdr-4k.bin"
         '')
       ];
       outputs = {

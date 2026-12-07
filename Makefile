@@ -18,22 +18,7 @@ all: upgrade
 
 .PHONY: help
 help:
-	@printf "%s\n" \
-		"make apply    Apply current config with existing flake.lock" \
-		"make update   Pull repo without applying" \
-		"make upgrade  Update and then apply configuration" \
-		"make upgrade-nix  Upgrade the Ubuntu Nix installation" \
-		"make check    Run local checks similar to CI" \
-		"make check-format    Check packages.toml formatting" \
-		"make check-catalog   Validate the package catalog" \
-		"make check-shell     Run ShellCheck on all shell scripts" \
-		"make check-workflow  Validate GitHub Actions workflows" \
-		"make check-flake     Evaluate the current OS configuration" \
-		"make check-nixos     Evaluate the NixOS configuration" \
-		"make update-cache-flake-lock  Update nvfetcher sources and flake.lock for the cache builder" \
-		"make build-cache-targets  Build the NixOS cache-warming profile" \
-		"make lint     Format packages.toml with taplo" \
-		"make reset-env  Remove saved host, development, and GUI choices"
+	@awk -F ':[^#]*## ' '/^[a-zA-Z0-9_-]+:.*## / { printf "make %-24s %s\n", $$1, $$2 }' "$(REPO_DIR)/Makefile"
 
 .PHONY: create_env_file
 create_env_file: $(ENV_FILE_TARGET)
@@ -50,7 +35,7 @@ update_repository:
 	@git -C "$(REPO_DIR)" pull --ff-only
 
 .PHONY: update-cache-flake-lock
-update-cache-flake-lock:
+update-cache-flake-lock: ## Update nvfetcher sources and flake.lock for the cache builder
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/update_cache_flake_lock.sh"
 
 .PHONY: install_essential_packages
@@ -58,7 +43,7 @@ install_essential_packages:
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/install_essential_packages.sh"
 
 .PHONY: upgrade-nix
-upgrade-nix:
+upgrade-nix: ## Upgrade the Ubuntu Nix installation
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/upgrade_nix.sh"
 
 .PHONY: install_packages
@@ -74,15 +59,15 @@ install_git_hooks:
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/install_git_hooks.sh"
 
 .PHONY: apply
-apply:
+apply: ## Apply current config with existing flake.lock
 	+@$(LOCKED_MAKE) _apply
 
 .PHONY: update
-update:
+update: ## Pull repo without applying
 	+@$(LOCKED_MAKE) update_repository
 
 .PHONY: upgrade
-upgrade:
+upgrade: ## Update and then apply configuration
 	+@$(LOCKED_MAKE) _upgrade
 
 .PHONY: _upgrade
@@ -95,40 +80,40 @@ _apply _upgrade_after_pull: create_env_file
 	@$(WITH_ENV) $(MAKE) --no-print-directory -j1 $(upgrade_steps) install_essential_packages _install_packages install_git_hooks
 
 .PHONY: reset-env
-reset-env:
+reset-env: ## Remove saved host, development, and GUI choices
 	rm -f "$(ENV_FILE)"
 
 .PHONY: check
-check: check-format check-catalog check-shell check-workflow check-flake
+check: check-format check-catalog check-shell check-workflow check-flake ## Run local checks similar to CI
 
 .PHONY: check-format
-check-format:
+check-format: ## Check packages.toml formatting
 	@$(TAPLO_FMT) --check
 
 .PHONY: check-catalog
-check-catalog:
+check-catalog: ## Validate the package catalog
 	@$(NIX_CMD) eval --raw --file "$(REPO_DIR)/nix/check-package-catalog.nix"
 
 .PHONY: check-shell
-check-shell:
+check-shell: ## Run ShellCheck on all shell scripts
 	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command bash -o pipefail -c 'rg --files -0 -g "*.sh" -g sketchybarrc -g pre-commit "$$1" | xargs -0 shellcheck' bash "$(REPO_DIR)"
 
 .PHONY: check-workflow
-check-workflow:
+check-workflow: ## Validate GitHub Actions workflows
 	@$(CHECK_NIX_SHELL) actionlint --command actionlint "$(REPO_DIR)/.github/workflows/ci.yaml"
 
 .PHONY: check-flake
-check-flake:
+check-flake: ## Evaluate the current OS configuration
 	@HOSTNAME_ENV=check-host DEV_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: check-nixos
-check-nixos:
+check-nixos: ## Evaluate the NixOS configuration
 	@HOSTNAME_ENV=check-host DEV_ENV=y GUI_ENV=y CHECK_DISTRO=NixOS NIX_PLATFORM_OVERRIDE=x86_64-linux /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: build-cache-targets
-build-cache-targets:
+build-cache-targets: ## Build the NixOS cache-warming profile
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/build_cache_targets.sh"
 
 .PHONY: lint
-lint:
+lint: ## Format packages.toml with taplo
 	@RUST_LOG=warn $(TAPLO_FMT)
