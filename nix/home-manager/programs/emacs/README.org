@@ -75,6 +75,11 @@
         (cancel-timer (symbol-value variable)))
       (set variable timer))
 
+    (defun my:run-timer-callback (variable callback)
+      "Clear the one-shot timer in VARIABLE before calling CALLBACK."
+      (set variable nil)
+      (funcall callback))
+
     (defconst my:d:emacs-cache
       (expand-file-name "emacs/" (xdg-cache-home))
       "Directory for disposable Emacs data.")
@@ -2711,17 +2716,12 @@ The default tab name uses the buffer name."
        (defvar my:atomic-chrome-start-timer nil
          "Idle timer used to start the Atomic Chrome server.")
 
-       (defun my:start-scheduled-atomic-chrome-server ()
-         "Start Atomic Chrome from its idle timer and clear the timer."
-         (setq my:atomic-chrome-start-timer nil)
-         (atomic-chrome-start-server))
-
        (defun my:schedule-atomic-chrome-server-start ()
          "Start the Atomic Chrome server after 60 seconds of idle time."
          (my:replace-timer
           'my:atomic-chrome-start-timer
-          (run-with-idle-timer 60 nil
-                               #'my:start-scheduled-atomic-chrome-server)))
+          (run-with-idle-timer 60 nil #'my:run-timer-callback
+                               'my:atomic-chrome-start-timer #'atomic-chrome-start-server)))
        :custom
        (atomic-chrome-extension-type-list '(atomic-chrome))
        (atomic-chrome-url-major-mode-alist
@@ -2754,17 +2754,12 @@ The default tab name uses the buffer name."
          (require 'prodigy)
          (my:imapnotify-start-prodigy-services))
 
-       (defun my:start-scheduled-prodigy-mail-services ()
-         "Start scheduled Prodigy mail services and clear the timer."
-         (setq my:prodigy-mail-start-timer nil)
-         (my:start-prodigy-mail-services))
-
        (defun my:schedule-prodigy-mail-services ()
          "Start the Prodigy mail services 60 seconds after startup."
          (my:replace-timer
           'my:prodigy-mail-start-timer
-          (run-at-time 60 nil
-                       #'my:start-scheduled-prodigy-mail-services)))
+          (run-at-time 60 nil #'my:run-timer-callback
+                       'my:prodigy-mail-start-timer #'my:start-prodigy-mail-services)))
        :config
        (add-to-list 'consult-buffer-filter "\\`\\*prodigy-.*\\*\\'")
        (load my:f:prodigy-mail-config)
