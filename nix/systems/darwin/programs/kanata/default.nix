@@ -28,13 +28,17 @@ let
   driverLabel = "org.pqrs.Karabiner-VirtualHIDDevice-Daemon";
   kanataLabel = "dev.kanata.kanata";
   kanataPlist = "/Library/LaunchDaemons/${kanataLabel}.plist";
+  logPaths = path: {
+    StandardOutPath = path;
+    StandardErrorPath = path;
+  };
 
 in
 {
   environment.systemPackages = [ kanata ];
 
   launchd.daemons = {
-    kanata-driverkit.serviceConfig = {
+    kanata-driverkit.serviceConfig = logPaths "/var/log/kanata-driverkit.log" // {
       Label = driverLabel;
       # Use the system shell so this job can start before /nix is mounted.
       ProgramArguments = [
@@ -51,10 +55,8 @@ in
       RunAtLoad = true;
       KeepAlive.SuccessfulExit = false;
       ThrottleInterval = 10;
-      StandardErrorPath = "/var/log/kanata-driverkit.log";
-      StandardOutPath = "/var/log/kanata-driverkit.log";
     };
-    kanata.serviceConfig = {
+    kanata.serviceConfig = logPaths "/var/log/kanata.log" // {
       Label = kanataLabel;
       # macOS attributes privacy permissions to the executable launchd starts.
       ProgramArguments = [
@@ -68,8 +70,6 @@ in
       ProcessType = "Interactive";
       KeepAlive.PathState.${elementsApp} = false;
       ThrottleInterval = 10;
-      StandardErrorPath = "/var/log/kanata.log";
-      StandardOutPath = "/var/log/kanata.log";
     };
   };
 
