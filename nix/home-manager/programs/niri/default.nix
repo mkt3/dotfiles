@@ -53,6 +53,12 @@ let
     exit "$status"
   '';
 
+  lgProfile = name: outputs: {
+    profile = {
+      inherit name outputs;
+      exec = "${moveWorkspacesCmd}";
+    };
+  };
 in
 {
   home.packages = [
@@ -83,27 +89,15 @@ in
         };
       }
 
-      {
-        profile = {
-          name = "laptop-and-LG";
-          outputs = [
-            (builtinOutput // { position = "439,1440"; })
-            mainOutput
-          ];
-          exec = "${moveWorkspacesCmd}";
-        };
-      }
+      (lgProfile "laptop-and-LG" [
+        (builtinOutput // { position = "439,1440"; })
+        mainOutput
+      ])
 
-      {
-        profile = {
-          name = "LG-and-CEX";
-          outputs = [
-            mainOutput
-            subOutput
-          ];
-          exec = "${moveWorkspacesCmd}";
-        };
-      }
+      (lgProfile "LG-and-CEX" [
+        mainOutput
+        subOutput
+      ])
     ];
   };
 }

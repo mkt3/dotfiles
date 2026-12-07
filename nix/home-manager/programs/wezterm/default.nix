@@ -6,6 +6,7 @@
   ...
 }:
 let
+  toLua = lib.generators.toLua { };
   tmux = config.programs.tmux.package;
   tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
   notifySend = if isDarwin then null else lib.getExe' pkgs.libnotify "notify-send";
@@ -53,9 +54,9 @@ in
     package = if isDarwin then config.lib.appIdentity.stabilizeApp pkgs.wezterm else pkgs.wezterm;
     inherit settings;
     extraConfig = ''
-      local notify_send = ${lib.generators.toLua { } notifySend}
-      local tmux = ${lib.generators.toLua { } tmuxCommand}
-      local ssh_picker = ${lib.generators.toLua { } (lib.getExe sshPicker)}
+      local notify_send = ${toLua notifySend}
+      local tmux = ${toLua tmuxCommand}
+      local ssh_picker = ${toLua (lib.getExe sshPicker)}
       ${builtins.readFile ./extra.lua}
     '';
   };
