@@ -12,7 +12,7 @@
 let
   commonLanguage = "en_US.UTF-8";
   commonEditor = "vim";
-  personalZshenv = "${dotfilesPaths.nextcloudPersonalConfigDir}/env/zshenv";
+  personalZshenv = "${dotfilesPaths.personalConfigDir}/env/zshenv";
 
 in
 {
