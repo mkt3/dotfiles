@@ -1,9 +1,12 @@
+let
+  hostEnv = name: builtins.getEnv "HOST_CONFIG_${name}";
+in
 {
-  platform = builtins.getEnv "HOST_CONFIG_PLATFORM";
-  os = builtins.getEnv "HOST_CONFIG_OS";
-  hostname = builtins.getEnv "HOST_CONFIG_HOSTNAME";
-  username = builtins.getEnv "HOST_CONFIG_USERNAME";
-  homeDirectory = builtins.getEnv "HOST_CONFIG_HOME";
-  isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "y";
-  isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "y";
+  platform = hostEnv "PLATFORM";
+  os = hostEnv "OS";
+  hostname = hostEnv "HOSTNAME";
+  username = hostEnv "USERNAME";
+  homeDirectory = hostEnv "HOME";
+  isGUI = hostEnv "IS_GUI" == "y";
+  isDev = hostEnv "IS_DEV" == "y";
 }

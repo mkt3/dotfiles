@@ -59,14 +59,18 @@ emit() {
   fi
 }
 
+emit_to_tty() (
+  emit "$osc" > "$1"
+) 2>/dev/null
+
 # Hooks may run with a private PTY or without a controlling terminal.
 # Prefer the originating tmux pane over the hook process's /dev/tty.
-if [ -w "$pane_tty" ] && (emit "$osc" > "$pane_tty") 2>/dev/null; then
+if [ -w "$pane_tty" ] && emit_to_tty "$pane_tty"; then
   exit 0
 fi
 
 # A writable /dev/tty node doesn't guarantee that it can be opened.
-if (emit "$osc" > /dev/tty) 2>/dev/null; then
+if emit_to_tty /dev/tty; then
   exit 0
 fi
 
