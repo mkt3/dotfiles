@@ -18,7 +18,10 @@ let
     pkgs.gh
     pkgs.openssh
   ];
-  dotfilesPaths = import ./paths.nix { inherit homeDirectory isDarwin; };
+  dotfilesPaths = import ./paths.nix {
+    inherit homeDirectory isDarwin;
+    inherit (config.xdg) stateHome;
+  };
   syncPrivateCheckout = label: checkout: ''
     PATH="${activationPath}:$PATH" \
       SSH_AUTH_SOCK="$(${lib.getExe' pkgs.gnupg "gpgconf"} --list-dirs agent-ssh-socket)" \

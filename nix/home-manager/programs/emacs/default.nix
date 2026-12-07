@@ -162,7 +162,7 @@ in
       (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})
       (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
       (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})
-      (defconst my:org-clock-task-file-name ${builtins.toJSON dotfilesPaths.orgClockTaskFileName})
+      (defvar my:org-clock-current-task-file ${builtins.toJSON dotfilesPaths.orgClockTaskFile})
       (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotesDir})
       (defconst my:d:paper-notes-papers ${builtins.toJSON dotfilesPaths.paperNotesPapersDir})
     '';

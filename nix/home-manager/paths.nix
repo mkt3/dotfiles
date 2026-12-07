@@ -1,4 +1,4 @@
-{ homeDirectory, isDarwin }:
+{ homeDirectory, isDarwin, stateHome }:
 let
   ghqRoot = "${homeDirectory}/workspace/ghq";
   githubDir = repository: "${ghqRoot}/github.com/${repository}";
@@ -26,6 +26,6 @@ in
   dotfilesDir = githubDir "mkt3/dotfiles";
   skkDictionaryFile = "${skkDictionary.dir}/SKK-JISYO.shared";
   orgRoamPaperDir = "${orgRoamDir}/reference/paper";
-  orgClockTaskFileName = "org-clock-current-task.txt";
+  orgClockTaskFile = "${stateHome}/emacs/org-clock-current-task.txt";
   paperNotesPapersDir = "${paperNotes.dir}/papers";
 }

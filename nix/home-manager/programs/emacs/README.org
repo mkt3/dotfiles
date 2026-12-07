@@ -1620,8 +1620,6 @@ The default tab name uses the buffer name."
                 :map org-mode-map
                 ("C-c C-w" . org-refile))
          :preface
-         (defvar my:org-clock-current-task-file
-           (expand-file-name my:org-clock-task-file-name my:d:emacs-state))
          (defvar my:copy-calendar-timer nil
            "Timer used to copy calendar data periodically.")
          (defvar my:org-agenda-startup-timer nil
@@ -1663,6 +1661,7 @@ The default tab name uses the buffer name."
 
          (defun my:org-clock-write-task (task)
            "Write TASK to the status file and notify SketchyBar when available."
+           (make-directory (file-name-directory my:org-clock-current-task-file) t)
            (with-temp-file my:org-clock-current-task-file
              (insert task))
            (when-let* (((eq system-type 'darwin))

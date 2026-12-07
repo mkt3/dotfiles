@@ -20,22 +20,20 @@ fi
 pending_file=$(mktemp "${output_file}.XXXXXX")
 trap 'rm -f -- "$pending_file"; rm -rf -- "$tmp_dir"' EXIT
 
-target_output="${tmp_dir}/${HOSTNAME_ENV}"
 printf 'Building cache target %s\n' "$HOSTNAME_ENV" >&2
 env \
     REPO_DIR="$REPO_DIR" \
     USE_SYNTHETIC_NIXOS_HARDWARE="y" \
     SKIP_FLAKE_SHOW="y" \
-    BUILD_OUTPUT_FILE="$target_output" \
+    BUILD_OUTPUT_FILE="$pending_file" \
     /usr/bin/env bash "${REPO_DIR}/scripts/check_flake.sh" > /dev/null
 
-store_path="$(<"$target_output")"
+store_path="$(<"$pending_file")"
 if [ -z "$store_path" ]; then
     printf 'Cache target %s did not produce a store path\n' "$HOSTNAME_ENV" >&2
     exit 1
 fi
 
-printf '%s\n' "$store_path" > "$pending_file"
 printf 'Built cache target %s: %s\n' "$HOSTNAME_ENV" "$store_path" >&2
 
 mv -f -- "$pending_file" "$output_file"

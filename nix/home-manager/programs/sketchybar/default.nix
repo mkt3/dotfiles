@@ -25,9 +25,8 @@ let
     WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;
     WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
   };
-  taskFile = "${config.xdg.stateHome}/emacs/${dotfilesPaths.orgClockTaskFileName}";
   taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {
-    TASK_FILE = lib.escapeShellArg taskFile;
+    TASK_FILE = lib.escapeShellArg dotfilesPaths.orgClockTaskFile;
   };
   taskReminder = import ../../../build-swift-binary.nix {
     inherit pkgs;
@@ -65,7 +64,7 @@ in
     config = {
       ProgramArguments = [
         (lib.getExe taskReminder)
-        taskFile
+        dotfilesPaths.orgClockTaskFile
       ];
       KeepAlive = true;
       LimitLoadToSessionType = "Aqua";
