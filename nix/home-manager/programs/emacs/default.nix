@@ -160,6 +160,7 @@ in
       (defconst my:ssh-hosts-command ${builtins.toJSON (lib.getExe config.lib.sshConfig.hostsPackage)})
       (defconst my:ssh-extra-config-file ${builtins.toJSON config.lib.sshConfig.extraConfigFile})
       (defconst my:d:data-dir ${builtins.toJSON dotfilesPaths.dataDir})
+      (defconst my:d:personal-config ${builtins.toJSON dotfilesPaths.personalConfigDir})
       (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})
       (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
       (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})

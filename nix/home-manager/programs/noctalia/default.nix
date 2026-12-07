@@ -4,7 +4,8 @@
   ...
 }:
 let
-  wallpaperDir = "${dotfilesPaths.dataDir}/Picture/wallpaper";
+  pictureDir = "${dotfilesPaths.dataDir}/Picture";
+  wallpaperDir = "${pictureDir}/wallpaper";
   wallpaperPath = "${wallpaperDir}/nord.png";
 in
 {
@@ -59,7 +60,7 @@ in
       };
 
       shell = {
-        avatar_path = "${dotfilesPaths.dataDir}/Picture/icon/portrait.png";
+        avatar_path = "${pictureDir}/icon/portrait.png";
         font_family = cjkSansFont;
         settings_show_advanced = true;
       };

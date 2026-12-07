@@ -145,7 +145,7 @@
      (defconst my:f:bib (expand-file-name "references.bib" my:d:paper-notes))
      (defconst my:f:mu4e-config (expand-file-name "~/.config/mu4e/mu4e_config.el"))
      (defconst my:f:prodigy-mail-config
-       (expand-file-name "personal_config/emacs/mail/imapnotify.d/prodigy.el" my:d:data-dir))
+       (expand-file-name "emacs/mail/imapnotify.d/prodigy.el" my:d:personal-config))
      (defconst my:d:password-store
        (my:getenv-nonempty "PASSWORD_STORE_DIR"))
      (defconst my:d:org-hugo (my:getenv-nonempty "ORG_HUGO"))
@@ -757,8 +757,7 @@ The default tab name uses the buffer name."
        ;; cloud-synced personal dictionary is unavailable (such as on CUI
        ;; servers).
        (let ((my:skk-private-jisyo
-              (expand-file-name "personal_config/skk/ddskk/skk-jisyo.utf8"
-                                my:d:data-dir)))
+              (expand-file-name "skk/ddskk/skk-jisyo.utf8" my:d:personal-config)))
          (when (file-readable-p my:skk-private-jisyo)
            (setq skk-jisyo (cons my:skk-private-jisyo 'utf-8))))
        :config
@@ -1634,9 +1633,7 @@ The default tab name uses the buffer name."
          (defvar my:copy-calendar-process nil
            "Process used to copy calendar data.")
          (defvar my:copy-calendar-script
-           (expand-file-name
-            "personal_config/calendar/copy_calendar.sh"
-            my:d:data-dir)
+           (expand-file-name "calendar/copy_calendar.sh" my:d:personal-config)
            "Script used to copy calendar data.")
 
          (defun my:copy-calendar ()
