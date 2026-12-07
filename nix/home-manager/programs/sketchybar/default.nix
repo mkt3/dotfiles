@@ -17,17 +17,18 @@ let
     NORD_FROST=${argb nord.accent}
   '';
   omniwmLogFile = "${config.home.homeDirectory}/Library/Logs/sketchybar-omniwm.log";
-  refreshPlugin = pkgs.replaceVars ./plugins/omniwm/refresh.sh {
-    LOG_FILE = lib.escapeShellArg omniwmLogFile;
+  pluginReplacements = {
+    "omniwm/refresh.sh".LOG_FILE = lib.escapeShellArg omniwmLogFile;
+    "network.sh" = {
+      # sudoers matches this profile path.
+      WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;
+      WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
+    };
+    "org-task.sh".TASK_FILE = lib.escapeShellArg dotfilesPaths.orgClockTaskFile;
   };
-  networkPlugin = pkgs.replaceVars ./plugins/network.sh {
-    # sudoers matches this profile path.
-    WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;
-    WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
-  };
-  taskPlugin = pkgs.replaceVars ./plugins/org-task.sh {
-    TASK_FILE = lib.escapeShellArg dotfilesPaths.orgClockTaskFile;
-  };
+  installPlugin = path: replacements: ''
+    install -m755 ${pkgs.replaceVars (./plugins + "/${path}") replacements} "$out/plugins/${path}"
+  '';
   taskReminder = import ../../../build-swift-binary.nix {
     inherit pkgs;
     name = "org-task-reminder";
@@ -40,9 +41,7 @@ let
     cp -R ${./items} "$out/items"
     cp -R ${./plugins}/. "$out/plugins/"
     chmod u+w "$out/plugins" "$out/plugins/omniwm"
-    install -m755 ${refreshPlugin} "$out/plugins/omniwm/refresh.sh"
-    install -m755 ${networkPlugin} "$out/plugins/network.sh"
-    install -m755 ${taskPlugin} "$out/plugins/org-task.sh"
+    ${lib.concatStrings (lib.mapAttrsToList installPlugin pluginReplacements)}
   '';
 in
 {
