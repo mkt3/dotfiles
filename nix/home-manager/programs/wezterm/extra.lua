@@ -10,6 +10,10 @@ local function file_exists(path)
   return false
 end
 
+local function single_line(text)
+  return (text:gsub('[\r\n]+', ' '))
+end
+
 local function notify(title, message)
   if notify_send then
     wezterm.background_child_process { notify_send, title, message }
@@ -19,9 +23,7 @@ local function notify(title, message)
         display notification (item 2 of argv) with title (item 1 of argv)
       end run
     ]]
-    title = title:gsub('[\r\n]+', ' ')
-    message = message:gsub('[\r\n]+', ' ')
-    wezterm.background_child_process { 'osascript', '-e', script, '--', title, message }
+    wezterm.background_child_process { 'osascript', '-e', script, '--', single_line(title), single_line(message) }
   end
 end
 

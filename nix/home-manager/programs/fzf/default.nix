@@ -1,9 +1,12 @@
 { config, lib, ... }:
+let
+  rgFiles = "rg --files --hidden";
+in
 {
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
-    defaultCommand = "rg --files --hidden --glob '!.git'";
+    defaultCommand = "${rgFiles} --glob '!.git'";
     defaultOptions = [
       "--reverse"
       "--border"
@@ -11,7 +14,7 @@
     ];
 
     fileWidget = {
-      command = "rg --files --hidden --follow --ignore-file ${lib.escapeShellArg "${config.xdg.configHome}/ripgrep/ignore"}";
+      command = "${rgFiles} --follow --ignore-file ${lib.escapeShellArg "${config.xdg.configHome}/ripgrep/ignore"}";
       options = [
         "--preview 'bat --color=always --style=header,grid --line-range :100 -- {}'"
       ];
