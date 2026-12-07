@@ -1,13 +1,13 @@
 % vim
 
-# Hide line numbers
-set nonumber
+# Open a file without line numbers
+vim -c 'set nonumber' -- "<file>"
 
-# Show line numbers
-set number
+# Open a file with line numbers
+vim -c 'set number' -- "<file>"
 
-# Disable autoindent
-set noautoindent
+# Open a file with autoindent disabled
+vim -c 'set noautoindent' -- "<file>"
 
-# Enable autoindent
-set autoindent
+# Open a file with autoindent enabled
+vim -c 'set autoindent' -- "<file>"

@@ -2286,7 +2286,7 @@ The default tab name uses the buffer name."
         "Return concrete host names declared in SSH config FILE."
         (let ((default-directory (expand-file-name "~/")))
           (when (file-readable-p file)
-            (nreverse (process-lines my:ssh-hosts-command (expand-file-name file))))))
+            (process-lines my:ssh-hosts-command (expand-file-name file)))))
 
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."
