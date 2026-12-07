@@ -1,7 +1,10 @@
 { config, pkgs, ... }:
+let
+  sshDir = "${config.home.homeDirectory}/.ssh";
+in
 {
   lib.sshConfig = {
-    extraConfigFile = "${config.home.homeDirectory}/.ssh/extra_config";
+    extraConfigFile = "${sshDir}/extra_config";
     hostsPackage = pkgs.writeShellApplication {
       name = "ssh-config-hosts";
       text = builtins.readFile ./list-hosts.sh;
@@ -19,9 +22,9 @@
       Compression = false;
       AddKeysToAgent = "no";
       HashKnownHosts = true;
-      UserKnownHostsFile = "${config.home.homeDirectory}/.ssh/known_hosts";
+      UserKnownHostsFile = "${sshDir}/known_hosts";
       ControlMaster = "auto";
-      ControlPath = "${config.home.homeDirectory}/.ssh/master-%r@%n:%p";
+      ControlPath = "${sshDir}/master-%r@%n:%p";
       ControlPersist = "no";
     };
   };

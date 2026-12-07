@@ -163,7 +163,7 @@ in
       (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
       (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})
       (defvar my:org-clock-current-task-file ${builtins.toJSON dotfilesPaths.orgClockTaskFile})
-      (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotesDir})
+      (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotes.dir})
       (defconst my:d:paper-notes-papers ${builtins.toJSON dotfilesPaths.paperNotesPapersDir})
     '';
     "emacs/early-init.el".source = ./early-init.el;

@@ -21,8 +21,6 @@ in
     skkDictionary
     paperNotes
     ;
-  skkDictionaryDir = skkDictionary.dir;
-  paperNotesDir = paperNotes.dir;
   dotfilesDir = githubDir "mkt3/dotfiles";
   skkDictionaryFile = "${skkDictionary.dir}/SKK-JISYO.shared";
   orgRoamPaperDir = "${orgRoamDir}/reference/paper";
