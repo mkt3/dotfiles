@@ -4,6 +4,10 @@ set -euo pipefail
 
 NIX_FLAKE_DIR="${XDG_CONFIG_HOME}/nix"
 
+use_synthetic_nixos_hardware() {
+    export NIXOS_HARDWARE_CONFIG_OVERRIDE="${REPO_DIR}/scripts/nix/synthetic-hardware-configuration.nix"
+}
+
 setup_nix_github_token_from_gh() {
     if [ "${GUI_ENV:-n}" != "y" ]; then
         return 0

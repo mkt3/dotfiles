@@ -30,7 +30,7 @@ fi
     -c "${REPO_DIR}/nix/nvfetcher.toml" \
     -o "${REPO_DIR}/nix/_sources"
 
-export NIXOS_HARDWARE_CONFIG_OVERRIDE="${REPO_DIR}/scripts/nix/synthetic-hardware-configuration.nix"
+use_synthetic_nixos_hardware
 
 pre_setup_nix
 nix flake update --flake "path:${NIX_FLAKE_DIR}"
