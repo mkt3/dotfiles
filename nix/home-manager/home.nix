@@ -49,18 +49,16 @@ in
 
   xdg.enable = true;
 
-  # Keep the Git checkout available to graphical SKK clients on both NixOS and
-  # macOS. The script never initiates interactive GitHub authentication.
-  home.activation.sharedSKKDictionary = lib.mkIf isGUI (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] (
+  home.activation = lib.mkIf isGUI {
+    # Keep the Git checkout available to graphical SKK clients on both NixOS and
+    # macOS. The script never initiates interactive GitHub authentication.
+    sharedSKKDictionary = lib.hm.dag.entryAfter [ "writeBoundary" ] (
       syncPrivateCheckout "shared SKK dictionary" dotfilesPaths.skkDictionary
-    )
-  );
+    );
 
-  # Keep paper notes available to Zotero, Citar, and Org-roam on GUI hosts.
-  # The script never overwrites local changes or starts GitHub authentication.
-  home.activation.paperNotes = lib.mkIf isGUI (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    # Keep paper notes available to Zotero, Citar, and Org-roam on GUI hosts.
+    # The script never overwrites local changes or starts GitHub authentication.
+    paperNotes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       ${syncPrivateCheckout "paper notes" dotfilesPaths.paperNotes}
       PATH="${activationPath}:$PATH" \
         run ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
@@ -68,8 +66,8 @@ in
           dotfilesPaths.orgRoamDir
           dotfilesPaths.orgRoamPaperDir
         ]}
-    ''
-  );
+    '';
+  };
 
   imports = [
     ./catalog-packages.nix

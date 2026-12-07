@@ -9,10 +9,11 @@
   ...
 }:
 let
+  emacsConfigSource = ./README.org;
   emacsPackage = import ./package.nix { inherit pkgs isDarwin isGUI; };
   configuredEmacs = pkgs.emacsWithPackagesFromUsePackage {
     package = emacsPackage;
-    config = ./README.org;
+    config = emacsConfigSource;
     # README.org has ordinary Org Babel source blocks without :tangle headers.
     alwaysTangle = true;
     # Home Manager installs the generated configuration below.
@@ -103,7 +104,7 @@ let
         (require (quote org))
         (require (quote ob-tangle))
         (org-babel-tangle-file
-          "${./README.org}"
+          "${emacsConfigSource}"
           (getenv "out")
           "emacs-lisp"))'
     test -s "$out"
@@ -151,7 +152,7 @@ in
   };
 
   xdg.configFile = {
-    "emacs/README.org".source = ./README.org;
+    "emacs/README.org".source = emacsConfigSource;
     "emacs/config.el".source = tangledEmacsConfig;
     "emacs/paths.el".text = ''
       ;;; paths.el -*- lexical-binding: t; -*-
