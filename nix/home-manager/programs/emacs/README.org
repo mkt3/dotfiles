@@ -2230,19 +2230,22 @@ The default tab name uses the buffer name."
           (org-export-to-buffer 'typst-slide "*Org Typst Slide Export*"
             async subtreep visible-only body-only ext-plist))
 
-        (defun org-typst-slide-export-to-typst (&optional async subtreep visible-only body-only ext-plist)
-          (interactive)
+        (defun my:org-typst-slide-export-file
+            (async subtreep visible-only body-only ext-plist &optional post-process)
           (let ((outfile (org-export-output-file-name ".typ" subtreep)))
             (org-export-to-file 'typst-slide outfile
-              async subtreep visible-only body-only ext-plist)))
+              async subtreep visible-only body-only ext-plist post-process)))
+
+        (defun org-typst-slide-export-to-typst (&optional async subtreep visible-only body-only ext-plist)
+          (interactive)
+          (my:org-typst-slide-export-file async subtreep visible-only body-only ext-plist))
+
         (defun org-typst-slide-export-to-pdf
             (&optional async subtreep visible-only body-only ext-plist)
           (interactive)
           (setq org-typst--file-paths nil)
-          (let ((outfile (org-export-output-file-name ".typ" subtreep)))
-            (org-export-to-file 'typst-slide outfile
-              async subtreep visible-only body-only ext-plist
-              #'org-typst-compile))))
+          (my:org-typst-slide-export-file async subtreep visible-only body-only ext-plist
+                                          #'org-typst-compile)))
     #+end_src
 *** TOML
     #+begin_src emacs-lisp
@@ -2411,16 +2414,17 @@ The default tab name uses the buffer name."
       (eww-search-prefix "https://www.google.com/search?q=")
       ;; (browse-url-browser-function 'eww)
       :config
+      (defun my:eww-set-image-renderer (renderer)
+        (setq-local shr-put-image-function renderer)
+        (eww-reload))
       (defun my:eww-disable-images ()
         "Disable image rendering in the current EWW buffer."
         (interactive)
-        (setq-local shr-put-image-function #'my:shr-put-image-alt)
-        (eww-reload))
+        (my:eww-set-image-renderer #'my:shr-put-image-alt))
       (defun my:eww-enable-images ()
         "Enable image rendering in the current EWW buffer."
         (interactive)
-        (setq-local shr-put-image-function #'shr-put-image)
-        (eww-reload))
+        (my:eww-set-image-renderer #'shr-put-image))
       (defun my:shr-put-image-alt (_spec alt &optional _flags)
         "Insert ALT instead of rendering an image."
         (insert alt)))
