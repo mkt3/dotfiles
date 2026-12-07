@@ -73,11 +73,7 @@ local function paste_or_yazi_paste(window, pane)
   window:perform_action(act.PasteFrom 'Clipboard', pane)
 end
 
-wezterm.on('user-var-changed', function(window, pane, name, value)
-  if name ~= 'agent_notify' then
-    return
-  end
-
+local function parse_agent_notification(value)
   local title, message = value:match('^([^\n]*)\n?(.*)$')
   if title == nil or title == '' then
     title = 'Codex'
@@ -86,7 +82,13 @@ wezterm.on('user-var-changed', function(window, pane, name, value)
     message = 'Hook completed'
   end
 
-  notify(title, message)
+  return title, message
+end
+
+wezterm.on('user-var-changed', function(window, pane, name, value)
+  if name == 'agent_notify' then
+    notify(parse_agent_notification(value))
+  end
 end)
 
 local function send_ctrl_key(key, target)

@@ -9,13 +9,14 @@ let
   statusInterval = "5";
   popup = "popup -w90% -h90%";
   nord = import ../nord/palette.nix;
+  resetAttributes = "nobold,noitalics,nounderscore";
   windowStatusFormat =
     fg: bg:
-    "#[fg=${nord.background},bg=${bg},nobold,noitalics,nounderscore] "
+    "#[fg=${nord.background},bg=${bg},${resetAttributes}] "
     + "#[fg=${fg},bg=${bg}]#I "
-    + "#[fg=${fg},bg=${bg},nobold,noitalics,nounderscore] "
+    + "#[fg=${fg},bg=${bg},${resetAttributes}] "
     + "#[fg=${fg},bg=${bg}]#W #{?window_zoomed_flag, ,} "
-    + "#[fg=${bg},bg=${nord.background},nobold,noitalics,nounderscore]";
+    + "#[fg=${bg},bg=${nord.background},${resetAttributes}]";
   tmuxSession = pkgs.writeShellApplication {
     name = "tmux-session";
     runtimeEnv.TMUX_MAIN_SESSION_NAME = tmuxMainSessionName;
@@ -133,8 +134,8 @@ in
       set-option -g mode-style "bg=${nord.accent},fg=${nord.background}"
       set-option -g popup-style "bg=${nord.background},fg=${nord.text}"
       set-option -g popup-border-style "bg=${nord.background},fg=${nord.muted}"
-      set-option -g status-left "#[fg=${nord.background},bg=${nord.accent},bold] #h:#[fg=${nord.background},bg=${nord.accent},nobold]#S #[fg=${nord.accent},bg=${nord.background},nobold,noitalics,nounderscore]"
-      set-option -g status-right "#[fg=${nord.selection},bg=${nord.background},nobold,noitalics,nounderscore]#[fg=${nord.text},bg=${nord.selection}] #(tmux-mem-cpu-load --interval ${statusInterval} -a 1  -g 0) "
+      set-option -g status-left "#[fg=${nord.background},bg=${nord.accent},bold] #h:#[fg=${nord.background},bg=${nord.accent},nobold]#S #[fg=${nord.accent},bg=${nord.background},${resetAttributes}]"
+      set-option -g status-right "#[fg=${nord.selection},bg=${nord.background},${resetAttributes}]#[fg=${nord.text},bg=${nord.selection}] #(tmux-mem-cpu-load --interval ${statusInterval} -a 1  -g 0) "
       set-option -g window-status-format "${windowStatusFormat nord.text nord.selection}"
       set-option -g window-status-current-format "${windowStatusFormat nord.background nord.accent}"
       set-option -g window-status-separator ""
