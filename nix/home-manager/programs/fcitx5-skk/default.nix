@@ -1,7 +1,27 @@
-{ dotfilesPaths, pkgs, ... }:
+{
+  dotfilesPaths,
+  lib,
+  pkgs,
+  ...
+}:
 let
   ruleName = "StickyShift";
   ruleDir = "libskk/rules/${ruleName}";
+  hotkeys = {
+    AltTriggerKeys = "Shift_L";
+    EnumerateGroupForwardKeys = "Super+space";
+    EnumerateGroupBackwardKeys = "Shift+Super+space";
+    ActivateKeys = "Hangul_Hanja";
+    DeactivateKeys = "Hangul_Romaja";
+    PrevPage = "Up";
+    NextPage = "Down";
+    PrevCandidate = "Shift+Tab";
+    NextCandidate = "Tab";
+    TogglePreedit = "Control+Alt+P";
+  };
+  hotkeySections = lib.mapAttrs' (
+    name: key: lib.nameValuePair "Hotkey/${name}" { "0" = key; }
+  ) hotkeys;
   stickyShiftKeymap =
     mode:
     builtins.toJSON {
@@ -60,7 +80,7 @@ in
             Layout = "";
           };
         };
-        globalOptions = {
+        globalOptions = hotkeySections // {
           Behavior = {
             ActiveByDefault = false;
             resetStateWhenFocusIn = "No";
@@ -87,19 +107,7 @@ in
             EnumerateBackwardKeys = "";
             EnumerateSkipFirst = false;
             ModifierOnlyKeyTimeout = 250;
-
           };
-          "Hotkey/AltTriggerKeys"."0" = "Shift_L";
-          "Hotkey/EnumerateGroupForwardKeys"."0" = "Super+space";
-          "Hotkey/EnumerateGroupBackwardKeys"."0" = "Shift+Super+space";
-          "Hotkey/ActivateKeys"."0" = "Hangul_Hanja";
-          "Hotkey/DeactivateKeys"."0" = "Hangul_Romaja";
-          "Hotkey/PrevPage"."0" = "Up";
-          "Hotkey/NextPage"."0" = "Down";
-          "Hotkey/PrevCandidate"."0" = "Shift+Tab";
-          "Hotkey/NextCandidate"."0" = "Tab";
-          "Hotkey/TogglePreedit"."0" = "Control+Alt+P";
-
         };
         addons = {
           classicui.globalSection = {

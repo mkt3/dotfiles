@@ -30,6 +30,20 @@ let macSKKSourceIDs = Set(["ascii", "hiragana", "katakana", "hankaku", "eisu"].m
     "net.mtgto.inputmethod.macSKK." + $0
 })
 
+func firstVicinaePanelBundleID(in windows: [[String: Any]], bundleIDByPID: [pid_t: String]) -> String? {
+    let panelLevel = CGWindowLevelForKey(.statusWindow)
+    for window in windows {
+        guard let owner = window[kCGWindowOwnerPID as String] as? pid_t,
+              let bundleID = bundleIDByPID[owner],
+              window[kCGWindowLayer as String] as? Int32 == panelLevel,
+              let dimensions = window[kCGWindowBounds as String] as? [String: CGFloat],
+              let width = dimensions["Width"], let height = dimensions["Height"],
+              width >= 200, height >= 100 else { continue }
+        return bundleID
+    }
+    return nil
+}
+
 func visibleVicinaePanelBundleID() -> String? {
     // Vicinae opens a panel without activating its application on macOS.
     var bundleIDByPID: [pid_t: String] = [:]
@@ -38,22 +52,11 @@ func visibleVicinaePanelBundleID() -> String? {
             bundleIDByPID[app.processIdentifier] = bundleID
         }
     }
-    if !bundleIDByPID.isEmpty,
-       let windows = CGWindowListCopyWindowInfo(
-           [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
-       ) as? [[String: Any]] {
-        let panelLevel = CGWindowLevelForKey(.statusWindow)
-        for window in windows {
-            guard let owner = window[kCGWindowOwnerPID as String] as? pid_t,
-                  let bundleID = bundleIDByPID[owner],
-                  window[kCGWindowLayer as String] as? Int32 == panelLevel,
-                  let dimensions = window[kCGWindowBounds as String] as? [String: CGFloat],
-                  let width = dimensions["Width"], let height = dimensions["Height"],
-                  width >= 200, height >= 100 else { continue }
-            return bundleID
-        }
-    }
-    return nil
+    guard !bundleIDByPID.isEmpty,
+          let windows = CGWindowListCopyWindowInfo(
+              [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
+          ) as? [[String: Any]] else { return nil }
+    return firstVicinaePanelBundleID(in: windows, bundleIDByPID: bundleIDByPID)
 }
 
 func activeApplication() -> String? {
