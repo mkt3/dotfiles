@@ -41,11 +41,11 @@ print_row() {
     fi
 }
 
-root=$(ghq root)
-repos=$(ghq list --full-path | sort)
-read_sessions
 list_candidates() {
-    local dir
+    local root repos dir
+    root=$(ghq root) || return
+    repos=$(ghq list --full-path | sort) || return
+    read_sessions
     while IFS= read -r dir; do
         [[ -n $dir ]] || continue
         print_row "$dir" "${dir#"$root"/}" "${repo_sessions[$dir]-}"
@@ -53,7 +53,8 @@ list_candidates() {
     print_row "$TMUX_MAIN_SESSION_NAME" "$TMUX_MAIN_SESSION_NAME" "${session_ids[$TMUX_MAIN_SESSION_NAME]-}"
 }
 
-selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 < <(list_candidates)) || {
+candidates=$(list_candidates)
+selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 <<< "$candidates") || {
     status=$?
     case $status in
         1|130) exit 0 ;;
