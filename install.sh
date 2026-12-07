@@ -2,8 +2,9 @@
 
 set -eu
 
-INSTALL_DIR="${INSTALL_DIR:-$HOME/workspace/ghq/github.com/mkt3/dotfiles}"
-REPO_URL="https://github.com/mkt3/dotfiles"
+repository=mkt3/dotfiles
+INSTALL_DIR="${INSTALL_DIR:-$HOME/workspace/ghq/github.com/$repository}"
+REPO_URL="https://github.com/$repository"
 
 run_git() {
     nix shell nixpkgs#git --command git "$@"
