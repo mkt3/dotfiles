@@ -87,10 +87,6 @@ in
   nix = {
     settings = import ../common-nix-settings.nix;
 
-    gc = lib.mkIf (os == "ubuntu") {
-      automatic = true;
-      dates = "daily";
-      options = import ../gc-options.nix;
-    };
+    gc = lib.mkIf (os == "ubuntu") (import ../gc-options.nix).linux;
   };
 }

@@ -70,11 +70,7 @@
         "dotfiles:7J4oj4BAhUu7preUG6BSUCbwiKPs2je6vgFXsorQWoI="
       ];
     };
-    gc = {
-      automatic = true;
-      dates = "daily";
-      options = import ../../gc-options.nix;
-    };
+    gc = (import ../../gc-options.nix).linux;
   };
 
   security.sudo-rs.enable = true;

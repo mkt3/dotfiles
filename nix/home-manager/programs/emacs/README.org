@@ -64,9 +64,11 @@
              (not (string= value ""))
              value)))
 
-    (defun my:live-process-p (process)
-      "Return non-nil if PROCESS is a live process object."
-      (and (processp process) (process-live-p process)))
+    (defun my:start-process-unless-running (variable name program &rest args)
+      "Start PROGRAM with ARGS as NAME unless VARIABLE holds a live process."
+      (let ((process (symbol-value variable)))
+        (unless (and (processp process) (process-live-p process))
+          (set variable (apply #'start-process name nil program args)))))
 
     (defun my:replace-timer (variable timer)
       "Cancel the timer in VARIABLE and replace it with TIMER."
@@ -1634,12 +1636,9 @@ The default tab name uses the buffer name."
 
          (defun my:copy-calendar ()
            "Start the calendar copy script unless it is already running."
-           (when (and (file-readable-p my:copy-calendar-script)
-                      (not (my:live-process-p my:copy-calendar-process)))
-             (setq my:copy-calendar-process
-                   (start-process
-                    "copy-calendar" nil "bash"
-                    my:copy-calendar-script))))
+           (when (file-readable-p my:copy-calendar-script)
+             (my:start-process-unless-running
+              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script)))
 
          (defun my:org-files-in-directories (directories)
            "Return distinct .org and .org.gpg files found recursively in DIRECTORIES."
@@ -2778,11 +2777,9 @@ The default tab name uses the buffer name."
 
      (defun my:update-recoll-index ()
        "Start a Recoll index update unless one is already running."
-       (when (and my:d:recoll-config
-                  (not (my:live-process-p my:recoll-index-process)))
-         (setq my:recoll-index-process
-               (start-process "recollindex" nil "recollindex"
-                              "-c" my:d:recoll-config))))
+       (when my:d:recoll-config
+         (my:start-process-unless-running
+          'my:recoll-index-process "recollindex" "recollindex" "-c" my:d:recoll-config)))
 
      (my:replace-timer
       'my:recoll-index-timer

@@ -9,14 +9,7 @@ let
   downloadsDir = "${homeDirectory}/Downloads";
 in
 {
-  nix.gc = {
-    automatic = true;
-    interval = {
-      Hour = 12;
-      Minute = 30;
-    };
-    options = import ../../gc-options.nix;
-  };
+  nix.gc = (import ../../gc-options.nix).darwin;
 
   networking.computerName = hostname;
 
