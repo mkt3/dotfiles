@@ -10,15 +10,21 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 tmp_dir=$(mktemp -d)
 tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
-output_file="${CACHE_TARGETS_OUTPUT:-${tmp_dir}/store-paths}"
-trap 'rm -rf "$tmp_dir"' EXIT
+pending_file=""
+cleanup() {
+    if [[ -n $pending_file ]]; then
+        rm -f -- "$pending_file"
+    fi
+    rm -rf -- "$tmp_dir"
+}
+trap cleanup EXIT
 
+output_file="${CACHE_TARGETS_OUTPUT:-${tmp_dir}/store-paths}"
 if [[ -d $output_file ]]; then
     printf 'Expected an output file, got a directory: %s\n' "$output_file" >&2
     exit 1
 fi
 pending_file=$(mktemp "${output_file}.XXXXXX")
-trap 'rm -f -- "$pending_file"; rm -rf -- "$tmp_dir"' EXIT
 
 printf 'Building cache target %s\n' "$HOSTNAME_ENV" >&2
 env \

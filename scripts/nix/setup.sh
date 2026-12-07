@@ -94,17 +94,7 @@ write_host_json() (
         HOST_CONFIG_HOME="$HOME" \
         HOST_CONFIG_IS_GUI="$GUI_ENV" \
         HOST_CONFIG_IS_DEV="$DEV_ENV" \
-        nix eval --impure --json --expr '
-          {
-            platform = builtins.getEnv "HOST_CONFIG_PLATFORM";
-            os = builtins.getEnv "HOST_CONFIG_OS";
-            hostname = builtins.getEnv "HOST_CONFIG_HOSTNAME";
-            username = builtins.getEnv "HOST_CONFIG_USERNAME";
-            homeDirectory = builtins.getEnv "HOST_CONFIG_HOME";
-            isGUI = builtins.getEnv "HOST_CONFIG_IS_GUI" == "y";
-            isDev = builtins.getEnv "HOST_CONFIG_IS_DEV" == "y";
-          }
-        ' > "$tmp_file" || return 1
+        nix eval --impure --json --file "${REPO_DIR}/scripts/nix/host-config.nix" > "$tmp_file" || return 1
     chmod 600 "$tmp_file" || return 1
     mv -f "$tmp_file" "$host_json"
 )
