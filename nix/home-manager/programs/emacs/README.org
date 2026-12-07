@@ -1499,10 +1499,8 @@ The default tab name uses the buffer name."
              (user-error "Clipboard image insertion is unavailable for remote files"))
            (let ((pngpaste (or (executable-find "pngpaste")
                                (user-error "Cannot find pngpaste")))
-                 (image-directory
-                  (expand-file-name
-                   (concat (file-name-nondirectory buffer-file-name) "_image")
-                   default-directory)))
+                 (note-directory (file-name-directory buffer-file-name))
+                 (image-directory (concat buffer-file-name "_image")))
              (make-directory image-directory t)
              (let ((filename
                     (my:org-clipboard-image-filename image-directory)))
@@ -1510,7 +1508,7 @@ The default tab name uses the buffer name."
                  (user-error "pngpaste failed to save the clipboard image"))
                (insert
                 (org-link-make-string
-                 (concat "file:" (file-relative-name filename default-directory))))
+                 (concat "file:" (file-relative-name filename note-directory))))
                (org-link-preview-region))))
          :bind (("C-c l" . org-store-link)
                 ("C-c c" . org-capture)
@@ -2826,11 +2824,6 @@ The default tab name uses the buffer name."
    #+end_src
 ** Recoll
    #+begin_src emacs-lisp
-     (when (eq system-type 'darwin)
-       (let ((program-directory "/Applications/Recoll.app/Contents/MacOS"))
-         (when (file-directory-p program-directory)
-           (add-to-list 'exec-path program-directory))))
-
      (defvar my:recoll-index-timer nil
        "Timer used to update the Recoll index periodically.")
      (defvar my:recoll-index-process nil
