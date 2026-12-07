@@ -17,7 +17,9 @@ let
     NORD_FROST=${argb nord.accent}
   '';
   omniwmLogFile = "${config.home.homeDirectory}/Library/Logs/sketchybar-omniwm.log";
+  omniwmRefreshEvent = "omniwm_refresh";
   pluginReplacements = {
+    "omniwm/state.sh".REFRESH_EVENT = lib.escapeShellArg omniwmRefreshEvent;
     "omniwm/refresh.sh".LOG_FILE = lib.escapeShellArg omniwmLogFile;
     "network.sh" = {
       # sudoers matches this profile path.
@@ -81,7 +83,7 @@ in
         "--exec"
         (lib.getExe config.programs.sketchybar.finalPackage)
         "--trigger"
-        "omniwm_refresh"
+        omniwmRefreshEvent
       ];
       RunAtLoad = true;
       KeepAlive = true;

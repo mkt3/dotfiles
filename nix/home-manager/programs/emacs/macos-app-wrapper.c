@@ -31,6 +31,15 @@ static void executable_directory(char directory[PATH_MAX]) {
   *separator = '\0';
 }
 
+static void bundle_path(char path[PATH_MAX], const char *directory,
+                        const char *suffix) {
+  int length = snprintf(path, PATH_MAX, "%s%s", directory, suffix);
+  if (length < 0 || length >= PATH_MAX) {
+    fprintf(stderr, "Emacs bundle path exceeds PATH_MAX\n");
+    exit(EXIT_FAILURE);
+  }
+}
+
 static const char *first_empty_component(const char *component) {
   while (*component != '\0' && *component != ':') {
     const char *separator = strchr(component, ':');
@@ -97,13 +106,8 @@ int main(int argc, char **argv) {
 
   (void)argc;
   executable_directory(directory);
-  if (snprintf(real_emacs, sizeof(real_emacs), "%s/.Emacs-wrapped", directory) >=
-          (int)sizeof(real_emacs) ||
-      snprintf(invocation_directory, sizeof(invocation_directory), "%s/",
-               directory) >= (int)sizeof(invocation_directory)) {
-    fprintf(stderr, "Emacs bundle path exceeds PATH_MAX\n");
-    return EXIT_FAILURE;
-  }
+  bundle_path(real_emacs, directory, "/.Emacs-wrapped");
+  bundle_path(invocation_directory, directory, "/");
 
   set_load_path("EMACSLOADPATH", site_lisp);
   set_load_path("EMACSNATIVELOADPATH", native_lisp);
