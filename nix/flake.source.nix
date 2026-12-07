@@ -85,9 +85,6 @@
         os
         hostname
         username
-        homeDirectory
-        isGUI
-        isDev
         ;
 
       pkgs = import nixpkgs {
@@ -105,14 +102,13 @@
         ];
         system = platform;
       };
-      isLinux = pkgs.stdenv.hostPlatform.isLinux;
-      isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
       hostProfiles = import ./systems/hosts.nix { inherit (inputs) nixos-hardware; };
       hostProfile = hostProfiles.${hostname} or hostProfiles.default;
       specialArgs = inputs // {
         isNixOS = os == "nixos";
-        inherit
-          inputs
+        inherit inputs;
+        inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
+        inherit (host)
           os
           platform
           username
@@ -120,8 +116,6 @@
           homeDirectory
           isGUI
           isDev
-          isLinux
-          isDarwin
           ;
       };
       homeManagerModule.home-manager = {
