@@ -1,10 +1,11 @@
 { config, pkgs, ... }:
 let
   cursor = import ../../../cursor-theme.nix { inherit pkgs; };
+  palettePath = configDir: "${configDir}/colors/nord.conf";
   qtAppearance = configDir: {
     style = "Fusion";
     custom_palette = true;
-    color_scheme_path = "${config.xdg.configHome}/${configDir}/colors/nord.conf";
+    color_scheme_path = "${config.xdg.configHome}/${palettePath configDir}";
     icon_theme = config.gtk.iconTheme.name;
   };
 in
@@ -38,7 +39,7 @@ in
   };
 
   xdg.configFile = {
-    "qt5ct/colors/nord.conf".source = ./qtct-nord.conf;
-    "qt6ct/colors/nord.conf".source = ./qtct-nord.conf;
+    ${palettePath "qt5ct"}.source = ./qtct-nord.conf;
+    ${palettePath "qt6ct"}.source = ./qtct-nord.conf;
   };
 }
