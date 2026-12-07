@@ -13,13 +13,8 @@ end
 
 local waiting = false
 local reads: ConfigReadOptions = { reads = { "windows", "details" } }
-wm.keymap.set("Shift+Command+F", function(ctx: ConfigContext)
-    if waiting then return end
-    if finderWindow(ctx) then
-        wm.dispatch(toggleFinder)
-        return
-    end
 
+local function launchAndWaitForFinder()
     waiting = true
     wm.launch({ "/usr/bin/open", "-a", "Finder" })
     local attempts = 0
@@ -34,4 +29,13 @@ wm.keymap.set("Shift+Command+F", function(ctx: ConfigContext)
             wm.dispatch(toggleFinder)
         end
     end, reads)
+end
+
+wm.keymap.set("Shift+Command+F", function(ctx: ConfigContext)
+    if waiting then return end
+    if finderWindow(ctx) then
+        wm.dispatch(toggleFinder)
+        return
+    end
+    launchAndWaitForFinder()
 end, reads)

@@ -27,6 +27,14 @@ let
     scale = 1.5;
   };
 
+  subOutput = {
+    criteria = monitors.sub;
+    status = "enable";
+    position = "480,1440";
+    mode = "2560x1600";
+    scale = 1.25;
+  };
+
   builtinOutput = {
     criteria = monitors.builtin;
     status = "enable";
@@ -91,13 +99,7 @@ in
           name = "LG-and-CEX";
           outputs = [
             mainOutput
-            {
-              criteria = monitors.sub;
-              status = "enable";
-              position = "480,1440";
-              mode = "2560x1600";
-              scale = 1.25;
-            }
+            subOutput
           ];
           exec = "${moveWorkspacesCmd}";
         };
