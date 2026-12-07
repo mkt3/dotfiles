@@ -11,6 +11,10 @@ in
 {
   nix.gc = {
     automatic = true;
+    interval = {
+      Hour = 12;
+      Minute = 30;
+    };
     options = import ../../gc-options.nix;
   };
 

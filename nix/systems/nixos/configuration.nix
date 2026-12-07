@@ -72,7 +72,7 @@
     };
     gc = {
       automatic = true;
-      dates = "weekly";
+      dates = "daily";
       options = import ../../gc-options.nix;
     };
   };
