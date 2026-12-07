@@ -537,21 +537,13 @@ binds {
   //
   // For example, with 2 workspaces + 1 empty, indices 3, 4, 5 and so on
   // will all refer to the 3rd workspace.
-  Mod+m { focus-workspace "main"; }
-  Mod+Comma { focus-workspace "chat"; }
-  Mod+Period { focus-workspace "zotero"; }
-  Mod+Slash { focus-workspace "emacs"; }
-  Mod+Backslash { focus-workspace "tmp"; }
+@focusWorkspaceBinds@
   Mod+5 { focus-workspace 5; }
   Mod+6 { focus-workspace 6; }
   Mod+7 { focus-workspace 7; }
   Mod+8 { focus-workspace 8; }
   Mod+9 { focus-workspace 9; }
-  Mod+Shift+m { move-column-to-workspace "main"; }
-  Mod+Shift+Comma { move-column-to-workspace "chat"; }
-  Mod+Shift+Period { move-column-to-workspace "zotero"; }
-  Mod+Shift+Slash { move-column-to-workspace "emacs"; }
-  Mod+Shift+Backslash { move-column-to-workspace "tmp"; }
+@moveWorkspaceBinds@
   Mod+Shift+5 { move-column-to-workspace 5; }
   Mod+Shift+6 { move-column-to-workspace 6; }
   Mod+Shift+7 { move-column-to-workspace 7; }

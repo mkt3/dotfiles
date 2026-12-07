@@ -2761,10 +2761,9 @@ The default tab name uses the buffer name."
        (set-face-attribute 'gt-buffer-render-block-prefix-face nil :background "black")
        (let ((engines (list (gt-google-engine)
                             (gt-bing-engine))))
-         (when (my:password-store-available-p)
-           (let ((api-key (my:auth-source-api-key "deepl")))
-             (when api-key
-               (push (gt-deepl-engine :key api-key :pro nil) engines))))
+         (when-let* (((my:password-store-available-p))
+                     (api-key (my:auth-source-api-key "deepl")))
+           (push (gt-deepl-engine :key api-key :pro nil) engines))
          (setq gt-default-translator
                (gt-translator
                 :taker   (gt-taker :text 'word :pick 'paragraph)

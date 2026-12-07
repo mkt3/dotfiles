@@ -19,6 +19,17 @@ let
   ];
   afterNiriDropIns = map (name: "systemd/user/${name}.d/after-niri.conf") afterNiriServices;
 
+  workspaceKeys = [
+    { key = "m"; workspace = "main"; }
+    { key = "Comma"; workspace = "chat"; }
+    { key = "Period"; workspace = "zotero"; }
+    { key = "Slash"; workspace = "emacs"; }
+    { key = "Backslash"; workspace = "tmp"; }
+  ];
+  workspaceBinds = modifiers: action: lib.concatMapStringsSep "\n" (
+    { key, workspace }: "  ${modifiers}+${key} { ${action} ${builtins.toJSON workspace}; }"
+  ) workspaceKeys;
+
   mainOutput = {
     criteria = monitors.main;
     status = "enable";
@@ -68,7 +79,13 @@ in
   ];
 
   xdg.configFile = {
-    "niri/config.kdl".source = ./config.kdl;
+    "niri/config.kdl".text = builtins.replaceStrings
+      [ "@focusWorkspaceBinds@" "@moveWorkspaceBinds@" ]
+      [
+        (workspaceBinds "Mod" "focus-workspace")
+        (workspaceBinds "Mod+Shift" "move-column-to-workspace")
+      ]
+      (builtins.readFile ./config.kdl);
   }
   // lib.genAttrs afterNiriDropIns (_: {
     text = ''
