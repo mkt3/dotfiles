@@ -3,6 +3,7 @@
 set -euo pipefail
 
 NIX_FLAKE_DIR="${XDG_CONFIG_HOME}/nix"
+DEFAULT_NIXOS_HARDWARE_CONFIG="/etc/nixos/hardware-configuration.nix"
 
 use_synthetic_nixos_hardware() {
     export NIXOS_HARDWARE_CONFIG_OVERRIDE="${REPO_DIR}/scripts/nix/synthetic-hardware-configuration.nix"
@@ -113,7 +114,7 @@ pre_setup_nix() {
         Darwin) os_name="darwin" ;;
         NixOS)
             os_name="nixos"
-            hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-/etc/nixos/hardware-configuration.nix}"
+            hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-$DEFAULT_NIXOS_HARDWARE_CONFIG}"
             if [ ! -f "$hardware_config" ] || [ ! -r "$hardware_config" ]; then
                 error "NixOS hardware configuration missing or unreadable: $hardware_config"
             fi

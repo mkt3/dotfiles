@@ -8,23 +8,17 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/cache_profile.sh"
 
-tmp_dir=$(mktemp -d)
-tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
-pending_file=""
-cleanup() {
-    if [[ -n $pending_file ]]; then
-        rm -f -- "$pending_file"
-    fi
-    rm -rf -- "$tmp_dir"
-}
-trap cleanup EXIT
-
-output_file="${CACHE_TARGETS_OUTPUT:-${tmp_dir}/store-paths}"
+output_file="${CACHE_TARGETS_OUTPUT:-}"
 if [[ -d $output_file ]]; then
     printf 'Expected an output file, got a directory: %s\n' "$output_file" >&2
     exit 1
 fi
-pending_file=$(mktemp "${output_file}.XXXXXX")
+if [[ -n $output_file ]]; then
+    pending_file=$(mktemp -- "${output_file}.XXXXXX")
+else
+    pending_file=$(mktemp)
+fi
+trap 'rm -f -- "$pending_file"' EXIT
 
 printf 'Building cache target %s\n' "$HOSTNAME_ENV" >&2
 env \
@@ -42,5 +36,7 @@ fi
 
 printf 'Built cache target %s: %s\n' "$HOSTNAME_ENV" "$store_path" >&2
 
-mv -f -- "$pending_file" "$output_file"
-cat "$output_file"
+if [[ -n $output_file ]]; then
+    mv -f -- "$pending_file" "$output_file"
+fi
+cat -- "${output_file:-$pending_file}"
