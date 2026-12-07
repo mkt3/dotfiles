@@ -6,6 +6,7 @@
   isDarwin,
   isGUI,
   dotfilesPaths,
+  monospaceFont,
   ...
 }:
 let
@@ -158,6 +159,7 @@ in
     "emacs/paths.el".text = ''
       ;;; paths.el -*- lexical-binding: t; -*-
 
+      ${elispDefconst "my:monospace-font" monospaceFont}
       ${elispDefconst "my:ssh-hosts-command" (lib.getExe config.lib.sshConfig.hostsPackage)}
       ${elispDefconst "my:ssh-extra-config-file" config.lib.sshConfig.extraConfigFile}
       ${elispDefconst "my:d:data-dir" dotfilesPaths.dataDir}

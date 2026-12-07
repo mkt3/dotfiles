@@ -473,11 +473,10 @@
 ** Font
    #+begin_src emacs-lisp
      (when (display-graphic-p)
-       (let ((font-family "PlemolJP Console NF"))
-         (set-face-attribute 'default nil :family font-family :height 160)
-         (set-face-attribute 'fixed-pitch nil :family font-family)
-         (dolist (charset '(japanese-jisx0208 japanese-jisx0212 katakana-jisx0201))
-           (set-fontset-font t charset (font-spec :family font-family))))
+       (set-face-attribute 'default nil :family my:monospace-font :height 160)
+       (set-face-attribute 'fixed-pitch nil :family my:monospace-font)
+       (dolist (charset '(japanese-jisx0208 japanese-jisx0212 katakana-jisx0201))
+         (set-fontset-font t charset (font-spec :family my:monospace-font)))
 
        (set-fontset-font t 'symbol (font-spec :family "Hack Nerd Font") nil 'append)
        (set-fontset-font t 'unicode (font-spec :family "Hack Nerd Font") nil 'append)
@@ -796,7 +795,8 @@ The default tab name uses the buffer name."
          (add-to-list 'skk-extra-jisyo-file-list
                       (cons my:skk-shared-jisyo 'utf-8))
          (defconst my:skk-shared-jisyo-backup
-           (expand-file-name "SKK-JISYO.shared.BAK" skk-user-directory))
+           (expand-file-name (concat (file-name-nondirectory my:skk-shared-jisyo) ".BAK")
+                             skk-user-directory))
          (defun my:skk-update-shared-jisyo-on-registration (original word &optional purge)
            "Save words registered via the registration prompt to the shared dictionary."
            (if (and skk-jisyo-updated (not purge))

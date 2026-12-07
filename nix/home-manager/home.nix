@@ -36,6 +36,7 @@ let
 in
 {
   _module.args.cjkSansFont = "Noto Sans CJK JP";
+  _module.args.monospaceFont = "PlemolJP Console NF";
   _module.args.claudeConfigDir = "${config.xdg.configHome}/claude";
   _module.args.tmuxMainSessionName = "main_session";
   _module.args.dotfilesPaths = dotfilesPaths;

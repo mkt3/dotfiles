@@ -3,6 +3,7 @@
   pkgs,
   lib,
   isDarwin,
+  monospaceFont,
   ...
 }:
 let
@@ -22,7 +23,7 @@ let
   settings = {
     font = lib.generators.mkLuaInline ''
       wezterm.font_with_fallback {
-        { family = 'PlemolJP Console NF', assume_emoji_presentation = false },
+        { family = ${toLua monospaceFont}, assume_emoji_presentation = false },
         { family = 'Symbols Nerd Font Mono', assume_emoji_presentation = false },
         { family = 'Noto Emoji', assume_emoji_presentation = true },
       }
