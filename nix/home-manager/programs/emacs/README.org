@@ -1563,22 +1563,22 @@ The default tab name uses the buffer name."
              (read-only-mode 1)))
          (advice-add 'org-edit-src-exit :after #'my:enable-read-only)
 
+         (defun my:nov-link-parts (target)
+           "Return the path and optional search string from a nov link TARGET."
+           (if (string-match "::\\(.*\\)\\'" target)
+               (cons (substring-no-properties target 0 (match-beginning 0))
+                     (match-string 1 target))
+             (cons (substring-no-properties target) nil)))
+
          (defun my:org-link-make-string-for-buffer-normalize-nov
              (orig link &optional description interactive-p)
            "Make nov links follow `org-link-file-path-type'."
            (let ((case-fold-search nil)
                  (prefix "nov:"))
              (when (string-prefix-p prefix link)
-               (let* ((path-start (length prefix))
-                      (search (and (string-match "::\\(.*\\)\\'" link path-start)
-                                   (match-string 1 link)))
-                      (path
-                       (if search
-                           (substring-no-properties link path-start (match-beginning 0))
-                         (substring-no-properties link path-start)))
-                      (path (if (org-string-nw-p path) path (buffer-file-name)))
-                      (origpath path))
-                 (setq path (org-link--normalize-filename path org-link-file-path-type))
+               (pcase-let* ((`(,path . ,search) (my:nov-link-parts (substring link (length prefix))))
+                            (origpath (if (org-string-nw-p path) path (buffer-file-name)))
+                            (path (org-link--normalize-filename origpath org-link-file-path-type)))
                  (setq link (concat prefix path (and search (concat "::" search))))
                  (when (equal description origpath)
                    (setq description path)))))

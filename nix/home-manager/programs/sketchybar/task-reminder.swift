@@ -1,5 +1,12 @@
 import AppKit
 
+private func reviewMinuteDue(at now: Date, calendar: Calendar, lastReviewMinute: Date?) -> Date? {
+    guard calendar.component(.minute, from: now) == 59,
+          let minute = calendar.dateInterval(of: .minute, for: now)?.start,
+          lastReviewMinute != minute else { return nil }
+    return minute
+}
+
 final class Reminder: NSObject {
     private enum Prompt: Equatable {
         case missingTask
@@ -23,10 +30,7 @@ final class Reminder: NSObject {
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !task.isEmpty {
             showAfter = nil
-            let calendar = Calendar.current
-            if calendar.component(.minute, from: now) == 59,
-               let minute = calendar.dateInterval(of: .minute, for: now)?.start,
-               lastReviewMinute != minute {
+            if let minute = reviewMinuteDue(at: now, calendar: .current, lastReviewMinute: lastReviewMinute) {
                 lastReviewMinute = minute
                 show(.review(task))
             } else if visiblePrompt != .review(task) {
