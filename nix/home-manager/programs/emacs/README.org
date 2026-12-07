@@ -490,8 +490,8 @@
        (dolist (charset '(japanese-jisx0208 japanese-jisx0212 katakana-jisx0201))
          (set-fontset-font t charset (font-spec :family my:monospace-font)))
 
-       (set-fontset-font t 'symbol (font-spec :family "Hack Nerd Font") nil 'append)
-       (set-fontset-font t 'unicode (font-spec :family "Hack Nerd Font") nil 'append)
+       (dolist (charset '(symbol unicode))
+         (set-fontset-font t charset (font-spec :family "Hack Nerd Font") nil 'append))
 
        (with-eval-after-load 'org
          (dolist (face '(org-table org-block org-code))

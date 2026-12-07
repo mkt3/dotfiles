@@ -67,12 +67,9 @@ local function is_yazi_pane(pane)
 end
 
 local function paste_or_yazi_paste(window, pane)
-  if is_yazi_pane(pane) then
-    window:perform_action(act.SendKey { key = 'p', mods = 'CTRL' }, pane)
-    return
-  end
-
-  window:perform_action(act.PasteFrom 'Clipboard', pane)
+  local action = is_yazi_pane(pane) and act.SendKey { key = 'p', mods = 'CTRL' }
+    or act.PasteFrom 'Clipboard'
+  window:perform_action(action, pane)
 end
 
 local function parse_agent_notification(value)
