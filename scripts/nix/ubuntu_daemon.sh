@@ -4,6 +4,14 @@ ensure_trusted_users() {
     awk -v user="$1" -f "${REPO_DIR}/scripts/nix/ensure-trusted-users.awk"
 }
 
+restart_ubuntu_nix_daemon() {
+    if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files nix-daemon.service >/dev/null 2>&1; then
+        sudo systemctl restart nix-daemon.service || warning "Failed to restart nix-daemon.service. Restart it manually before running Nix commands with flake nixConfig."
+    else
+        warning "Restart the Nix daemon before running Nix commands with flake nixConfig."
+    fi
+}
+
 configure_ubuntu_nix_daemon_settings() (
     if [ "${DISTRO:-}" != "Ubuntu" ]; then
         return 0
@@ -32,9 +40,5 @@ configure_ubuntu_nix_daemon_settings() (
     sudo install -m 0644 "$tmp_file" "$nix_conf"
     info "Updated $nix_conf to trust the current user."
 
-    if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files nix-daemon.service >/dev/null 2>&1; then
-        sudo systemctl restart nix-daemon.service || warning "Failed to restart nix-daemon.service. Restart it manually before running Nix commands with flake nixConfig."
-    else
-        warning "Restart the Nix daemon before running Nix commands with flake nixConfig."
-    fi
+    restart_ubuntu_nix_daemon
 )
