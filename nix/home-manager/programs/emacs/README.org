@@ -169,14 +169,14 @@
 ** Key translation
    Translate the physical keys used by Keyball before command lookup.
    #+begin_src emacs-lisp
-     (dolist (mapping '(("<DEL>" . "C-h")
-                        ("<deletechar>" . "C-d")
-                        ("<right>" . "C-f")
-                        ("<left>" . "C-b")
-                        ("<up>" . "C-p")
-                        ("<down>" . "C-n")
-                        ))
-       (define-key key-translation-map (kbd (car mapping)) (kbd (cdr mapping))))
+     (pcase-dolist (`(,source . ,target)
+                    '(("<DEL>" . "C-h")
+                      ("<deletechar>" . "C-d")
+                      ("<right>" . "C-f")
+                      ("<left>" . "C-b")
+                      ("<up>" . "C-p")
+                      ("<down>" . "C-n")))
+       (define-key key-translation-map (kbd source) (kbd target)))
    #+end_src
 ** Scrolling
    #+begin_src emacs-lisp
@@ -579,16 +579,17 @@ Use LOCAL-HOST-LABEL for a local directory when it is non-nil."
              (format "%s@%s" name local-host-label))
             (t name))))
        :init
-       (dolist (binding '(("c" . tab-new)
-                          ("C-c" . tab-new)
-                          ("k" . tab-close)
-                          ("C-k" . tab-close)
-                          ("n" . tab-next)
-                          ("C-n" . tab-next)
-                          ("TAB" . tab-next)
-                          ("p" . tab-previous)
-                          ("C-p" . tab-previous)))
-         (keymap-set tab-prefix-map (car binding) (cdr binding)))
+       (pcase-dolist (`(,key . ,command)
+                      '(("c" . tab-new)
+                        ("C-c" . tab-new)
+                        ("k" . tab-close)
+                        ("C-k" . tab-close)
+                        ("n" . tab-next)
+                        ("C-n" . tab-next)
+                        ("TAB" . tab-next)
+                        ("p" . tab-previous)
+                        ("C-p" . tab-previous)))
+         (keymap-set tab-prefix-map key command))
        (dotimes (i 10)
          (let ((tab (if (zerop i) 10 i)))
            (keymap-set tab-prefix-map (number-to-string i)
@@ -1755,10 +1756,11 @@ The default tab name uses the buffer name."
          "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n"
          "Common metadata for new Org-roam notes.")
 
-       (defun my:org-roam-capture-template (key name path body)
-         "Build a plain capture template for NAME at PATH, with KEY and initial BODY."
+       (defun my:org-roam-capture-template (key name path &optional body)
+         "Build a plain capture template for NAME at PATH with KEY.
+BODY defaults to a single newline."
          `(,key ,name plain "%?"
-           :if-new (file+head ,path ,(concat my:org-roam-capture-header body))
+           :if-new (file+head ,path ,(concat my:org-roam-capture-header (or body "\n")))
            :immediate-finish t :unnarrowed t))
 
        (use-package org-roam
@@ -1812,10 +1814,10 @@ The default tab name uses the buffer name."
                                          "\n* External links\n\n* Tasks\n\n* Work log\n")
            (my:org-roam-capture-template "b" "book" "reference/book/${slug}.org"
                                          "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
-           (my:org-roam-capture-template "w" "web" "reference/web/${slug}.org" "\n")
-           (my:org-roam-capture-template "c" "config" "config/${slug}.org.gpg" "\n")
-           (my:org-roam-capture-template "r" "record" "record/${slug}.org.gpg" "\n")
-           (my:org-roam-capture-template "m" "memo" "memo/${slug}.org" "\n")))
+           (my:org-roam-capture-template "w" "web" "reference/web/${slug}.org")
+           (my:org-roam-capture-template "c" "config" "config/${slug}.org.gpg")
+           (my:org-roam-capture-template "r" "record" "record/${slug}.org.gpg")
+           (my:org-roam-capture-template "m" "memo" "memo/${slug}.org")))
          (org-roam-dailies-capture-templates
           '(("j" "journal" plain "%?"
              :jump-to-captured t
