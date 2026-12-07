@@ -155,5 +155,11 @@ let
   ubuntuHomeCheck = checkUniqueNames "ubuntu/nix+nix-hm" (
     (selectedCatalog "ubuntu" "nix").names ++ (selectedCatalog "ubuntu" "nix-hm").names
   );
+
+  masIdChecks = builtins.mapAttrs (
+    id: entries:
+    ensure (builtins.length entries == 1)
+      "duplicate Mac App Store ID ${id}: ${builtins.concatStringsSep ", " (map (entry: entry.name) entries)}"
+  ) (builtins.groupBy (entry: toString entry.id) (selectedCatalog "darwin" "mas").entries);
 in
-builtins.deepSeq [ groupChecks selectionChecks ubuntuHomeCheck ] "package catalog is valid\n"
+builtins.deepSeq [ groupChecks selectionChecks ubuntuHomeCheck masIdChecks ] "package catalog is valid\n"
