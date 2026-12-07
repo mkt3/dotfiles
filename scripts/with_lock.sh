@@ -9,10 +9,11 @@ fi
 
 lock_root="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}"
 lock_file="${lock_root}/mkt3-dotfiles-${UID:-$(id -u)}.flock"
+lock_conflict_status=75
 
 case "$(uname -s)" in
     Darwin) lock_command=(/usr/bin/lockf -s -t 0) ;;
-    Linux) lock_command=(flock -n -E 75) ;;
+    Linux) lock_command=(flock -n -E "$lock_conflict_status") ;;
     *)
         echo "Unsupported OS for the dotfiles lock." >&2
         exit 1
@@ -26,7 +27,7 @@ if "${lock_command[@]}" 9; then
     exec -- "$@"
 else
     status=$?
-    if [ "$status" -eq 75 ]; then
+    if [ "$status" -eq "$lock_conflict_status" ]; then
         echo "Another dotfiles operation is already running." >&2
         exit 1
     fi
