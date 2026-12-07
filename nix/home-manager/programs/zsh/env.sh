@@ -23,8 +23,7 @@ fi
 _dotfiles_nix_default_profile=/nix/var/nix/profiles/default
 _dotfiles_nix_bin_path="/run/current-system/sw/bin:${_dotfiles_nix_default_profile}/bin"
 if [ "$DISTRO" = "NixOS" ]; then
-    export PATH="${_dotfiles_nix_bin_path}:${PATH}"
-    export PATH="${XDG_STATE_HOME}/nix/profiles/profile/bin:/etc/profiles/per-user/${USER}/bin:/run/wrappers/bin:${PATH}"
+    export PATH="${XDG_STATE_HOME}/nix/profiles/profile/bin:/etc/profiles/per-user/${USER}/bin:/run/wrappers/bin:${_dotfiles_nix_bin_path}:${PATH}"
 elif [ "$DISTRO" = "Darwin" ]; then
     MAC_DEFAULT_PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
     export SHELL_SESSIONS_DISABLE=1

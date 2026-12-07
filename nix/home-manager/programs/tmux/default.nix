@@ -12,10 +12,13 @@ let
   resetAttributes = "nobold,noitalics,nounderscore";
   windowStatusFormat =
     fg: bg:
+    let
+      colors = "fg=${fg},bg=${bg}";
+    in
     "#[fg=${nord.background},bg=${bg},${resetAttributes}] "
-    + "#[fg=${fg},bg=${bg}]#I "
-    + "#[fg=${fg},bg=${bg},${resetAttributes}] "
-    + "#[fg=${fg},bg=${bg}]#W #{?window_zoomed_flag, ,} "
+    + "#[${colors}]#I "
+    + "#[${colors},${resetAttributes}] "
+    + "#[${colors}]#W #{?window_zoomed_flag, ,} "
     + "#[fg=${bg},bg=${nord.background},${resetAttributes}]";
   tmuxSession = pkgs.writeShellApplication {
     name = "tmux-session";
