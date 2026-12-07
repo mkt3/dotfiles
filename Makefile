@@ -10,6 +10,7 @@ ENV_FILE_TARGET := $(subst $(space),\ ,$(ENV_FILE))
 NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
 LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1
+CHECK_FLAKE_ENV := HOSTNAME_ENV=check-host DEV_ENV=y
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
 TAPLO_FMT = $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
 
@@ -104,11 +105,11 @@ check-workflow: ## Validate GitHub Actions workflows
 
 .PHONY: check-flake
 check-flake: ## Evaluate the current OS configuration
-	@HOSTNAME_ENV=check-host DEV_ENV=y /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
+	@$(CHECK_FLAKE_ENV) /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: check-nixos
 check-nixos: ## Evaluate the NixOS configuration
-	@HOSTNAME_ENV=check-host DEV_ENV=y GUI_ENV=y CHECK_DISTRO=NixOS NIX_PLATFORM_OVERRIDE=x86_64-linux /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
+	@$(CHECK_FLAKE_ENV) GUI_ENV=y CHECK_DISTRO=NixOS NIX_PLATFORM_OVERRIDE=x86_64-linux /usr/bin/env bash "$(REPO_DIR)/scripts/check_flake.sh"
 
 .PHONY: build-cache-targets
 build-cache-targets: ## Build the NixOS cache-warming profile

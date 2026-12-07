@@ -1,4 +1,14 @@
 --!strict
+local function workspace(name: string, displayName: string, monitor: "main" | "secondary", id: string)
+    return {
+        name = name,
+        displayName = displayName,
+        monitorAssignment = { type = monitor },
+        layoutType = "niri" :: "niri",
+        id = id,
+    }
+end
+
 local settings: OmniWMSettings = {
     appearance = { tabRailAppIcons = false },
     borders = {
@@ -498,41 +508,11 @@ local settings: OmniWMSettings = {
         },
     },
     workspaces = {
-        {
-            displayName = "main",
-            id = "AD36F001-C57E-41A5-AC1D-DF5249D007F0",
-            layoutType = "niri",
-            name = "1",
-            monitorAssignment = { type = "main" },
-        },
-        {
-            displayName = "chat",
-            id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
-            layoutType = "niri",
-            name = "2",
-            monitorAssignment = { type = "main" },
-        },
-        {
-            displayName = "zotero",
-            id = "BEB842B5-E894-4791-9FD1-397C3CDD3538",
-            layoutType = "niri",
-            name = "3",
-            monitorAssignment = { type = "main" },
-        },
-        {
-            displayName = "emacs",
-            id = "5953F2BF-A378-4266-91B2-287174C4FA4D",
-            layoutType = "niri",
-            name = "6",
-            monitorAssignment = { type = "secondary" },
-        },
-        {
-            displayName = "tmp",
-            id = "BA17297A-A4FA-41E8-AB84-D6927C6DC512",
-            layoutType = "niri",
-            name = "7",
-            monitorAssignment = { type = "secondary" },
-        },
+        workspace("1", "main", "main", "AD36F001-C57E-41A5-AC1D-DF5249D007F0"),
+        workspace("2", "chat", "main", "454CECD4-5E9D-4ED1-95D7-979D48817F5F"),
+        workspace("3", "zotero", "main", "BEB842B5-E894-4791-9FD1-397C3CDD3538"),
+        workspace("6", "emacs", "secondary", "5953F2BF-A378-4266-91B2-287174C4FA4D"),
+        workspace("7", "tmp", "secondary", "BA17297A-A4FA-41E8-AB84-D6927C6DC512"),
     },
 }
 return settings
