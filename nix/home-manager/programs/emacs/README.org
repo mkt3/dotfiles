@@ -188,9 +188,8 @@
      (pixel-scroll-precision-mode 1)
    #+end_src
 ** Symbolic links
-   Follow symbolic links without prompting while retaining the symbolic path as the visited file name.
+   Early initialization sets =vc-follow-symlinks= in =early-init.el= for version-controlled files.
    #+begin_src emacs-lisp
-     (use-package vc-hooks :custom (vc-follow-symlinks t))
      (setopt find-file-visit-truename nil)
    #+end_src
 ** Indentation
@@ -384,20 +383,24 @@
        "Return non-nil when the configured password store directory exists."
        (and my:d:password-store (file-directory-p my:d:password-store)))
 
+     (defun my:plstore-file ()
+       "Return the plstore file in the configured password store."
+       (expand-file-name "plstore.plist" my:d:password-store))
+
      (use-package plstore
        :if (my:password-store-available-p)
        :mode (("\\.plist\\'" . plstore-mode))
        :custom
        (plstore-encrypt-to my:gpg-key-id)
        :config
-       (setq my:plstore (plstore-open (expand-file-name "plstore.plist" my:d:password-store))))
+       (setq my:plstore (plstore-open (my:plstore-file))))
 
      (use-package auth-source
        :if (my:password-store-available-p)
        :custom
        (auth-source-gpg-encrypt-to my:gpg-key-id)
        :config
-       (add-to-list 'auth-sources (expand-file-name "plstore.plist" my:d:password-store)))
+       (add-to-list 'auth-sources (my:plstore-file)))
 
      (defun my:auth-source-api-key (app)
        "Return the API key stored for APP, or nil when none is available."
