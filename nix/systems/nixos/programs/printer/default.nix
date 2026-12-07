@@ -17,12 +17,8 @@
     ];
   };
 
-  hardware = {
-    sane = {
-      enable = true;
-      brscan5 = {
-        enable = true;
-      };
-    };
+  hardware.sane = {
+    enable = true;
+    brscan5.enable = true;
   };
 }

@@ -53,21 +53,21 @@ emit() {
   if [ -n "${TMUX:-}" ]; then
     # The trailing backslash is part of the tmux passthrough terminator.
     # shellcheck disable=SC1003
-    printf '\033Ptmux;\033%s\033\\' "$osc"
+    printf '\033Ptmux;\033%s\033\\' "$1"
   else
-    printf '%s' "$osc"
+    printf '%s' "$1"
   fi
 }
 
 # Hooks may run with a private PTY or without a controlling terminal.
 # Prefer the originating tmux pane over the hook process's /dev/tty.
-if [ -w "$pane_tty" ] && (emit > "$pane_tty") 2>/dev/null; then
+if [ -w "$pane_tty" ] && (emit "$osc" > "$pane_tty") 2>/dev/null; then
   exit 0
 fi
 
 # A writable /dev/tty node doesn't guarantee that it can be opened.
-if (emit > /dev/tty) 2>/dev/null; then
+if (emit "$osc" > /dev/tty) 2>/dev/null; then
   exit 0
 fi
 
-emit
+emit "$osc"
