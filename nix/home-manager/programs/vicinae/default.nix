@@ -67,7 +67,7 @@ let
       };
     } // lib.optionalAttrs isDarwin {
       scripts.preferences.customDirs = [
-        "${dotfilesPaths.dataDir}/personal_config/wireguard"
+        "${dotfilesPaths.personalConfigDir}/wireguard"
       ];
     };
   };

@@ -96,7 +96,7 @@ check-catalog: ## Validate the package catalog
 
 .PHONY: check-shell
 check-shell: ## Run ShellCheck on all shell scripts
-	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command bash -o pipefail -c 'rg --files -0 -g "*.sh" -g sketchybarrc -g pre-commit "$$1" | xargs -0 shellcheck' bash "$(REPO_DIR)"
+	@$(CHECK_NIX_SHELL) ripgrep shellcheck --command bash "$(REPO_DIR)/scripts/check_shell.sh" "$(REPO_DIR)"
 
 .PHONY: check-workflow
 check-workflow: ## Validate GitHub Actions workflows
