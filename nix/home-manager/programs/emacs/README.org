@@ -1966,14 +1966,13 @@ The default tab name uses the buffer name."
 
          (defun my:org-roam-get-task-files ()
            "Return note files containing `my:roam-task-tag'."
-           (seq-uniq
-            (mapcar 'car
-                    (org-roam-db-query
-                     [:select [nodes:file]
-                              :from tags
-                              :left-join nodes
-                              :on (= tags:node-id nodes:id)
-                              :where (= tag $s1)] my:roam-task-tag))))
+           (mapcar #'car
+                   (org-roam-db-query
+                    [:select :distinct [nodes:file]
+                             :from tags
+                             :left-join nodes
+                             :on (= tags:node-id nodes:id)
+                             :where (= tag $s1)] my:roam-task-tag)))
 
          (defun my:org-agenda-update-files (&rest _)
            "Update the value of `org-agenda-files' and `my:refile-targets'."
@@ -2017,8 +2016,9 @@ The default tab name uses the buffer name."
              (user-error "Paper note template is not readable: %s" my:f:paper-note-template))
            (require 'org-id)
            (let* ((system-time-locale "C")
-                  (created (format-time-string "[%Y-%m-%d %a %H:%M]"))
-                  (scheduled (format-time-string "<%Y-%m-%d %a>"))
+                  (now (current-time))
+                  (created (format-time-string "[%Y-%m-%d %a %H:%M]" now))
+                  (scheduled (format-time-string "<%Y-%m-%d %a>" now))
                   (content (with-temp-buffer
                              (insert-file-contents my:f:paper-note-template)
                              (buffer-string)))
