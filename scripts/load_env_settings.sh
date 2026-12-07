@@ -3,7 +3,7 @@
 set -euo pipefail
 
 env_settings_error() {
-    printf 'Invalid environment settings in %s: %s\n' "$env_file" "$1" >&2
+    printf 'Invalid environment settings in %s: %s\n' "$1" "$2" >&2
     return 1
 }
 
@@ -18,29 +18,31 @@ load_env_settings() {
     unset "${required_settings[@]}"
 
     if [[ ! -f "$env_file" ]]; then
-        env_settings_error "file not found"
+        env_settings_error "$env_file" "file not found"
     fi
     chmod 600 "$env_file"
 
+    # env_settings_error uses the file path only in its diagnostic.
+    # shellcheck disable=SC2094
     while IFS= read -r line || [[ -n "$line" ]]; do
         line=${line%$'\r'}
         case "$line" in
             ""|'#'*) continue ;;
             HOSTNAME_ENV=*|DEV_ENV=*|GUI_ENV=*)
                 setting_name=${line%%=*}
-                [[ -z "${!setting_name+x}" ]] || env_settings_error "$setting_name is duplicated"
+                [[ -z "${!setting_name+x}" ]] || env_settings_error "$env_file" "$setting_name is duplicated"
                 printf -v "$setting_name" '%s' "${line#*=}"
                 ;;
-            *) env_settings_error "unknown or malformed entry: ${line}" ;;
+            *) env_settings_error "$env_file" "unknown or malformed entry: ${line}" ;;
         esac
     done < "$env_file"
 
     for setting_name in "${required_settings[@]}"; do
-        [[ -n "${!setting_name+x}" ]] || env_settings_error "$setting_name is missing"
+        [[ -n "${!setting_name+x}" ]] || env_settings_error "$env_file" "$setting_name is missing"
     done
-    is_valid_hostname "$HOSTNAME_ENV" || env_settings_error "HOSTNAME_ENV contains unsupported characters"
+    is_valid_hostname "$HOSTNAME_ENV" || env_settings_error "$env_file" "HOSTNAME_ENV contains unsupported characters"
     for setting_name in DEV_ENV GUI_ENV; do
-        [[ "${!setting_name}" == y || "${!setting_name}" == n ]] || env_settings_error "$setting_name must be y or n"
+        [[ "${!setting_name}" == y || "${!setting_name}" == n ]] || env_settings_error "$env_file" "$setting_name must be y or n"
     done
 
     export "${required_settings[@]}"

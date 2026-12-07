@@ -5,11 +5,16 @@
 }:
 runCommand "immurok-system-integration-${immurok.version}" { } ''
   mkdir -p "$out/lib/systemd/"{system,user}
-  substitute ${packaging}/immurok-daemon.service "$out/lib/systemd/system/immurok-daemon.service" \
-    --replace-fail /usr/bin/immurok-daemon ${immurok}/bin/immurok-daemon
+  install_unit() {
+    local name=$1 scope=$2
+    shift 2
+    substitute "${packaging}/$name.service" "$out/lib/systemd/$scope/$name.service" \
+      --replace-fail "/usr/bin/$name" "${immurok}/bin/$name" "$@"
+  }
+
+  install_unit immurok-daemon system
   # default.target starts this agent and must be able to finish its own transaction.
-  substitute ${packaging}/immurok-session-agent.service "$out/lib/systemd/user/immurok-session-agent.service" \
-    --replace-fail /usr/bin/immurok-session-agent ${immurok}/bin/immurok-session-agent \
+  install_unit immurok-session-agent user \
     --replace-fail 'After=default.target' ""
   install -Dm644 ${packaging}/dbus/immurok.conf "$out/share/dbus-1/system.d/immurok.conf"
 ''
