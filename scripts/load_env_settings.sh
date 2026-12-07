@@ -7,7 +7,8 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 . "${script_dir}/env_settings.sh"
 
 env_file=$(env_settings_file)
-unset HOSTNAME_ENV DEV_ENV GUI_ENV
+required_settings=(HOSTNAME_ENV DEV_ENV GUI_ENV)
+unset "${required_settings[@]}"
 
 fail() {
     printf 'Invalid environment settings in %s: %s\n' "$env_file" "$1" >&2
@@ -32,11 +33,12 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     esac
 done < "$env_file"
 
-for setting_name in HOSTNAME_ENV DEV_ENV GUI_ENV; do
+for setting_name in "${required_settings[@]}"; do
     [[ -n "${!setting_name+x}" ]] || fail "$setting_name is missing"
 done
 is_valid_hostname "$HOSTNAME_ENV" || fail "HOSTNAME_ENV contains unsupported characters"
 [[ "$DEV_ENV" == y || "$DEV_ENV" == n ]] || fail "DEV_ENV must be y or n"
 [[ "$GUI_ENV" == y || "$GUI_ENV" == n ]] || fail "GUI_ENV must be y or n"
 
-export HOSTNAME_ENV DEV_ENV GUI_ENV
+export "${required_settings[@]}"
+unset required_settings
