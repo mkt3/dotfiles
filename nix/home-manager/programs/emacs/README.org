@@ -674,10 +674,8 @@ The default tab name uses the buffer name."
        ;;                     :weight 'bold)
        ;; (set-face-attribute 'whitespace-empty nil
        ;;                     :background "Black")
-       (advice-add 'org-edit-src-save :before
-                   #'my:whitespace-cleanup-before-org-src-command)
-       (advice-add 'org-edit-src-exit :before
-                   #'my:whitespace-cleanup-before-org-src-command)
+       (dolist (command '(org-edit-src-save org-edit-src-exit))
+         (advice-add command :before #'my:whitespace-cleanup-before-org-src-command))
        :hook (org-src-mode-hook . whitespace-turn-on))
    #+end_src
 ** Goggles
@@ -1421,8 +1419,7 @@ The default tab name uses the buffer name."
      #+begin_src emacs-lisp
        (use-package js
          :ensure nil
-         :mode (("\\.js\\'" . js-ts-mode)
-                ("\\.jsx\\'" . js-ts-mode))
+         :mode ("\\.jsx?\\'" . js-ts-mode)
          :custom
          (js-indent-level 2)
          :hook (js-ts-mode-hook . eglot-ensure))
