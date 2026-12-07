@@ -26,7 +26,7 @@ let
       pkgs.ghq
       pkgs.coreutils
     ];
-    text = builtins.readFile ./tmux-session.sh;
+    text = builtins.readFile ../fzf/exit-code.sh + builtins.readFile ./tmux-session.sh;
   };
   tmuxNavi = pkgs.writeShellApplication {
     name = "tmux-navi";

@@ -80,13 +80,7 @@ find_or_create_session() {
 }
 
 candidates=$(list_candidates)
-selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 <<< "$candidates") || {
-    status=$?
-    case $status in
-        1|130) exit 0 ;;
-        *) exit "$status" ;;
-    esac
-}
+selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 <<< "$candidates") || exit "$(fzf_exit_code "$?")"
 [[ -n $selected ]] || exit 0
 
 id=$(find_or_create_session "$selected") || exit $?

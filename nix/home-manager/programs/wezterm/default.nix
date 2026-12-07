@@ -17,7 +17,7 @@ let
       config.lib.sshConfig.hostsPackage
       config.programs.fzf.package
     ] ++ lib.optional (!isDarwin) pkgs.openssh;
-    text = builtins.readFile ./ssh.sh;
+    text = builtins.readFile ../fzf/exit-code.sh + builtins.readFile ./ssh.sh;
   };
   settings = {
     font = lib.generators.mkLuaInline ''

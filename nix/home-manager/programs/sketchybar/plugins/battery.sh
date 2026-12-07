@@ -7,17 +7,13 @@ if [ -z "$percentage" ]; then
   exit 0
 fi
 
-case "$battery_status" in
+case "$battery_status:$percentage" in
   *"AC Power"*) icon="" ;;
-  *)
-    case "$percentage" in
-      9[0-9]|100) icon="" ;;
-      [6-8][0-9]) icon="" ;;
-      [3-5][0-9]) icon="" ;;
-      [1-2][0-9]) icon="" ;;
-      *) icon="" ;;
-    esac
-    ;;
+  *:9[0-9]|*:100) icon="" ;;
+  *:[6-8][0-9]) icon="" ;;
+  *:[3-5][0-9]) icon="" ;;
+  *:[1-2][0-9]) icon="" ;;
+  *) icon="" ;;
 esac
 
 sketchybar --set "$NAME" icon="$icon" label="$percentage%"
