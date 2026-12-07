@@ -1851,6 +1851,25 @@ The default tab name uses the buffer name."
                                     "#+title: %<%Y-%m>"
                                     ("%<%Y-%m-%d %a>")))))
          :config
+         (defun my:org-ensure-clock-summary-heading ()
+           "Find or create a direct Clock summary child and return its position."
+           (save-excursion
+             (let ((level (1+ (org-outline-level)))
+                   (end (save-excursion (org-end-of-subtree t t)))
+                   found)
+               (save-excursion
+                 (forward-line 1)
+                 (while (and (not found) (re-search-forward org-heading-regexp end t))
+                   (when (and (= (org-outline-level) level)
+                              (string= (org-get-heading t t t t) "Clock summary"))
+                     (setq found (line-beginning-position)))))
+               (or found
+                   (progn
+                     (org-end-of-meta-data t)
+                     (unless (bolp) (insert "\n"))
+                     (prog1 (point)
+                       (insert (make-string level ?*) " Clock summary\n")))))))
+
          (defun my:org-roam-dailies-capture-today ()
            "Visit today's daily note and add its clocktable once."
            (interactive)
@@ -1860,29 +1879,7 @@ The default tab name uses the buffer name."
                (org-back-to-heading t)
                (while (> (org-outline-level) 1)
                  (org-up-heading-safe))
-               (let* ((summary-level (1+ (org-outline-level)))
-                      (subtree-end
-                       (copy-marker (save-excursion (org-end-of-subtree t t))))
-                      summary-position)
-                 (save-excursion
-                   (forward-line 1)
-                   (while (and (not summary-position)
-                               (re-search-forward org-heading-regexp subtree-end t))
-                     (let ((heading-position (line-beginning-position)))
-                       (save-excursion
-                         (goto-char heading-position)
-                         (when (and (= (org-outline-level) summary-level)
-                                    (string= (org-get-heading t t t t) "Clock summary"))
-                           (setq summary-position heading-position))))))
-                 (unless summary-position
-                   (org-back-to-heading t)
-                   (org-end-of-meta-data t)
-                   (unless (bolp) (insert "\n"))
-                   (setq summary-position (point))
-                   (insert (format "%s Clock summary\n"
-                                   (make-string summary-level ?*))))
-                 (set-marker subtree-end nil)
-               (goto-char summary-position)
+               (goto-char (my:org-ensure-clock-summary-heading))
                (let ((summary-end (copy-marker (org-entry-end-position))))
                  (unless (re-search-forward
                           (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s[ \t]"
@@ -1894,7 +1891,7 @@ The default tab name uses the buffer name."
                    (insert
                     (format "#+BEGIN: clocktable :scope my:org-clock-report-files :block %s :maxlevel 3 :fileskip0 t\n#+END:\n"
                             date)))
-                 (set-marker summary-end nil))))
+                 (set-marker summary-end nil)))
              (save-buffer)
              (goto-char (point-max))))
 
