@@ -62,8 +62,13 @@ if ! jq -e -s --arg prefix "$workspace_prefix" -f "$SCRIPT_DIR/workspaces.jq" "$
 fi
 
 # Use the running bar as the inventory so a retry can recover from partial updates.
+workspace_args=(
+  --arg prefix "$workspace_prefix"
+  --arg separatorItem "$WORKSPACE_SEPARATOR"
+  --slurpfile next "$next_file"
+)
 if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
-   ! jq -s -r --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" \
+   ! jq -s -r "${workspace_args[@]}" \
      -f "$SCRIPT_DIR/obsolete-workspaces.jq" "$tmp_dir/bar.json" >"$tmp_dir/remove" 2>>"$LOG_FILE"; then
   debug "refresh skipped: could not read the SketchyBar item inventory"
   exit 1
@@ -104,7 +109,7 @@ done <"$tmp_dir/items"
 # The query at the end confirms that SketchyBar received the update batch.
 commands+=(--query bar)
 if ! sketchybar "${commands[@]}" >"$tmp_dir/applied.json" 2>>"$LOG_FILE" ||
-   ! jq -e -s --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" \
+   ! jq -e -s "${workspace_args[@]}" \
      -f "$SCRIPT_DIR/verify-workspaces.jq" "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
   debug "refresh failed: SketchyBar did not apply the workspace update"
   exit 1
