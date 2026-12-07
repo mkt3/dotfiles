@@ -1,7 +1,7 @@
 {
   pkgs,
   lib,
-  catalogFile ? ./packages.toml,
+  catalogFile ? null,
   programsDir,
   os,
   isDev,
@@ -11,15 +11,10 @@
 let
   entriesForMethod =
     method:
-    (import ./package-catalog.nix {
-      inherit
-        catalogFile
-        os
-        isDev
-        isGUI
-        method
-        ;
-    }).entries;
+    (import ./package-catalog.nix (
+      { inherit os isDev isGUI method; }
+      // lib.optionalAttrs (catalogFile != null) { inherit catalogFile; }
+    )).entries;
   classified = import ./classify-nix-entries.nix {
     inherit programsDir;
     entries = lib.concatMap entriesForMethod methods;

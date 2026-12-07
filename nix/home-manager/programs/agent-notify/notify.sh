@@ -12,10 +12,9 @@ context="host=${host}"
 
 tmux_display() {
   if [ -n "${TMUX_PANE:-}" ]; then
-    tmux display-message -p -t "$TMUX_PANE" "$1"
-  else
-    tmux display-message -p "$1"
+    set -- -t "$TMUX_PANE" "$@"
   fi
+  tmux display-message -p "$@"
 }
 
 pane_tty=""
