@@ -15,7 +15,11 @@ active_vpn_profile() {
 
   for iface in "${interfaces[@]}"; do
     ifconfig "$iface" 2>/dev/null
-  done | awk '
+  done | match_vpn_profile "${configs[@]}"
+}
+
+match_vpn_profile() {
+  awk '
     FILENAME == "-" {
       if ($1 == "inet" || $1 == "inet6") {
         sub(/%.*/, "", $2)
@@ -39,7 +43,7 @@ active_vpn_profile() {
       sub(/\.conf$/, "", profile)
       print profile
     }
-  ' - "${configs[@]}"
+  ' - "$@"
 }
 
 VPN=$(active_vpn_profile)

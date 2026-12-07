@@ -30,7 +30,7 @@ let macSKKSourceIDs = Set(["ascii", "hiragana", "katakana", "hankaku", "eisu"].m
     "net.mtgto.inputmethod.macSKK." + $0
 })
 
-func activeApplication() -> String? {
+func visibleVicinaePanelBundleID() -> String? {
     // Vicinae opens a panel without activating its application on macOS.
     var bundleIDByPID: [pid_t: String] = [:]
     for bundleID in vicinaeApps {
@@ -53,7 +53,11 @@ func activeApplication() -> String? {
             return bundleID
         }
     }
-    return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+    return nil
+}
+
+func activeApplication() -> String? {
+    return visibleVicinaePanelBundleID() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
 }
 
 func currentInputSourceID() -> String? {
