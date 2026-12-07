@@ -40,12 +40,12 @@ debug() {
   fi
 }
 
-if ! command -v omniwmctl >/dev/null 2>&1 || \
-   ! command -v sketchybar >/dev/null 2>&1 || \
-   ! command -v jq >/dev/null 2>&1; then
-  debug "refresh skipped: omniwmctl, sketchybar, or jq is unavailable"
-  exit 0
-fi
+for dependency in omniwmctl sketchybar jq; do
+  if ! command -v "$dependency" >/dev/null 2>&1; then
+    debug "refresh skipped: $dependency is unavailable"
+    exit 0
+  fi
+done
 
 tmp_dir="$(mktemp -d "$STATE_DIR/refresh.XXXXXX")" || exit 1
 raw_file="$tmp_dir/query.json"

@@ -1,20 +1,17 @@
-def managed_notification($notification):
+def managed_notification:
   .command as $command
   | .type == "command" and ($command | type == "string")
-    and (
-      any($notification.legacyCommands[]; . == $command)
-      or ($command | endswith($static.notificationMarker))
-    );
+    and ($command | endswith($static.notificationMarker));
 
 def replace_notification($notification):
   map(
-    if any(.hooks[]?; managed_notification($notification)) then
-      .hooks |= map(select(managed_notification($notification) | not))
+    if any(.hooks[]?; managed_notification) then
+      .hooks |= map(select(managed_notification | not))
       | select(.hooks | length > 0)
     else
       .
     end
-  ) + [$notification.group];
+  ) + [$notification];
 
 $dynamic
 | .env += $static.env
