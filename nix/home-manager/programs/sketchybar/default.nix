@@ -18,9 +18,14 @@ let
   '';
   omniwmLogFile = "${config.home.homeDirectory}/Library/Logs/sketchybar-omniwm.log";
   omniwmRefreshEvent = "omniwm_refresh";
+  omniwmPathPrefix = "/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin";
   pluginReplacements = {
+    "omniwm/click.sh".PATH_PREFIX = omniwmPathPrefix;
     "omniwm/state.sh".REFRESH_EVENT = lib.escapeShellArg omniwmRefreshEvent;
-    "omniwm/refresh.sh".LOG_FILE = lib.escapeShellArg omniwmLogFile;
+    "omniwm/refresh.sh" = {
+      PATH_PREFIX = omniwmPathPrefix;
+      LOG_FILE = lib.escapeShellArg omniwmLogFile;
+    };
     "network.sh" = {
       # sudoers matches this profile path.
       WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;

@@ -2,7 +2,7 @@
 
 set -u
 
-export PATH="/etc/profiles/per-user/${USER}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+export PATH="@PATH_PREFIX@:${PATH:-}"
 
 # shellcheck source=/dev/null
 source "$(dirname "$0")/state.sh" || exit 1

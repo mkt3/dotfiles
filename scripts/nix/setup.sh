@@ -65,6 +65,7 @@ sync_flake_sources() (
     done
     rm -f "${nix_main_flake_dir}/flake_template.nix"
     cp -f "${REPO_DIR}/packages.toml" "$nix_main_flake_dir/packages.toml"
+    mv -f "$nix_main_flake_dir/flake.source.nix" "$nix_main_flake_dir/flake.nix"
 )
 
 sync_flake_lock_to_repo() {
@@ -102,8 +103,6 @@ write_host_json() (
 pre_setup_nix() {
     info "Preparing Nix configuration"
 
-    local nix_source_flake="${NIX_FLAKE_DIR}/flake.source.nix"
-    local nix_main_flake="${NIX_FLAKE_DIR}/flake.nix"
     local host_json="${NIX_FLAKE_DIR}/host.json"
     local hardware_config=""
     local nix_platform=""
@@ -123,7 +122,6 @@ pre_setup_nix() {
     esac
 
     sync_flake_sources "${REPO_DIR}/nix" "$NIX_FLAKE_DIR"
-    mv -f "$nix_source_flake" "$nix_main_flake"
     if [ -n "$hardware_config" ]; then
         cp -f "$hardware_config" "${NIX_FLAKE_DIR}/systems/nixos/hardware-configuration.nix"
     fi

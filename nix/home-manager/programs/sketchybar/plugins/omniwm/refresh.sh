@@ -2,7 +2,7 @@
 
 set -uo pipefail
 
-export PATH="/etc/profiles/per-user/${USER}/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:${PATH:-}"
+export PATH="@PATH_PREFIX@:${PATH:-}"
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/sketchybar"
 # shellcheck source=/dev/null
