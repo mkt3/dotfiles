@@ -9,7 +9,8 @@ space := $(empty) $(empty)
 ENV_FILE_TARGET := $(subst $(space),\ ,$(ENV_FILE))
 NIX_CMD := nix
 WITH_ENV = /usr/bin/env bash -c '. "$$REPO_DIR/scripts/load_env_settings.sh"; exec "$$@"' bash
-LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) --no-print-directory -j1
+RECURSIVE_MAKE_FLAGS := --no-print-directory -j1
+LOCKED_MAKE = /usr/bin/env bash "$(REPO_DIR)/scripts/with_lock.sh" $(MAKE) $(RECURSIVE_MAKE_FLAGS)
 CHECK_FLAKE_ENV := HOSTNAME_ENV=check-host DEV_ENV=y
 CHECK_NIX_SHELL = $(NIX_CMD) shell --file "$(REPO_DIR)/nix/check-packages.nix"
 TAPLO_FMT = $(CHECK_NIX_SHELL) taplo --command taplo fmt --config "$(REPO_DIR)/taplo.toml" "$(TOML_FILE)"
@@ -73,12 +74,12 @@ upgrade: ## Update and then apply configuration
 
 .PHONY: _upgrade
 _upgrade: update_repository
-	@$(MAKE) --no-print-directory -j1 _upgrade_after_pull
+	@$(MAKE) $(RECURSIVE_MAKE_FLAGS) _upgrade_after_pull
 
 .PHONY: _apply _upgrade_after_pull
 _upgrade_after_pull: upgrade_steps = upgrade-nix
 _apply _upgrade_after_pull: create_env_file
-	@$(WITH_ENV) $(MAKE) --no-print-directory -j1 $(upgrade_steps) install_essential_packages _install_packages install_git_hooks
+	@$(WITH_ENV) $(MAKE) $(RECURSIVE_MAKE_FLAGS) $(upgrade_steps) install_essential_packages _install_packages install_git_hooks
 
 .PHONY: reset-env
 reset-env: ## Remove saved host, development, and GUI choices

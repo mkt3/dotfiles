@@ -14,6 +14,10 @@ def request(message):
     return reply["Ok"]
 
 
+def query(name):
+    return request(name)[name]
+
+
 def send_action(name, **params):
     request({"Action": {name: params}})
 
@@ -35,14 +39,14 @@ def destination_for_window(workspace_id, current_id, stash_id):
 
 def toggle():
     windows = [
-        win for win in request("Windows")["Windows"]
+        win for win in query("Windows")
         if win["app_id"] == "dev.noctalia.luciole"
     ]
     if not windows:
         send_action("Spawn", command=["luciole"])
         return
 
-    workspaces = request("Workspaces")["Workspaces"]
+    workspaces = query("Workspaces")
     current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
     stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
     window = select_window(windows, current_id, stash_id)
