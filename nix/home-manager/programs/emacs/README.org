@@ -80,6 +80,11 @@
       (set variable nil)
       (funcall callback))
 
+    (defun my:schedule-one-shot-timer (variable scheduler delay callback)
+      "Use SCHEDULER to replace the timer in VARIABLE and call CALLBACK after DELAY."
+      (my:replace-timer
+       variable (funcall scheduler delay nil #'my:run-timer-callback variable callback)))
+
     (defconst my:d:emacs-cache
       (expand-file-name "emacs/" (xdg-cache-home))
       "Directory for disposable Emacs data.")
@@ -1481,16 +1486,12 @@ The default tab name uses the buffer name."
 
          (defun my:org-clipboard-image-filename (directory)
            "Return an unused timestamped PNG filename in DIRECTORY."
-           (let* ((timestamp (format-time-string "%Y%m%d_%H%M%S"))
+           (let* ((base (expand-file-name (format-time-string "%Y%m%d_%H%M%S") directory))
                   (suffix 0)
-                  (filename
-                   (expand-file-name (concat timestamp ".png") directory)))
+                  (filename (concat base ".png")))
              (while (file-exists-p filename)
                (setq suffix (1+ suffix)
-                     filename
-                     (expand-file-name
-                      (format "%s_%d.png" timestamp suffix)
-                      directory)))
+                     filename (format "%s_%d.png" base suffix)))
              filename))
 
          (defun my:org-insert-clipboard-image ()
@@ -2685,10 +2686,8 @@ The default tab name uses the buffer name."
 
        (defun my:schedule-atomic-chrome-server-start ()
          "Start the Atomic Chrome server after 60 seconds of idle time."
-         (my:replace-timer
-          'my:atomic-chrome-start-timer
-          (run-with-idle-timer 60 nil #'my:run-timer-callback
-                               'my:atomic-chrome-start-timer #'atomic-chrome-start-server)))
+         (my:schedule-one-shot-timer
+          'my:atomic-chrome-start-timer #'run-with-idle-timer 60 #'atomic-chrome-start-server))
        :custom
        (atomic-chrome-extension-type-list '(atomic-chrome))
        (atomic-chrome-url-major-mode-alist
@@ -2723,10 +2722,8 @@ The default tab name uses the buffer name."
 
        (defun my:schedule-prodigy-mail-services ()
          "Start the Prodigy mail services 60 seconds after startup."
-         (my:replace-timer
-          'my:prodigy-mail-start-timer
-          (run-at-time 60 nil #'my:run-timer-callback
-                       'my:prodigy-mail-start-timer #'my:start-prodigy-mail-services)))
+         (my:schedule-one-shot-timer
+          'my:prodigy-mail-start-timer #'run-at-time 60 #'my:start-prodigy-mail-services))
        :config
        (add-to-list 'consult-buffer-filter "\\`\\*prodigy-.*\\*\\'")
        (load my:f:prodigy-mail-config)
