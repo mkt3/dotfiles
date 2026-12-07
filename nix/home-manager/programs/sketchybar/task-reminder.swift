@@ -1,47 +1,73 @@
 import AppKit
 
 final class Reminder: NSObject {
+    private enum Prompt: Equatable {
+        case missingTask
+        case review(String)
+    }
+
     private let snoozeMinutes = 5
     private let taskFile: URL
     private var windows: [NSPanel] = []
     private var showAfter: Date?
+    private var visiblePrompt: Prompt?
+    private var lastReviewMinute: Date?
 
     init(taskFile: URL) {
         self.taskFile = taskFile
     }
 
     @objc func refresh() {
-        let task = try? String(contentsOf: taskFile, encoding: .utf8)
-        if let task = task, !task.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        let now = Date()
+        let task = (try? String(contentsOf: taskFile, encoding: .utf8))?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !task.isEmpty {
             showAfter = nil
-            hide()
+            let calendar = Calendar.current
+            if calendar.component(.minute, from: now) == 59,
+               let minute = calendar.dateInterval(of: .minute, for: now)?.start,
+               lastReviewMinute != minute {
+                lastReviewMinute = minute
+                show(.review(task))
+            } else if visiblePrompt != .review(task) {
+                hide()
+            }
             return
         }
 
+        if case .review = visiblePrompt { hide() }
         // Switching Org clocks briefly clears the status file.
         guard let deadline = showAfter else {
-            showAfter = Date().addingTimeInterval(3)
+            showAfter = now.addingTimeInterval(3)
             return
         }
-        guard Date() >= deadline, windows.isEmpty else { return }
+        guard now >= deadline, visiblePrompt == nil else { return }
+        show(.missingTask)
+    }
+
+    private func show(_ prompt: Prompt) {
+        hide()
+        visiblePrompt = prompt
         for screen in NSScreen.screens {
-            let panel = makePanel(for: screen)
+            let panel = makePanel(for: screen, prompt: prompt)
             panel.orderFrontRegardless()
             windows.append(panel)
         }
     }
 
-    @objc func snooze() {
-        showAfter = Date().addingTimeInterval(TimeInterval(snoozeMinutes * 60))
+    @objc func dismiss() {
+        if visiblePrompt == .missingTask {
+            showAfter = Date().addingTimeInterval(TimeInterval(snoozeMinutes * 60))
+        }
         hide()
     }
 
     @objc func screensChanged() {
-        hide()
+        if let prompt = visiblePrompt { show(prompt) }
         refresh()
     }
 
-    private func makePanel(for screen: NSScreen) -> NSPanel {
+    private func makePanel(for screen: NSScreen, prompt: Prompt) -> NSPanel {
         let panel = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: false)
         panel.setFrame(screen.frame, display: false)
@@ -51,16 +77,28 @@ final class Reminder: NSObject {
         panel.isOpaque = false
         panel.backgroundColor = NSColor.black.withAlphaComponent(0.86)
         if let content = panel.contentView {
-            configureContent(in: content)
+            configureContent(in: content, prompt: prompt)
         }
         return panel
     }
 
-    private func configureContent(in content: NSView) {
-        let title = NSTextField(labelWithString: "作業タスクが未設定です")
+    private func configureContent(in content: NSView, prompt: Prompt) {
+        let message: String
+        let buttonTitle: String
+        switch prompt {
+        case .missingTask:
+            message = "作業タスクが未設定です"
+            buttonTitle = "\(snoozeMinutes)分間閉じる"
+        case .review(let task):
+            message = "作業タスクを変更しますか？\n\(task)"
+            buttonTitle = "閉じる"
+        }
+        let title = NSTextField(wrappingLabelWithString: message)
+        title.preferredMaxLayoutWidth = max(1, content.bounds.width - 80)
+        title.alignment = .center
         title.textColor = .white
         title.font = .systemFont(ofSize: 32, weight: .semibold)
-        let button = NSButton(title: "\(snoozeMinutes)分間閉じる", target: self, action: #selector(snooze))
+        let button = NSButton(title: buttonTitle, target: self, action: #selector(dismiss))
         let stack = NSStackView(views: [title, button])
         stack.orientation = .vertical
         stack.spacing = 20
@@ -73,6 +111,7 @@ final class Reminder: NSObject {
     }
 
     private func hide() {
+        visiblePrompt = nil
         for panel in windows { panel.orderOut(nil) }
         windows.removeAll()
     }
