@@ -1361,12 +1361,16 @@ The default tab name uses the buffer name."
         :hook ((python-ts-mode-hook . ruff-format-on-save-mode)
                (python-ts-mode-hook . ruff-fix-on-save-mode))
         :config
+        (defun my:ruff-stdin-args (&rest args)
+          "Append Ruff's stdin arguments for the current buffer to ARGS."
+          (append args (list "--stdin-filename" buffer-file-name "-")))
+
         (reformatter-define ruff-format
           :program "ruff"
-          :args `("format" "--stdin-filename" ,buffer-file-name "-"))
+          :args (my:ruff-stdin-args "format"))
         (reformatter-define ruff-fix
           :program "ruff"
-          :args `("check" "--fix" "-e" "--stdin-filename" ,buffer-file-name  "-")
+          :args (my:ruff-stdin-args "check" "--fix" "-e")
           :group 'python))
     #+end_src
 *** Rust

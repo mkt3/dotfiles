@@ -11,11 +11,7 @@
       };
 
       pull.rebase = false;
-      url = {
-        "git@github.com:" = {
-          pushInsteadOf = "https://github.com/";
-        };
-      };
+      url."git@github.com:".pushInsteadOf = "https://github.com/";
       init.defaultBranch = "main";
       fetch.prune = true;
       core = {
