@@ -105,15 +105,20 @@ func keyActions(from previous: Set<Context>?, to active: Set<Context>) -> [(name
         + presses.map(\.rawValue).sorted().map { ($0, "Press") }
 }
 
+func encodeKeyActions(_ actions: [(name: String, action: String)]) -> Data {
+    let messages = actions.map { name, action in
+        "{\"ActOnFakeKey\":{\"name\":\"\(name)\",\"action\":\"\(action)\"}}\n"
+    }.joined()
+    return Data(messages.utf8)
+}
+
 func updateContext() {
     guard let client = connection, ready else { return }
     let active = currentContext(for: activeApplication(), inputSourceID: currentInputSourceID())
     guard active != sentContext else { return }
-    let messages = keyActions(from: sentContext, to: active).map { name, action in
-        "{\"ActOnFakeKey\":{\"name\":\"\(name)\",\"action\":\"\(action)\"}}\n"
-    }.joined()
+    let actions = keyActions(from: sentContext, to: active)
     sentContext = active
-    client.send(content: Data(messages.utf8), completion: .contentProcessed { error in
+    client.send(content: encodeKeyActions(actions), completion: .contentProcessed { error in
         if error != nil { client.cancel() }
     })
 }
