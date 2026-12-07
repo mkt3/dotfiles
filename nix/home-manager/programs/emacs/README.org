@@ -784,10 +784,9 @@ The default tab name uses the buffer name."
            ;; Allow SKK to finish pending input while removing its mode maps.
            (let ((inhibit-read-only t))
              (skk-mode -1))))
-       (add-hook 'read-only-mode-hook #'my:skk-disable-in-read-only-buffer)
        ;; File-local `buffer-read-only' does not run `read-only-mode-hook'.
-       (add-hook 'hack-local-variables-hook #'my:skk-disable-in-read-only-buffer)
-       (add-hook 'skk-mode-hook #'my:skk-disable-in-read-only-buffer)
+       (dolist (hook '(read-only-mode-hook hack-local-variables-hook skk-mode-hook))
+         (add-hook hook #'my:skk-disable-in-read-only-buffer))
        ;; Also fix already-open buffers when this configuration is reloaded.
        (dolist (buffer (buffer-list))
          (with-current-buffer buffer

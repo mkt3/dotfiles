@@ -90,22 +90,23 @@ in
     /usr/bin/install -d -o root -g wheel -m 0755 ${lib.escapeShellArg runtimeDirectory}
 
     installKanataFile() (
-      local staged
+      local staged pendingMarker="$4"
+      # Record the pending reload before copying so an interrupted switch can retry.
+      /usr/bin/touch "$pendingMarker"
       staged=$(/usr/bin/mktemp ${lib.escapeShellArg "${runtimeDirectory}/.kanata.XXXXXXXX"})
       trap '/bin/rm -f "$staged"' EXIT
       /usr/bin/install -o root -g wheel -m "$3" "$1" "$staged"
       /bin/mv -f "$staged" "$2"
     )
 
-    # Record pending reloads before copying so an interrupted switch can retry.
     if [[ ! -x ${lib.escapeShellArg runtimeBinary} ]] ||
        ! /usr/bin/cmp -s ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary}; then
-      /usr/bin/touch ${lib.escapeShellArg binaryReloadPending}
-      installKanataFile ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary} 0755
+      installKanataFile ${lib.getExe kanata} ${lib.escapeShellArg runtimeBinary} 0755 \
+        ${lib.escapeShellArg binaryReloadPending}
     fi
     if ! /usr/bin/cmp -s ${keymap} ${lib.escapeShellArg runtimeKeymap}; then
-      /usr/bin/touch ${lib.escapeShellArg keymapReloadPending}
-      installKanataFile ${keymap} ${lib.escapeShellArg runtimeKeymap} 0644
+      installKanataFile ${keymap} ${lib.escapeShellArg runtimeKeymap} 0644 \
+        ${lib.escapeShellArg keymapReloadPending}
     fi
   '';
 
