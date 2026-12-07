@@ -2,6 +2,12 @@
   pkgs,
   ...
 }:
+let
+  bookmarkBinding = on: action: desc: {
+    inherit on desc;
+    run = "plugin bookmarks ${action}";
+  };
+in
 {
   programs.yazi = {
     enable = true;
@@ -137,33 +143,10 @@
           run = "plugin toggle-pane max-preview";
           desc = "Maximize or restore the preview pane";
         }
-        {
-          on = "m";
-          run = "plugin bookmarks save";
-          desc = "Save current position as a bookmark";
-        }
-        {
-          on = "'";
-          run = "plugin bookmarks jump";
-          desc = "Jump to a bookmark";
-        }
-        {
-          on = [
-            "b"
-            "d"
-          ];
-          run = "plugin bookmarks delete";
-          desc = "Delete a bookmark";
-        }
-        {
-          on = [
-            "b"
-            "D"
-          ];
-          run = "plugin bookmarks delete_all";
-          desc = "Delete all bookmarks";
-        }
-
+        (bookmarkBinding "m" "save" "Save current position as a bookmark")
+        (bookmarkBinding "'" "jump" "Jump to a bookmark")
+        (bookmarkBinding [ "b" "d" ] "delete" "Delete a bookmark")
+        (bookmarkBinding [ "b" "D" ] "delete_all" "Delete all bookmarks")
       ];
     };
   };

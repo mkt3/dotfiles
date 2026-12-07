@@ -37,17 +37,21 @@ final class Reminder: NSObject {
         let now = Date()
         let task = (try? String(contentsOf: taskFile, encoding: .utf8))?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !task.isEmpty {
-            showAfter = nil
-            if let minute = reviewMinuteDue(at: now, calendar: .current, lastReviewMinute: lastReviewMinute) {
-                lastReviewMinute = minute
-                show(.review(task))
-            } else if visiblePrompt != .review(task) {
-                hide()
-            }
+        guard !task.isEmpty else {
+            refreshMissingTask(at: now)
             return
         }
 
+        showAfter = nil
+        if let minute = reviewMinuteDue(at: now, calendar: .current, lastReviewMinute: lastReviewMinute) {
+            lastReviewMinute = minute
+            show(.review(task))
+        } else if visiblePrompt != .review(task) {
+            hide()
+        }
+    }
+
+    private func refreshMissingTask(at now: Date) {
         if case .review = visiblePrompt { hide() }
         // Switching Org clocks briefly clears the status file.
         guard let deadline = showAfter else {
