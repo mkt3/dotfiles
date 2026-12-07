@@ -56,18 +56,20 @@ func activeApplication() -> String? {
     return NSWorkspace.shared.frontmostApplication?.bundleIdentifier
 }
 
-func currentContext(for app: String?) -> Set<Context> {
+func currentInputSourceID() -> String? {
+    guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
+          let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return nil }
+    return Unmanaged<CFString>.fromOpaque(property).takeUnretainedValue() as String
+}
+
+func currentContext(for app: String?, inputSourceID: String?) -> Set<Context> {
     var active: Set<Context> = []
     if let app = app {
         active.insert(.contextReady)
         active.formUnion(appContexts[app] ?? [])
     }
-    if let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
-       let property = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) {
-        let sourceID = Unmanaged<CFString>.fromOpaque(property).takeUnretainedValue() as String
-        if macSKKSourceIDs.contains(sourceID) {
-            active.insert(.macskk)
-        }
+    if let sourceID = inputSourceID, macSKKSourceIDs.contains(sourceID) {
+        active.insert(.macskk)
     }
     return active
 }
@@ -76,7 +78,8 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments == ["--print"] {
     let app = activeApplication()
     print(app ?? "(none)")
-    print(currentContext(for: app).map(\.rawValue).sorted().joined(separator: " "))
+    let active = currentContext(for: app, inputSourceID: currentInputSourceID())
+    print(active.map(\.rawValue).sorted().joined(separator: " "))
     exit(0)
 }
 
@@ -100,7 +103,7 @@ func keyActions(from previous: Set<Context>?, to active: Set<Context>) -> [(name
 
 func updateContext() {
     guard let client = connection, ready else { return }
-    let active = currentContext(for: activeApplication())
+    let active = currentContext(for: activeApplication(), inputSourceID: currentInputSourceID())
     guard active != sentContext else { return }
     let messages = keyActions(from: sentContext, to: active).map { name, action in
         "{\"ActOnFakeKey\":{\"name\":\"\(name)\",\"action\":\"\(action)\"}}\n"

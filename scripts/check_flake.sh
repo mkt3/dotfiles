@@ -6,12 +6,8 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 HOSTNAME_ENV="${HOSTNAME_ENV:-check-host}"
 DEV_ENV="${DEV_ENV:-y}"
 
-tmp_dir=$(mktemp -d)
-tmp_dir="$(CDPATH='' cd -- "$tmp_dir" && pwd -P)"
-trap 'rm -rf "$tmp_dir"' EXIT
-
-export XDG_CONFIG_HOME="${tmp_dir}/config"
-export XDG_CACHE_HOME="${tmp_dir}/cache"
+# shellcheck source=/dev/null
+. "${script_dir}/nix/temporary_xdg.sh"
 
 # shellcheck source=/dev/null
 . "${script_dir}/common.sh"
