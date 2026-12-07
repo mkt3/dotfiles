@@ -35,12 +35,14 @@ let
   '';
 in
 {
-  _module.args.cjkSansFont = "Noto Sans CJK JP";
-  _module.args.monospaceFont = "PlemolJP Console NF";
-  _module.args.claudeConfigDir = "${config.xdg.configHome}/claude";
-  _module.args.tmuxMainSessionName = "main_session";
-  _module.args.orgClockChangeEvent = "org_clock_change";
-  _module.args.dotfilesPaths = dotfilesPaths;
+  _module.args = {
+    cjkSansFont = "Noto Sans CJK JP";
+    monospaceFont = "PlemolJP Console NF";
+    claudeConfigDir = "${config.xdg.configHome}/claude";
+    tmuxMainSessionName = "main_session";
+    orgClockChangeEvent = "org_clock_change";
+    inherit dotfilesPaths;
+  };
 
   home = {
     inherit username homeDirectory;

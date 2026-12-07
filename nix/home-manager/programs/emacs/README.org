@@ -1436,6 +1436,7 @@ The default tab name uses the buffer name."
      #+begin_src emacs-lisp
        (use-package org
          :preface
+         (require 'cl-lib)
          (defun my:org-babel-trusted-file-p (file)
            "Return non-nil when FILE is a trusted local Org file."
            (and file
@@ -1443,10 +1444,10 @@ The default tab name uses the buffer name."
                 (or (file-equal-p file
                                   (expand-file-name "README.org"
                                                     user-emacs-directory))
-                    (and (file-directory-p my:d:org)
-                         (file-in-directory-p file my:d:org))
-                    (and (file-directory-p my:d:paper-notes)
-                         (file-in-directory-p file my:d:paper-notes)))))
+                    (cl-some (lambda (directory)
+                               (and (file-directory-p directory)
+                                    (file-in-directory-p file directory)))
+                             (list my:d:org my:d:paper-notes)))))
 
          (defun my:org-confirm-babel-evaluate (_language _body)
            "Ask before evaluating Babel code outside trusted local files."
