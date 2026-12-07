@@ -146,7 +146,7 @@ let
   selectionChecks = builtins.concatMap (os: map (checkSelection os) allowedMethods) platforms;
 
   ubuntuHomeCheck = checkUniqueNames "ubuntu/nix+nix-hm" (
-    (selectedCatalog "ubuntu" "nix").names ++ (selectedCatalog "ubuntu" "nix-hm").names
+    builtins.concatMap (method: (selectedCatalog "ubuntu" method).names) moduleMethods
   );
 
   masIdChecks = builtins.mapAttrs (

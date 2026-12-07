@@ -63,11 +63,7 @@ end
 
 local function is_yazi_pane(pane)
   local process_name = pane:get_foreground_process_name() or ''
-  if process_name:match('[^/]+$') == 'yazi' then
-    return true
-  end
-
-  return tmux_current_command(pane) == 'yazi'
+  return process_name:match('[^/]+$') == 'yazi' or tmux_current_command(pane) == 'yazi'
 end
 
 local function paste_or_yazi_paste(window, pane)
