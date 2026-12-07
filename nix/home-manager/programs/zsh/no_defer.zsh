@@ -61,6 +61,8 @@ fi
 add-zsh-hook precmd _set_left_prompt
 
 function _date_exec {
+    # zsh-abbr calls this widget with prompt_subst disabled.
+    setopt localoptions prompt_subst
     _set_left_prompt '[%D{%Y/%m/%d} %*] '
     zle .reset-prompt
     zle .accept-line
