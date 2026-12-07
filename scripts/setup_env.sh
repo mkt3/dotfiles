@@ -1,20 +1,10 @@
 #!/usr/bin/env bash
 
-is_valid_hostname() {
-    [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
-}
-
-env_settings_file() {
-    # shellcheck source=/dev/null
-    . "$(dirname -- "${BASH_SOURCE[0]}")/repository.sh" || return 1
-    printf '%s\n' "${ENV_FILE:-${REPO_DIR}/results/env_settings}"
-}
-
-if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
-    return 0
-fi
-
 set -euo pipefail
+
+script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck source=/dev/null
+. "${script_dir}/env_settings.sh"
 
 env_file=$(env_settings_file)
 host_name=""

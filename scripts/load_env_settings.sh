@@ -4,7 +4,7 @@ set -euo pipefail
 
 script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
-. "${script_dir}/setup_env.sh"
+. "${script_dir}/env_settings.sh"
 
 env_file=$(env_settings_file)
 unset HOSTNAME_ENV DEV_ENV GUI_ENV

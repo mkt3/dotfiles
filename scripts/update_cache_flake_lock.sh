@@ -12,10 +12,6 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 export XDG_CONFIG_HOME="${tmp_dir}/config"
 export XDG_CACHE_HOME="${tmp_dir}/cache"
-export HOSTNAME_ENV="cache-nixos-gui"
-export DEV_ENV="y"
-export GUI_ENV="y"
-export NIX_PLATFORM_OVERRIDE="x86_64-linux"
 export USER="${USER:-attic-cache-builder}"
 
 # shellcheck source=/dev/null
@@ -24,7 +20,9 @@ export USER="${USER:-attic-cache-builder}"
 . "${REPO_DIR}/scripts/nix/setup.sh"
 
 # Target NixOS after common.sh detects the OS of the current machine.
-export DISTRO="NixOS"
+# shellcheck source=/dev/null
+. "${REPO_DIR}/scripts/nix/cache_profile.sh"
+export DISTRO="$CHECK_DISTRO"
 
 info "Updating nvfetcher sources for the cache builder"
 if command -v nvfetcher > /dev/null 2>&1; then

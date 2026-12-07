@@ -8,6 +8,8 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 . "${script_dir}/common.sh"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/setup.sh"
+# shellcheck source=/dev/null
+. "${REPO_DIR}/scripts/nix/ubuntu_daemon.sh"
 
 run_with_nh_environment() {
     env \
