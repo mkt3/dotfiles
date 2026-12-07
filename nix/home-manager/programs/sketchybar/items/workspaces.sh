@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 
-# shellcheck source=/dev/null
-source "$PLUGIN_DIR/omniwm/state.sh" || return 1
-
 # The hidden observer turns OmniWM IPC notifications into targeted item
 # updates; reloading the whole bar is never necessary.
 sketchybar --add event omniwm_refresh                              \

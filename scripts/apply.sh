@@ -36,16 +36,12 @@ run_available_nh() {
 install_apt_packages() {
     local package_output
     local packages=()
-    local is_dev=false is_gui=false
 
     if [ "$DISTRO" != "Ubuntu" ]; then
         return 0
     fi
 
-    [[ ${DEV_ENV:-n} == y ]] && is_dev=true
-    [[ ${GUI_ENV:-n} == y ]] && is_gui=true
-    package_output=$(nix eval --raw --file "${REPO_DIR}/nix/apt-packages.nix" \
-        --apply "packages: packages { isDev = $is_dev; isGUI = $is_gui; }")
+    package_output=$(nix eval --raw --file "${NIX_FLAKE_DIR}/apt-packages.nix")
 
     if [ -z "$package_output" ]; then
         return 0

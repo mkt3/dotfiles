@@ -63,9 +63,9 @@ fi
 
 # Use the running bar as the inventory so a retry can recover from partial updates.
 if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
-   ! jq -s -r --arg prefix "$workspace_prefix" --slurpfile next "$next_file" '
+   ! jq -s -r --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" '
      if length == 1 then .[0].items else null end
-     | if type != "array" or index("workspace_separator") == null then
+     | if type != "array" or index($separatorItem) == null then
          error("workspace separator is unavailable")
        else
          map(select(startswith($prefix))) - [$next[0][].item]
@@ -98,7 +98,7 @@ while IFS= read -r -d '' item && IFS= read -r -d '' presence &&
   if [ "$presence" = "new" ]; then
     commands+=(--add item "$item" left)
   fi
-  commands+=(--move "$item" before workspace_separator
+  commands+=(--move "$item" before "$WORKSPACE_SEPARATOR"
              --set "$item" background.color="$NORD_POLAR_NIGHT_LIGHT"
                            background.corner_radius=5
                            background.height=20
@@ -111,7 +111,7 @@ done <"$tmp_dir/items"
 # The query at the end confirms that SketchyBar received the update batch.
 commands+=(--query bar)
 if ! sketchybar "${commands[@]}" >"$tmp_dir/applied.json" 2>>"$LOG_FILE" ||
-   ! jq -e -s --arg prefix "$workspace_prefix" --slurpfile next "$next_file" \
+   ! jq -e -s --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" \
      -f "$SCRIPT_DIR/verify-workspaces.jq" "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
   debug "refresh failed: SketchyBar did not apply the workspace update"
   exit 1

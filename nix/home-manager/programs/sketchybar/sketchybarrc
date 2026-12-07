@@ -8,6 +8,8 @@ ITEM_DIR="$CONFIG_DIR/items"
 
 # shellcheck source=/dev/null
 source "$CONFIG_DIR/colors.sh"
+# shellcheck source=/dev/null
+source "$PLUGIN_DIR/omniwm/state.sh"
 
 ##### Bar Appearance #####
 sketchybar --bar height=36        \
@@ -42,8 +44,8 @@ separator_style=(
   label.drawing=off
 )
 
-sketchybar --add item workspace_separator left                     \
-           --set workspace_separator "${separator_style[@]}"       \
+sketchybar --add item "$WORKSPACE_SEPARATOR" left                     \
+           --set "$WORKSPACE_SEPARATOR" "${separator_style[@]}"       \
                                                                     \
            --add event org_clock_change                            \
            --add item task left                                    \

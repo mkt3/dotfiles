@@ -1,11 +1,8 @@
-{
-  catalogFile ? ../packages.toml,
-  isDev ? false,
-  isGUI ? false,
-}:
 let
+  host = builtins.fromJSON (builtins.readFile ./host.json);
   catalog = import ./package-catalog.nix {
-    inherit catalogFile isDev isGUI;
+    catalogFile = ./packages.toml;
+    inherit (host) isDev isGUI;
     os = "ubuntu";
     method = "apt";
   };
