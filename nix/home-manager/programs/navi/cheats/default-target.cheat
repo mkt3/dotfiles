@@ -3,7 +3,7 @@
 $ target: printf '%s\n' multi-user.target graphical.target
 
 # Get default target
-sudo systemctl get-default
+systemctl get-default
 
 # Switch to a target immediately
 sudo systemctl isolate <target>
