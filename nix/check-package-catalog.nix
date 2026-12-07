@@ -53,6 +53,7 @@ let
         method = entry.method or null;
         kind = entry.kind or null;
         name = if entry ? name && builtins.isString entry.name then entry.name else "<unknown>";
+        entryLabel = "${label} entry '${name}'";
         methodName = if builtins.isString method then method else "<invalid>";
       in
       builtins.deepSeq [
@@ -60,15 +61,15 @@ let
         (ensure (
           entry ? name && builtins.isString entry.name && entry.name != ""
         ) "${label} entry must have a non-empty string name")
-        (ensure (elem method allowedMethods) "${label} entry '${name}' has an unsupported method")
-        (ensure (elem kind allowedKinds) "${label} entry '${name}' must have kind 'package' or 'module'")
+        (ensure (elem method allowedMethods) "${entryLabel} has an unsupported method")
+        (ensure (elem kind allowedKinds) "${entryLabel} must have kind 'package' or 'module'")
         (ensure (
           kind != "module" || elem method moduleMethods
-        ) "${label} entry '${name}' uses kind 'module' with unsupported method ${methodName}")
-        (ensure (method != "apt" || source == "ubuntu") "${label} entry '${name}' uses apt outside ubuntu")
+        ) "${entryLabel} uses kind 'module' with unsupported method ${methodName}")
+        (ensure (method != "apt" || source == "ubuntu") "${entryLabel} uses apt outside ubuntu")
         (ensure (
           !(elem method darwinMethods) || source == "darwin"
-        ) "${label} entry '${name}' uses ${methodName} outside darwin")
+        ) "${entryLabel} uses ${methodName} outside darwin")
         (ensure (
           method != "mas" || (entry ? id && builtins.isInt entry.id && entry.id > 0)
         ) "${label} mas entry '${name}' must have a positive integer id")

@@ -2060,10 +2060,10 @@ The default tab name uses the buffer name."
          (defun my:org-hugo-set-export-file-name (draft-position)
            "Set the Hugo export filename according to the note language."
            (goto-char (point-min))
-           (let ((export-file-name "index.en.md")) ;; Default to English
-             (when (re-search-forward "^#\\+lang: +\\(ja\\)" nil t)
-               (setq export-file-name "index.ja.md"))
-             (goto-char (point-min))
+           (let ((export-file-name
+                  (if (save-excursion (re-search-forward "^#\\+lang: +ja" nil t))
+                      "index.ja.md"
+                    "index.en.md")))
              (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
                  (replace-match (concat "#+export_file_name: " export-file-name) t t)
                (my:org-hugo-insert-keyword-after-draft
