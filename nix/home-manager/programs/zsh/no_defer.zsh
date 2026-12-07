@@ -76,13 +76,11 @@ function format_duration() {
     local minutes=$(( (total_seconds % 3600) / 60 ))
     local seconds=$(( total_seconds % 60 ))
 
-    if (( hours > 0 )); then
-        echo "${hours}h ${minutes}m ${seconds}s"
-    elif (( minutes > 0 )); then
-        echo "${minutes}m ${seconds}s"
-    else
-        echo "${seconds}s"
-    fi
+    local -a parts=()
+    (( hours > 0 )) && parts+=("${hours}h")
+    (( hours > 0 || minutes > 0 )) && parts+=("${minutes}m")
+    parts+=("${seconds}s")
+    print -r -- "${(j: :)parts}"
 }
 
 function _time_and_date_precmd() {

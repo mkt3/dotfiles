@@ -8,17 +8,9 @@ in
     enableZshIntegration = false;
 
     settings = {
-      cheats = {
-        paths = [
-          "${config.xdg.configHome}/${cheatsDir}"
-        ];
-      };
-      shell = {
-        command = "zsh";
-      };
-      finder = {
-        command = "fzf";
-      };
+      cheats.paths = [ "${config.xdg.configHome}/${cheatsDir}" ];
+      shell.command = "zsh";
+      finder.command = "fzf";
       style = {
         tag = {
           color = "cyan";
@@ -30,9 +22,7 @@ in
           width_percentage = 42;
           min_width = 45;
         };
-        snippet = {
-          color = "white";
-        };
+        snippet.color = "white";
       };
     };
   };
