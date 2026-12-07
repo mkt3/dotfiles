@@ -140,6 +140,12 @@ in
       bindkey -e
       sheldon_cache="${config.xdg.configHome}/sheldon/sheldon.zsh"
       sheldon_header="# ${builtins.hashFile "sha256" ./plugins.toml} ${pkgs.sheldon.version}"
+      sheldon_cache_is_current() {
+        local cached_header
+        [[ -s "$sheldon_cache" ]] &&
+          IFS= read -r cached_header < "$sheldon_cache" &&
+          [[ "$cached_header" == "$sheldon_header" ]]
+      }
       rebuild_sheldon_cache() (
         init=$(sheldon source) && [[ -n "$init" ]] || exit 1
         tmp=$(mktemp "$sheldon_cache.XXXXXX") || exit 1
@@ -148,12 +154,11 @@ in
           rm -f -- "$sheldon_cache.zwc" &&
           mv -f -- "$tmp" "$sheldon_cache"
       )
-      if { [[ -s "$sheldon_cache" ]] && IFS= read -r cached_header < "$sheldon_cache" &&
-           [[ "$cached_header" == "$sheldon_header" ]]; } || rebuild_sheldon_cache; then
+      if sheldon_cache_is_current || rebuild_sheldon_cache; then
         source "$sheldon_cache"
       fi
-      unfunction rebuild_sheldon_cache
-      unset sheldon_cache sheldon_header cached_header
+      unfunction sheldon_cache_is_current rebuild_sheldon_cache
+      unset sheldon_cache sheldon_header
 
       source "${config.xdg.configHome}/zsh/no_defer.zsh"
       if (( $+functions[zsh-defer] )); then

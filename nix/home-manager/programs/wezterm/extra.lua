@@ -25,6 +25,17 @@ local function notify(title, message)
   end
 end
 
+local function command_for_tty(clients, tty)
+  for line in clients:gmatch('[^\r\n]+') do
+    local client_tty, command = line:match('^([^\t]+)\t(.+)$')
+    if client_tty == tty then
+      return command
+    end
+  end
+
+  return nil
+end
+
 local function tmux_current_command(pane)
   if not tmux then
     return nil
@@ -45,14 +56,7 @@ local function tmux_current_command(pane)
     return nil
   end
 
-  for line in clients:gmatch('[^\r\n]+') do
-    local client_tty, command = line:match('^([^\t]+)\t(.+)$')
-    if client_tty == tty then
-      return command
-    end
-  end
-
-  return nil
+  return command_for_tty(clients, tty)
 end
 
 local function is_yazi_pane(pane)
