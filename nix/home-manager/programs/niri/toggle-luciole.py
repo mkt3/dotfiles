@@ -18,6 +18,15 @@ def send_action(name, **params):
     request({"Action": {name: params}})
 
 
+def select_window(windows, current_id, stash_id):
+    return max(windows, key=lambda window: (
+        window["is_focused"],
+        window["workspace_id"] == current_id,
+        window["workspace_id"] == stash_id,
+        window["id"],
+    ))
+
+
 def toggle():
     windows = [
         win for win in request("Windows")["Windows"]
@@ -30,11 +39,7 @@ def toggle():
     workspaces = request("Workspaces")["Workspaces"]
     current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
     stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
-    # Prefer the local browser, then one already parked in the scratchpad.
-    window = max(windows, key=lambda w: (
-        w["is_focused"], w["workspace_id"] == current_id,
-        w["workspace_id"] == stash_id, w["id"],
-    ))
+    window = select_window(windows, current_id, stash_id)
     hide = window["workspace_id"] == current_id and current_id != stash_id
     destination_id = stash_id if hide else current_id
     send_action(

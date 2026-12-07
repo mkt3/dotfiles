@@ -50,6 +50,13 @@ final class Reminder: NSObject {
         panel.hidesOnDeactivate = false
         panel.isOpaque = false
         panel.backgroundColor = NSColor.black.withAlphaComponent(0.86)
+        if let content = panel.contentView {
+            configureContent(in: content)
+        }
+        return panel
+    }
+
+    private func configureContent(in content: NSView) {
         let title = NSTextField(labelWithString: "作業タスクが未設定です")
         title.textColor = .white
         title.font = .systemFont(ofSize: 32, weight: .semibold)
@@ -58,14 +65,11 @@ final class Reminder: NSObject {
         stack.orientation = .vertical
         stack.spacing = 20
         stack.translatesAutoresizingMaskIntoConstraints = false
-        if let content = panel.contentView {
-            content.addSubview(stack)
-            NSLayoutConstraint.activate([
-                stack.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-                stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-            ])
-        }
-        return panel
+        content.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+        ])
     }
 
     private func hide() {
