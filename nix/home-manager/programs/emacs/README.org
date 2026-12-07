@@ -2075,15 +2075,16 @@ The default tab name uses the buffer name."
            (unless (bolp) (insert "\n"))
            (insert "#+" keyword ": " value "\n"))
 
-         (defun my:org-hugo-set-bundle-and-export-file-name (draft-position)
-           "Set the Hugo bundle from the ID and determine export file name based on #+lang."
+         (defun my:org-hugo-ensure-bundle (draft-position)
+           "Set a missing Hugo bundle from the note ID."
            (goto-char (point-min))
-           ;; Set hugo_bundle from ID if not already present
            (unless (re-search-forward "^#\\+hugo_bundle:" nil t)
              (when (re-search-forward ":ID: +\\([a-zA-Z0-9-]+\\)" nil t)
                (my:org-hugo-insert-keyword-after-draft
-                draft-position "hugo_bundle" (match-string 1))))
-           ;; Set export_file_name based on lang
+                draft-position "hugo_bundle" (match-string 1)))))
+
+         (defun my:org-hugo-set-export-file-name (draft-position)
+           "Set the Hugo export filename according to the note language."
            (goto-char (point-min))
            (let ((export-file-name "index.en.md")) ;; Default to English
              (when (re-search-forward "^#\\+lang: +\\(ja\\)" nil t)
@@ -2112,8 +2113,8 @@ The default tab name uses the buffer name."
                  (unwind-protect
                      (progn
                        (activate-change-group change-group)
-                       (my:org-hugo-set-bundle-and-export-file-name
-                        draft-position)
+                       (my:org-hugo-ensure-bundle draft-position)
+                       (my:org-hugo-set-export-file-name draft-position)
                        (my:org-hugo-replace-last-modified)
                        (org-hugo-export-to-md))
                    (cancel-change-group change-group)
@@ -2278,16 +2279,12 @@ The default tab name uses the buffer name."
     (use-package tramp
       :defer t
       :preface
-      (defun my:ssh-config-hosts (file)
-        "Return concrete host names declared in SSH config FILE."
-        (let ((default-directory (expand-file-name "~/")))
-          (when (file-readable-p file)
-            (process-lines my:ssh-hosts-command (expand-file-name file)))))
-
       (defun my:tramp-ssh-hosts ()
         "Return SSH hosts from the configuration files used by this setup."
-        (delete-dups
-         (mapcan #'my:ssh-config-hosts (list "~/.ssh/config" my:ssh-extra-config-file))))
+        (let ((default-directory (expand-file-name "~/")))
+          (process-lines my:ssh-hosts-command
+                         (expand-file-name "~/.ssh/config")
+                         (expand-file-name my:ssh-extra-config-file))))
 
       (defun my:find-ssh-file ()
         "Select an SSH host, then visit a file below its home directory."
