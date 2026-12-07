@@ -330,7 +330,9 @@
                           "^/tmp/"
                           "bookmarks"
                           "\\.gpg"
-                          "Nextcloud/orgnotes"))
+                          (lambda (file)
+                            (string-prefix-p (file-name-as-directory my:d:org)
+                                             (expand-file-name file)))))
        :config
        (recentf-mode 1))
    #+end_src

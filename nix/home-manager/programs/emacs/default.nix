@@ -202,7 +202,7 @@ in
   programs.zsh.envExtra = lib.mkAfter (
     lib.optionalString isGUI ''
       # password store
-      export PASSWORD_STORE_DIR="${dotfilesPaths.nextcloudPersonalConfigDir}/password-store"
+      export PASSWORD_STORE_DIR="${dotfilesPaths.personalConfigDir}/password-store"
     ''
   );
 
