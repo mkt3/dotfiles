@@ -2137,8 +2137,7 @@ The default tab name uses the buffer name."
       (use-package yaml-ts-mode
         :ensure nil
         :hook (yaml-ts-mode-hook . eglot-ensure)
-        :mode (("\\.yml\\'" . yaml-ts-mode)
-               ("\\.yaml\\'" . yaml-ts-mode)))
+        :mode ("\\.ya?ml\\'" . yaml-ts-mode))
     #+end_src
 *** Typst
     #+begin_src emacs-lisp
@@ -2467,13 +2466,10 @@ The default tab name uses the buffer name."
        :preface
        (defun my:mu4e-compose-setup ()
          "Configure a Mu4e composition buffer for the current context."
-         (let* ((context (mu4e-context-current))
-                (mail-address
-                 (cdr (assoc 'user-mail-address
-                             (mu4e-context-vars context)))))
-           (when mail-address
-             (save-excursion
-               (message-add-header (concat "Bcc: " mail-address "\n")))))
+         (when-let* ((mail-address (alist-get 'user-mail-address
+                                              (mu4e-context-vars (mu4e-context-current)))))
+           (save-excursion
+             (message-add-header (concat "Bcc: " mail-address "\n"))))
          (use-hard-newlines -1)
          (turn-off-auto-fill))
        :bind (("C-c m" . mu4e)
