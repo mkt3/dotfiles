@@ -129,27 +129,22 @@ let
       isGUI = true;
     };
 
-  selectionChecks =
-    builtins.concatMap
-      (
-        os:
-        map (
-          method:
-          let
-            selected = selectedCatalog os method;
-            classifiedNames =
-              if elem method moduleMethods then
-                import ./classify-nix-entries.nix {
-                  inherit (selected) entries;
-                  programsDir = programsDirFor os method;
-                }
-              else
-                [ ];
-          in
-          builtins.deepSeq classifiedNames (checkUniqueNames "${os}/${method}" selected.names)
-        ) allowedMethods
-      )
-      platforms;
+  checkSelection =
+    os: method:
+    let
+      selected = selectedCatalog os method;
+      classifiedNames =
+        if elem method moduleMethods then
+          import ./classify-nix-entries.nix {
+            inherit (selected) entries;
+            programsDir = programsDirFor os method;
+          }
+        else
+          [ ];
+    in
+    builtins.deepSeq classifiedNames (checkUniqueNames "${os}/${method}" selected.names);
+
+  selectionChecks = builtins.concatMap (os: map (checkSelection os) allowedMethods) platforms;
 
   ubuntuHomeCheck = checkUniqueNames "ubuntu/nix+nix-hm" (
     (selectedCatalog "ubuntu" "nix").names ++ (selectedCatalog "ubuntu" "nix-hm").names
