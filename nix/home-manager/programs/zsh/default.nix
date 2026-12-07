@@ -12,6 +12,7 @@
 let
   commonLanguage = "en_US.UTF-8";
   commonEditor = "vim";
+  zshConfigDir = "${config.xdg.configHome}/zsh";
   personalZshenv = "${dotfilesPaths.personalConfigDir}/env/zshenv";
 
 in
@@ -20,7 +21,7 @@ in
     enable = true;
     enableCompletion = true;
 
-    dotDir = "${config.xdg.configHome}/zsh";
+    dotDir = zshConfigDir;
     autocd = true;
 
     setOptions = [
@@ -74,7 +75,7 @@ in
           fi
 
           if [[ -z "$ZSH_PATH_LOADED" ]]; then
-            source "${config.xdg.configHome}/zsh/env.sh"
+            source "${zshConfigDir}/env.sh"
             export ZSH_PATH_LOADED=1
           fi
         ''
@@ -160,12 +161,12 @@ in
       unfunction sheldon_cache_is_current rebuild_sheldon_cache
       unset sheldon_cache sheldon_header
 
-      source "${config.xdg.configHome}/zsh/no_defer.zsh"
+      source "${zshConfigDir}/no_defer.zsh"
       if (( $+functions[zsh-defer] )); then
-        zsh-defer source "${config.xdg.configHome}/zsh/defer.zsh"
+        zsh-defer source "${zshConfigDir}/defer.zsh"
         zsh-defer unfunction source
       else
-        source "${config.xdg.configHome}/zsh/defer.zsh"
+        source "${zshConfigDir}/defer.zsh"
         unfunction source
       fi
     '';

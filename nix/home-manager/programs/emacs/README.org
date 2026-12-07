@@ -1722,9 +1722,8 @@ The default tab name uses the buffer name."
                    (org-mode)))))
            (org-agenda nil "a"))
          (when (display-graphic-p)
-           (my:replace-timer
-            'my:org-agenda-startup-timer
-            (run-with-idle-timer 1 nil #'my:org-agenda-at-startup))))
+           (my:schedule-one-shot-timer
+            'my:org-agenda-startup-timer #'run-with-idle-timer 1 #'my:org-agenda-at-startup)))
 
        (use-package org-super-agenda
          :ensure t
