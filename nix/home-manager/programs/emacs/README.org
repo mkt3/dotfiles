@@ -2353,16 +2353,7 @@ The default tab name uses the buffer name."
       (dired-preview-delay 0.3)
       (dired-preview-max-size (expt 2 20))
       (dired-preview-ignored-extensions-regexp
-       (concat "\\."
-               "\\(gz\\|"
-               "zst\\|"
-               "tar\\|"
-               "xz\\|"
-               "rar\\|"
-               "zip\\|"
-               "iso\\|"
-               "epub"
-               "\\)"))
+       (rx "." (group (or "gz" "zst" "tar" "xz" "rar" "zip" "iso" "epub"))))
       (dired-preview-display-action-alist
        #'my:dired-preview-to-the-left)
       :bind (nil
