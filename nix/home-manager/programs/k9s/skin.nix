@@ -1,14 +1,16 @@
 let
   nord = import ../nord/palette.nix;
+  baseColors = {
+    fgColor = nord.text;
+    bgColor = nord.background;
+  };
   chartColors = [
     nord.accent
     nord.accentBlue
   ];
 in
 {
-  body = {
-    fgColor = nord.text;
-    bgColor = nord.background;
+  body = baseColors // {
     logoColor = nord.accent;
   };
   prompt = {
@@ -68,9 +70,7 @@ in
       defaultDialColors = chartColors;
       defaultChartColors = chartColors;
     };
-    table = {
-      fgColor = nord.text;
-      bgColor = nord.background;
+    table = baseColors // {
       cursorFgColor = nord.textBright;
       cursorBgColor = nord.selection;
       markColor = nord.purple;
@@ -80,9 +80,7 @@ in
         sorterColor = nord.accent;
       };
     };
-    xray = {
-      fgColor = nord.text;
-      bgColor = nord.background;
+    xray = baseColors // {
       cursorColor = nord.selection;
       graphicColor = nord.accent;
       showIcons = true;
@@ -92,9 +90,7 @@ in
       colonColor = nord.muted;
       valueColor = nord.text;
     };
-    logs = {
-      fgColor = nord.text;
-      bgColor = nord.background;
+    logs = baseColors // {
       indicator = {
         fgColor = nord.accent;
         bgColor = nord.background;

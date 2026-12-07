@@ -14,7 +14,6 @@ let
         isGUI
         method
         ;
-      catalogFile = ../../packages.toml;
     };
   masApps = builtins.listToAttrs (
     map (entry: {

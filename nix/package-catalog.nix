@@ -1,5 +1,5 @@
 {
-  catalogFile,
+  catalogFile ? ./packages.toml,
   os,
   isDev,
   isGUI,
