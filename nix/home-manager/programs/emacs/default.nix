@@ -9,6 +9,7 @@
   ...
 }:
 let
+  elispDefconst = name: value: "(defconst ${name} ${builtins.toJSON value})";
   emacsConfigSource = ./README.org;
   emacsPackage = import ./package.nix { inherit pkgs isDarwin isGUI; };
   configuredEmacs = pkgs.emacsWithPackagesFromUsePackage {
@@ -157,16 +158,16 @@ in
     "emacs/paths.el".text = ''
       ;;; paths.el -*- lexical-binding: t; -*-
 
-      (defconst my:ssh-hosts-command ${builtins.toJSON (lib.getExe config.lib.sshConfig.hostsPackage)})
-      (defconst my:ssh-extra-config-file ${builtins.toJSON config.lib.sshConfig.extraConfigFile})
-      (defconst my:d:data-dir ${builtins.toJSON dotfilesPaths.dataDir})
-      (defconst my:d:personal-config ${builtins.toJSON dotfilesPaths.personalConfigDir})
-      (defconst my:d:org ${builtins.toJSON dotfilesPaths.orgDir})
-      (defconst my:d:org-roam ${builtins.toJSON dotfilesPaths.orgRoamDir})
-      (defconst my:d:org-roam-paper ${builtins.toJSON dotfilesPaths.orgRoamPaperDir})
+      ${elispDefconst "my:ssh-hosts-command" (lib.getExe config.lib.sshConfig.hostsPackage)}
+      ${elispDefconst "my:ssh-extra-config-file" config.lib.sshConfig.extraConfigFile}
+      ${elispDefconst "my:d:data-dir" dotfilesPaths.dataDir}
+      ${elispDefconst "my:d:personal-config" dotfilesPaths.personalConfigDir}
+      ${elispDefconst "my:d:org" dotfilesPaths.orgDir}
+      ${elispDefconst "my:d:org-roam" dotfilesPaths.orgRoamDir}
+      ${elispDefconst "my:d:org-roam-paper" dotfilesPaths.orgRoamPaperDir}
       (defvar my:org-clock-current-task-file ${builtins.toJSON dotfilesPaths.orgClockTaskFile})
-      (defconst my:d:paper-notes ${builtins.toJSON dotfilesPaths.paperNotes.dir})
-      (defconst my:d:paper-notes-papers ${builtins.toJSON dotfilesPaths.paperNotesPapersDir})
+      ${elispDefconst "my:d:paper-notes" dotfilesPaths.paperNotes.dir}
+      ${elispDefconst "my:d:paper-notes-papers" dotfilesPaths.paperNotesPapersDir}
     '';
     "emacs/early-init.el".source = ./early-init.el;
     "emacs/init.el".source = ./init.el;

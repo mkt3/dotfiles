@@ -1843,30 +1843,31 @@ The default tab name uses the buffer name."
                      (prog1 (point)
                        (insert (make-string level ?*) " Clock summary\n")))))))
 
+         (defun my:org-ensure-daily-clocktable (date)
+           "Ensure the current daily entry has a Clock summary table for DATE."
+           (save-excursion
+             (org-back-to-heading t)
+             (while (> (org-outline-level) 1)
+               (org-up-heading-safe))
+             (goto-char (my:org-ensure-clock-summary-heading))
+             (unless (re-search-forward
+                      (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s[ \t]"
+                              (regexp-quote date))
+                      (org-entry-end-position) t)
+               (org-back-to-heading t)
+               (org-end-of-meta-data t)
+               (unless (bolp) (insert "\n"))
+               (insert
+                (format "#+BEGIN: clocktable :scope my:org-clock-report-files :block %s :maxlevel 3 :fileskip0 t\n#+END:\n"
+                        date)))))
+
          (defun my:org-roam-dailies-capture-today ()
            "Visit today's daily note and add its clocktable once."
            (interactive)
            (org-roam-dailies-capture-today t "j")
-           (let ((date (format-time-string "%Y-%m-%d")))
-             (save-excursion
-               (org-back-to-heading t)
-               (while (> (org-outline-level) 1)
-                 (org-up-heading-safe))
-               (goto-char (my:org-ensure-clock-summary-heading))
-               (let ((summary-end (copy-marker (org-entry-end-position))))
-                 (unless (re-search-forward
-                          (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s[ \t]"
-                                  (regexp-quote date))
-                          summary-end t)
-                   (org-back-to-heading t)
-                   (org-end-of-meta-data t)
-                   (unless (bolp) (insert "\n"))
-                   (insert
-                    (format "#+BEGIN: clocktable :scope my:org-clock-report-files :block %s :maxlevel 3 :fileskip0 t\n#+END:\n"
-                            date)))
-                 (set-marker summary-end nil)))
-             (save-buffer)
-             (goto-char (point-max))))
+           (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
+           (save-buffer)
+           (goto-char (point-max)))
 
          (defun my:org-roam-read-only ()
            "Enable read-only mode for org-roam files, unless the buffer is empty."
