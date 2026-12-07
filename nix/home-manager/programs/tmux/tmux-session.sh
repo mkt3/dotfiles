@@ -53,6 +53,32 @@ list_candidates() {
     print_row "$TMUX_MAIN_SESSION_NAME" "$TMUX_MAIN_SESSION_NAME" "${session_ids[$TMUX_MAIN_SESSION_NAME]-}"
 }
 
+find_or_create_session() {
+    local selected=$1 dir name id
+    # Refresh after the picker closes. A different client may have created a session.
+    while true; do
+        read_sessions
+        if [[ $selected == "$TMUX_MAIN_SESSION_NAME" ]]; then
+            dir=$HOME
+            name=$TMUX_MAIN_SESSION_NAME
+            id=${session_ids[$name]-}
+        else
+            dir=$selected
+            id=${repo_sessions[$dir]-}
+            name=
+        fi
+        [[ -z $id ]] || break
+
+        name=${name:-$(repo_session_name "$dir")}
+        if id=$(tmux new-session -dP -F '#{session_id}' -s "$name" -c "$dir"); then
+            break
+        fi
+        # Retry a name collision, but report other creation errors.
+        tmux has-session -t "=$name" 2>/dev/null || return 1
+    done
+    printf '%s\n' "$id"
+}
+
 candidates=$(list_candidates)
 selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=1 <<< "$candidates") || {
     status=$?
@@ -63,27 +89,7 @@ selected=$(fzf --ansi --height 100% --delimiter=$'\t' --with-nth=2 --accept-nth=
 }
 [[ -n $selected ]] || exit 0
 
-# Refresh after the picker closes. A different client may have created a session.
-while true; do
-    read_sessions
-    if [[ $selected == "$TMUX_MAIN_SESSION_NAME" ]]; then
-        dir=$HOME
-        name=$TMUX_MAIN_SESSION_NAME
-        id=${session_ids[$name]-}
-    else
-        dir=$selected
-        id=${repo_sessions[$dir]-}
-        name=
-    fi
-    [[ -z $id ]] || break
-
-    name=${name:-$(repo_session_name "$dir")}
-    if id=$(tmux new-session -dP -F '#{session_id}' -s "$name" -c "$dir"); then
-        break
-    fi
-    # Retry a name collision, but report other creation errors.
-    tmux has-session -t "=$name" 2>/dev/null || exit 1
-done
+id=$(find_or_create_session "$selected") || exit $?
 
 if [[ -n ${TMUX:-} ]]; then
     exec tmux switch-client -t "$id"

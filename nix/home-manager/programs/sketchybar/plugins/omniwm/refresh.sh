@@ -63,15 +63,8 @@ fi
 
 # Use the running bar as the inventory so a retry can recover from partial updates.
 if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
-   ! jq -s -r --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" '
-     if length == 1 then .[0].items else null end
-     | if type != "array" or index($separatorItem) == null then
-         error("workspace separator is unavailable")
-       else
-         map(select(startswith($prefix))) - [$next[0][].item]
-       end
-     | .[]
-   ' "$tmp_dir/bar.json" >"$tmp_dir/remove" 2>>"$LOG_FILE"; then
+   ! jq -s -r --arg prefix "$workspace_prefix" --arg separatorItem "$WORKSPACE_SEPARATOR" --slurpfile next "$next_file" \
+     -f "$SCRIPT_DIR/obsolete-workspaces.jq" "$tmp_dir/bar.json" >"$tmp_dir/remove" 2>>"$LOG_FILE"; then
   debug "refresh skipped: could not read the SketchyBar item inventory"
   exit 1
 fi
