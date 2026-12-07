@@ -82,8 +82,12 @@ while IFS= read -r item; do
   commands+=(--remove "$item")
 done <"$tmp_dir/remove"
 
-while IFS= read -r -d '' item && IFS= read -r -d '' presence &&
-      IFS= read -r -d '' number && IFS= read -r -d '' label && IFS= read -r -d '' focused; do
+read_field() {
+  IFS= read -r -d '' "$1"
+}
+
+declare item presence number label focused
+while read_field item && read_field presence && read_field number && read_field label && read_field focused; do
   if [ "$presence" = "new" ]; then
     commands+=(--add item "$item" left)
   fi

@@ -11,6 +11,15 @@ final class Reminder: NSObject {
     private enum Prompt: Equatable {
         case missingTask
         case review(String)
+
+        func labels(snoozeMinutes: Int) -> (message: String, buttonTitle: String) {
+            switch self {
+            case .missingTask:
+                return ("作業タスクが未設定です", "\(snoozeMinutes)分間閉じる")
+            case .review(let task):
+                return ("作業タスクを変更しますか？\n\(task)", "閉じる")
+            }
+        }
     }
 
     private let snoozeMinutes = 5
@@ -87,16 +96,7 @@ final class Reminder: NSObject {
     }
 
     private func configureContent(in content: NSView, prompt: Prompt) {
-        let message: String
-        let buttonTitle: String
-        switch prompt {
-        case .missingTask:
-            message = "作業タスクが未設定です"
-            buttonTitle = "\(snoozeMinutes)分間閉じる"
-        case .review(let task):
-            message = "作業タスクを変更しますか？\n\(task)"
-            buttonTitle = "閉じる"
-        }
+        let (message, buttonTitle) = prompt.labels(snoozeMinutes: snoozeMinutes)
         let title = NSTextField(wrappingLabelWithString: message)
         title.preferredMaxLayoutWidth = max(1, content.bounds.width - 80)
         title.alignment = .center
