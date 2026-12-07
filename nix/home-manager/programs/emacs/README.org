@@ -1180,15 +1180,12 @@ The default tab name uses the buffer name."
            (setq-local eldoc-documentation-strategy
                        #'eldoc-documentation-compose-eagerly)
            (eldoc-mode 1)))
-       (set-face-attribute 'flymake-error nil
-                           :background "#551327"
-                           :underline '(:style wave :color "#ff7a5f"))
-       (set-face-attribute 'flymake-warning nil
-                           :background "#403f22"
-                           :underline '(:style wave :color "#f0c060"))
-       (set-face-attribute 'flymake-note nil
-                           :background "#104324"
-                           :underline '(:style wave :color "#30c489")))
+       (pcase-dolist (`(,face ,background ,underline)
+                      '((flymake-error   "#551327" "#ff7a5f")
+                        (flymake-warning "#403f22" "#f0c060")
+                        (flymake-note    "#104324" "#30c489")))
+         (set-face-attribute face nil :background background
+                             :underline (list :style 'wave :color underline))))
 
      (use-package flymake-ruff
        :ensure t
@@ -2126,7 +2123,7 @@ The default tab name uses the buffer name."
         :preface
         (defun my:markdown-mode-setup ()
           "Configure indentation and Eglot for Markdown buffers."
-          (setq-local tab-width 4)
+          (my:set-tab-width-to-four)
           (eglot-ensure))
         :hook (markdown-ts-mode-hook . my:markdown-mode-setup)
         :config
