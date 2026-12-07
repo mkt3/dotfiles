@@ -1,3 +1,14 @@
+function has_active_address(value,    addresses, count, i, addr) {
+  count = split(value, addresses, ",")
+  for (i = 1; i <= count; i++) {
+    addr = addresses[i]
+    gsub(/[[:space:]]/, "", addr)
+    sub(/\/.*/, "", addr)
+    if (tolower(addr) in active) return 1
+  }
+  return 0
+}
+
 FILENAME == "-" {
   if ($1 == "inet" || $1 == "inet6") {
     sub(/%.*/, "", $2)
@@ -8,13 +19,7 @@ FILENAME == "-" {
 /^[[:space:]]*Address[[:space:]]*=/ {
   sub(/^[^=]*=/, "")
   sub(/#.*/, "")
-  count = split($0, addresses, ",")
-  for (i = 1; i <= count; i++) {
-    addr = addresses[i]
-    gsub(/[[:space:]]/, "", addr)
-    sub(/\/.*/, "", addr)
-    if (tolower(addr) in active) profile = FILENAME
-  }
+  if (has_active_address($0)) profile = FILENAME
 }
 END {
   sub(/^.*\//, "", profile)

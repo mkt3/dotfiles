@@ -1645,17 +1645,20 @@ The default tab name uses the buffer name."
                     "copy-calendar" nil "bash"
                     my:copy-calendar-script))))
 
+         (defun my:org-files-in-directories (directories)
+           "Return distinct .org and .org.gpg files found recursively in DIRECTORIES."
+           (seq-uniq
+            (mapcan (lambda (directory)
+                      (when (file-directory-p directory)
+                        (directory-files-recursively directory "\\.org\\(?:\\.gpg\\)?\\'")))
+                    directories)))
+
          (defun my:org-clock-report-files ()
            "Return GTD, project, and daily-note files for clock reports."
            (let* ((directories (list my:d:org-gtd
                                      (expand-file-name "project" my:d:org-roam)
                                      (expand-file-name my:org-roam-dailies-directory my:d:org-roam)))
-                  (files
-                   (seq-uniq
-                    (mapcan (lambda (directory)
-                              (when (file-directory-p directory)
-                                (directory-files-recursively directory "\\.org\\(?:\\.gpg\\)?\\'")))
-                            directories))))
+                  (files (my:org-files-in-directories directories)))
              (seq-uniq (append files (org-add-archive-files files)))))
 
          (defun my:gtd ()
