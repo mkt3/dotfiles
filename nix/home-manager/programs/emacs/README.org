@@ -106,16 +106,17 @@
 *** Archives and use-package
    #+begin_src emacs-lisp
      (eval-and-compile
-       (customize-set-variable
-        'package-archives '(("org" . "https://orgmode.org/elpa/")
-                            ("melpa" . "https://melpa.org/packages/")
-                            ("gnu" . "https://elpa.gnu.org/packages/")
-                            ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
-       (customize-set-variable
-        'package-archive-priorities '(("org" . 30)
-                                      ("gnu" . 20)
-                                      ("nongnu" . 15)
-                                      ("melpa" . 10)))
+       (let ((archives '(("org" "https://orgmode.org/elpa/" 30)
+                         ("melpa" "https://melpa.org/packages/" 10)
+                         ("gnu" "https://elpa.gnu.org/packages/" 20)
+                         ("nongnu" "https://elpa.nongnu.org/nongnu/" 15))))
+         (customize-set-variable
+          'package-archives
+          (mapcar (pcase-lambda (`(,name ,url ,_)) (cons name url)) archives))
+         (customize-set-variable
+          'package-archive-priorities
+          (sort (mapcar (pcase-lambda (`(,name ,_ ,priority)) (cons name priority)) archives)
+                :key #'cdr :lessp #'>)))
        (package-initialize)
        (setopt use-package-hook-name-suffix nil)
        (setopt use-package-vc-prefer-newest t))
@@ -1990,26 +1991,27 @@ The default tab name uses the buffer name."
               (cdr (assoc-string (substring placeholder 2 -1) fields case-fold-search)))
             content t t))
 
+         (defun my:citar-paper-note-fields (key entry)
+           "Return the paper note template fields for KEY and bibliographic ENTRY."
+           (require 'org-id)
+           (let ((system-time-locale "C")
+                 (now (current-time)))
+             `(("id" . ,(org-id-new))
+               ("citekey" . ,key)
+               ,@(mapcar (lambda (field)
+                           (cons field (citar-get-display-value (list field) entry)))
+                         '("title" "author" "year" "doi" "url" "abstract"))
+               ("created" . ,(format-time-string "[%Y-%m-%d %a %H:%M]" now))
+               ("scheduled" . ,(format-time-string "<%Y-%m-%d %a>" now)))))
+
          (defun my:citar-paper-note-format (key entry)
            "Insert a paper note for KEY using bibliographic ENTRY."
            (unless (file-readable-p my:f:paper-note-template)
              (user-error "Paper note template is not readable: %s" my:f:paper-note-template))
-           (require 'org-id)
-           (let* ((system-time-locale "C")
-                  (now (current-time))
-                  (created (format-time-string "[%Y-%m-%d %a %H:%M]" now))
-                  (scheduled (format-time-string "<%Y-%m-%d %a>" now))
-                  (content (with-temp-buffer
-                             (insert-file-contents my:f:paper-note-template)
-                             (buffer-string)))
-                  (fields `(("id" . ,(org-id-new))
-                            ("citekey" . ,key)
-                            ,@(mapcar (lambda (field)
-                                        (cons field (citar-get-display-value (list field) entry)))
-                                      '("title" "author" "year" "doi" "url" "abstract"))
-                            ("created" . ,created)
-                            ("scheduled" . ,scheduled))))
-             (insert (my:citar-expand-paper-note-template content fields))
+           (let ((content (with-temp-buffer
+                            (insert-file-contents my:f:paper-note-template)
+                            (buffer-string))))
+             (insert (my:citar-expand-paper-note-template content (my:citar-paper-note-fields key entry)))
              (goto-char (point-min))))
          (setopt citar-note-format-function #'my:citar-paper-note-format))
 
