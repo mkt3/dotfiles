@@ -143,6 +143,7 @@
 ** Paths and state
    #+begin_src emacs-lisp
      (load (locate-user-emacs-file "paths.el") nil 'nomessage)
+     (defconst my:d:ddskk (expand-file-name "ddskk.d" user-emacs-directory))
      (defconst my:d:org-gtd (expand-file-name "gtd" my:d:org))
      (defconst my:org-roam-dailies-directory "daily_notes/"
        "Daily note directory relative to the Org-roam root.")
@@ -488,9 +489,8 @@
        (set-fontset-font t 'unicode (font-spec :family "Hack Nerd Font") nil 'append)
 
        (with-eval-after-load 'org
-         (set-face-attribute 'org-table nil :inherit 'fixed-pitch)
-         (set-face-attribute 'org-block nil :inherit 'fixed-pitch)
-         (set-face-attribute 'org-code  nil :inherit 'fixed-pitch)))
+         (dolist (face '(org-table org-block org-code))
+           (set-face-attribute face nil :inherit 'fixed-pitch))))
 
      (use-package nerd-icons :ensure t)
 
@@ -751,11 +751,8 @@ The default tab name uses the buffer name."
        ;; hook so reloading this configuration cannot schedule it twice.
        (skk-preload nil)
        (skk-byte-compile-init-file t)
-       (skk-user-directory
-        (expand-file-name "ddskk.d" user-emacs-directory))
-       (skk-init-file
-        (expand-file-name "init.el"
-                          (expand-file-name "ddskk.d" user-emacs-directory)))
+       (skk-user-directory my:d:ddskk)
+       (skk-init-file (expand-file-name "init.el" my:d:ddskk))
        :init
        (setq viper-mode nil)
        ;; Do not replace DDSKK's default dictionary with nil when the
