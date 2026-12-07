@@ -14,6 +14,14 @@ DEV_ENV="${DEV_ENV:-y}"
 # shellcheck source=/dev/null
 . "${REPO_DIR}/scripts/nix/setup.sh"
 
+configuration_attr_for() {
+    case "$1" in
+        NixOS) printf 'nixosConfigurations."%s".config.system.build.toplevel\n' "$HOSTNAME_ENV" ;;
+        Darwin) printf 'darwinConfigurations."%s".system\n' "$HOSTNAME_ENV" ;;
+        *) printf 'homeConfigurations."%s".activationPackage\n' "$USER" ;;
+    esac
+}
+
 DISTRO="${CHECK_DISTRO:-$DISTRO}"
 case "$DISTRO" in
     Ubuntu) GUI_ENV="${GUI_ENV:-n}" ;;
@@ -30,19 +38,7 @@ if [ "${SKIP_FLAKE_SHOW:-n}" != "y" ]; then
     nix flake show "$flake_ref"
 fi
 
-case "$DISTRO" in
-    NixOS)
-        configuration_attr="nixosConfigurations.\"${HOSTNAME_ENV}\".config.system.build.toplevel"
-        ;;
-    Darwin)
-        configuration_attr="darwinConfigurations.\"${HOSTNAME_ENV}\".system"
-        ;;
-    *)
-        configuration_attr="homeConfigurations.\"${USER}\".activationPackage"
-        ;;
-esac
-
-target="${flake_ref}#${configuration_attr}"
+target="${flake_ref}#$(configuration_attr_for "$DISTRO")"
 if [ -n "${BUILD_OUTPUT_FILE:-}" ]; then
     nix build \
         "$target" \
