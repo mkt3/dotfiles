@@ -9,25 +9,26 @@
   methods,
 }:
 let
-  loadCatalog =
+  entriesForMethod =
     method:
-    let
-      catalog = import ./package-catalog.nix {
-        inherit catalogFile os isDev isGUI method;
-      };
-    in
-    import ./classify-nix-entries.nix {
-      inherit programsDir;
-      inherit (catalog) entries;
-    };
-  catalogs = map loadCatalog methods;
-  moduleNames = lib.concatMap (catalog: catalog.moduleNames) catalogs;
-  packageNames = lib.concatMap (catalog: catalog.packageNames) catalogs;
+    (import ./package-catalog.nix {
+      inherit
+        catalogFile
+        os
+        isDev
+        isGUI
+        method
+        ;
+    }).entries;
+  classified = import ./classify-nix-entries.nix {
+    inherit programsDir;
+    entries = lib.concatMap entriesForMethod methods;
+  };
   resolvePackage =
     name:
     lib.attrByPath (lib.splitString "." name) (throw "package not found in nixpkgs: ${name}") pkgs;
 in
 {
-  modules = map (name: programsDir + "/${name}") moduleNames;
-  packages = map resolvePackage packageNames;
+  modules = map (name: programsDir + "/${name}") classified.moduleNames;
+  packages = map resolvePackage classified.packageNames;
 }
