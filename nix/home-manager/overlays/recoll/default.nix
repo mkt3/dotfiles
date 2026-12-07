@@ -1,12 +1,5 @@
 final: prev:
 let
-  removeRequiredFragment =
-    phase: fragment: value:
-    if prev.lib.hasInfix fragment value then
-      prev.lib.replaceStrings [ fragment ] [ "" ] value
-    else
-      throw "recoll overlay: expected Darwin fragment was not found in ${phase}; review the nixpkgs Recoll definition";
-
   darwinAppInstall = ''
     mkdir $out/Applications
     mv $out/bin/recoll.app $out/Applications
@@ -19,6 +12,17 @@ in
 {
   recoll = prev.recoll.overrideAttrs (
     old:
+    let
+      removeRequiredFragment =
+        phase: fragment:
+        let
+          value = old.${phase} or "";
+        in
+        if prev.lib.hasInfix fragment value then
+          prev.lib.replaceStrings [ fragment ] [ "" ] value
+        else
+          throw "recoll overlay: expected Darwin fragment was not found in ${phase}; review the nixpkgs Recoll definition";
+    in
     {
       qtWrapperArgs = old.qtWrapperArgs ++ [
         "--prefix"
@@ -30,8 +34,8 @@ in
     // prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
       mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dx11mon=false" ];
       NIX_LDFLAGS = (old.NIX_LDFLAGS or "") + " -framework IOKit";
-      postInstall = removeRequiredFragment "postInstall" darwinAppInstall (old.postInstall or "");
-      postFixup = removeRequiredFragment "postFixup" darwinAppSymlink (old.postFixup or "");
+      postInstall = removeRequiredFragment "postInstall" darwinAppInstall;
+      postFixup = removeRequiredFragment "postFixup" darwinAppSymlink;
       meta = (old.meta or { }) // {
         broken = false;
       };
