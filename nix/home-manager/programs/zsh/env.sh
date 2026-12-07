@@ -21,8 +21,9 @@ if [ -d /proc/driver/nvidia/gpus ] && [ -n "$(ls -A /proc/driver/nvidia/gpus 2>/
 fi
 
 _dotfiles_nix_default_profile=/nix/var/nix/profiles/default
+_dotfiles_nix_bin_path="/run/current-system/sw/bin:${_dotfiles_nix_default_profile}/bin"
 if [ "$DISTRO" = "NixOS" ]; then
-    export PATH="/run/current-system/sw/bin:${_dotfiles_nix_default_profile}/bin:${PATH}"
+    export PATH="${_dotfiles_nix_bin_path}:${PATH}"
     export PATH="${XDG_STATE_HOME}/nix/profiles/profile/bin:/etc/profiles/per-user/${USER}/bin:/run/wrappers/bin:${PATH}"
 elif [ "$DISTRO" = "Darwin" ]; then
     MAC_DEFAULT_PATH="/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
@@ -33,7 +34,7 @@ elif [ "$DISTRO" = "Darwin" ]; then
 
     # nix
     export NIX_USER_PROFILE_DIR="/etc/profiles/per-user/${USER}"
-    export PATH="/run/current-system/sw/bin:${_dotfiles_nix_default_profile}/bin:${PATH}"
+    export PATH="${_dotfiles_nix_bin_path}:${PATH}"
     export PATH="${NIX_USER_PROFILE_DIR}/bin:${PATH}"
     export NIX_SSL_CERT_FILE="${_dotfiles_nix_default_profile}/etc/ssl/certs/ca-bundle.crt"
     export XDG_CONFIG_DIRS="/run/current-system/sw/etc/xdg:${_dotfiles_nix_default_profile}/etc/xdg"
@@ -58,4 +59,4 @@ else
 fi
 
 export PATH="${HOME}/.local/bin:${PATH}"
-unset _dotfiles_nix_default_profile
+unset _dotfiles_nix_default_profile _dotfiles_nix_bin_path
