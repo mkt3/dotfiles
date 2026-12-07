@@ -33,12 +33,15 @@ repo_session_name() {
 }
 
 print_row() {
-    local key=$1 label=$2 session=$3
+    local key=$1 label=$2 session=$3 color icon
     if [[ -n $session ]]; then
-        printf '%s\t\033[32m\ue5fe %s\033[0m\n' "$key" "$label"
+        color=32
+        icon=$'\ue5fe'
     else
-        printf '%s\t\033[34m\ue5ff %s\033[0m\n' "$key" "$label"
+        color=34
+        icon=$'\ue5ff'
     fi
+    printf '%s\t\033[%sm%s %s\033[0m\n' "$key" "$color" "$icon" "$label"
 }
 
 list_candidates() {

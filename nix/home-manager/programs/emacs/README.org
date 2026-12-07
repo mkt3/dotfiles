@@ -1980,6 +1980,14 @@ The default tab name uses the buffer name."
          (citar-additional-fields '("abstract"))
          (citar-file-open-functions '(("html" . citar-file-open-external) (t . find-file)))
          :config
+         (defun my:citar-expand-paper-note-template (content fields)
+           "Return CONTENT with placeholders replaced by values from FIELDS."
+           (replace-regexp-in-string
+            (concat "\\${" (regexp-opt (mapcar #'car fields)) "}")
+            (lambda (placeholder)
+              (cdr (assoc-string (substring placeholder 2 -1) fields case-fold-search)))
+            content t t))
+
          (defun my:citar-paper-note-format (key entry)
            "Insert a paper note for KEY using bibliographic ENTRY."
            (unless (file-readable-p my:f:paper-note-template)
@@ -1999,12 +2007,7 @@ The default tab name uses the buffer name."
                                       '("title" "author" "year" "doi" "url" "abstract"))
                             ("created" . ,created)
                             ("scheduled" . ,scheduled))))
-             (insert
-              (replace-regexp-in-string
-               (concat "\\${" (regexp-opt (mapcar #'car fields)) "}")
-               (lambda (placeholder)
-                 (cdr (assoc-string (substring placeholder 2 -1) fields case-fold-search)))
-               content t t))
+             (insert (my:citar-expand-paper-note-template content fields))
              (goto-char (point-min))))
          (setopt citar-note-format-function #'my:citar-paper-note-format))
 
