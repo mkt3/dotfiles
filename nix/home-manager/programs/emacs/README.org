@@ -986,7 +986,7 @@ The default tab name uses the buffer name."
           (setq-local completion-at-point-functions
                       (cons #'tempel-complete
                             completion-at-point-functions)))
-        :hook ((prog-mode-hook text-mode-hook org-mode-hook) . my:tempel-setup-capf))
+        :hook ((prog-mode-hook text-mode-hook) . my:tempel-setup-capf))
     #+end_src
 *** Corfu
     #+begin_src emacs-lisp
@@ -2366,7 +2366,7 @@ The default tab name uses the buffer name."
     (use-package dired-preview
       :ensure t
       :preface
-      (defun my:dired-preview-to-the-right ()
+      (defun my:dired-preview-to-the-left ()
         "Return the display action used for Dired previews."
         '((display-buffer-in-side-window)
           (side . left)
@@ -2386,7 +2386,7 @@ The default tab name uses the buffer name."
                "epub"
                "\\)"))
       (dired-preview-display-action-alist
-       #'my:dired-preview-to-the-right)
+       #'my:dired-preview-to-the-left)
       :bind (nil
              :map dired-mode-map
              ("P"  . dired-preview-mode)))
