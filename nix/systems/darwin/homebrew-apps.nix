@@ -15,7 +15,6 @@ let
         method
         ;
       catalogFile = ../../packages.toml;
-      programsDir = ./programs;
     };
   masApps = builtins.listToAttrs (
     map (entry: {

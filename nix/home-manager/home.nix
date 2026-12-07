@@ -19,14 +19,14 @@ let
     pkgs.openssh
   ];
   dotfilesPaths = import ./paths.nix { inherit homeDirectory isDarwin; };
-  syncPrivateCheckout = label: repository: checkout: ''
+  syncPrivateCheckout = label: checkout: ''
     PATH="${activationPath}:$PATH" \
       SSH_AUTH_SOCK="$(${lib.getExe' pkgs.gnupg "gpgconf"} --list-dirs agent-ssh-socket)" \
       run ${lib.getExe pkgs.bash} ${./_sync_private_checkout.sh} ${
         lib.escapeShellArgs [
           label
-          repository
-          checkout
+          checkout.repository
+          checkout.dir
         ]
       }
   '';
@@ -50,7 +50,7 @@ in
   # macOS. The script never initiates interactive GitHub authentication.
   home.activation.sharedSKKDictionary = lib.mkIf isGUI (
     lib.hm.dag.entryAfter [ "writeBoundary" ] (
-      syncPrivateCheckout "shared SKK dictionary" "mkt3/skk-dict" dotfilesPaths.skkDictionaryDir
+      syncPrivateCheckout "shared SKK dictionary" dotfilesPaths.skkDictionary
     )
   );
 
@@ -58,7 +58,7 @@ in
   # The script never overwrites local changes or starts GitHub authentication.
   home.activation.paperNotes = lib.mkIf isGUI (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      ${syncPrivateCheckout "paper notes" "mkt3/paper-notes" dotfilesPaths.paperNotesDir}
+      ${syncPrivateCheckout "paper notes" dotfilesPaths.paperNotes}
       PATH="${activationPath}:$PATH" \
         run ${lib.getExe pkgs.bash} ${./_setup_paper_notes.sh} ${lib.escapeShellArgs [
           dotfilesPaths.paperNotesPapersDir

@@ -22,7 +22,7 @@ let
   };
   networkPlugin = pkgs.replaceVars ./plugins/network.sh {
     # sudoers matches this profile path.
-    WG_BIN = "/etc/profiles/per-user/${config.home.username}/bin/wg";
+    WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;
     WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
   };
   taskFile = "${config.xdg.stateHome}/emacs/${dotfilesPaths.orgClockTaskFileName}";

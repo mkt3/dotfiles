@@ -127,7 +127,6 @@ let
       inherit catalogFile os method;
       isDev = true;
       isGUI = true;
-      programsDir = programsDirFor os method;
     };
 
   selectionChecks =
@@ -140,10 +139,10 @@ let
             selected = selectedCatalog os method;
             classifiedNames =
               if elem method moduleMethods then
-                [
-                  selected.moduleNames
-                  selected.packageNames
-                ]
+                import ./classify-nix-entries.nix {
+                  inherit (selected) entries;
+                  programsDir = programsDirFor os method;
+                }
               else
                 [ ];
           in

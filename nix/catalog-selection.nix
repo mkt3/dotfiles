@@ -11,15 +11,14 @@
 let
   loadCatalog =
     method:
-    import ./package-catalog.nix {
-      inherit
-        catalogFile
-        programsDir
-        os
-        isDev
-        isGUI
-        method
-        ;
+    let
+      catalog = import ./package-catalog.nix {
+        inherit catalogFile os isDev isGUI method;
+      };
+    in
+    import ./classify-nix-entries.nix {
+      inherit programsDir;
+      inherit (catalog) entries;
     };
   catalogs = map loadCatalog methods;
   moduleNames = lib.concatMap (catalog: catalog.moduleNames) catalogs;

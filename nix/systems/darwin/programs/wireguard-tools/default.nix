@@ -3,10 +3,10 @@
   ...
 }:
 let
-  profileBin = "/etc/profiles/per-user/${username}/bin";
+  paths = import ../../../../wireguard-paths.nix username;
 in
 {
   security.sudo.extraConfig = ''
-    ${username} ALL=(ALL) NOPASSWD: ${profileBin}/wg-quick up *, ${profileBin}/wg-quick down *, ${profileBin}/wg show *
+    ${username} ALL=(ALL) NOPASSWD: ${paths.wgQuick} up *, ${paths.wgQuick} down *, ${paths.wg} show *
   '';
 }

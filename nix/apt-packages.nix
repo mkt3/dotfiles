@@ -8,7 +8,6 @@ let
     inherit catalogFile isDev isGUI;
     os = "ubuntu";
     method = "apt";
-    programsDir = ./home-manager/programs;
   };
 in
 builtins.concatStringsSep "\n" catalog.names

@@ -1,9 +1,13 @@
 { homeDirectory, isDarwin }:
 let
   ghqRoot = "${homeDirectory}/workspace/ghq";
-  repositoryDir = "${ghqRoot}/github.com/mkt3";
-  paperNotesDir = "${repositoryDir}/paper-notes";
-  skkDictionaryDir = "${repositoryDir}/skk-dict";
+  githubDir = repository: "${ghqRoot}/github.com/${repository}";
+  checkout = repository: {
+    inherit repository;
+    dir = githubDir repository;
+  };
+  paperNotes = checkout "mkt3/paper-notes";
+  skkDictionary = checkout "mkt3/skk-dict";
   dataDir = "${homeDirectory}/${if isDarwin then "GoogleDrive/local_data_dir" else "Nextcloud"}";
   orgDir = "${dataDir}/orgnotes";
   orgRoamDir = "${orgDir}/roam";
@@ -14,12 +18,14 @@ in
     dataDir
     orgDir
     orgRoamDir
-    skkDictionaryDir
-    paperNotesDir
+    skkDictionary
+    paperNotes
     ;
-  dotfilesDir = "${repositoryDir}/dotfiles";
-  skkDictionaryFile = "${skkDictionaryDir}/SKK-JISYO.shared";
+  skkDictionaryDir = skkDictionary.dir;
+  paperNotesDir = paperNotes.dir;
+  dotfilesDir = githubDir "mkt3/dotfiles";
+  skkDictionaryFile = "${skkDictionary.dir}/SKK-JISYO.shared";
   orgRoamPaperDir = "${orgRoamDir}/reference/paper";
   orgClockTaskFileName = "org-clock-current-task.txt";
-  paperNotesPapersDir = "${paperNotesDir}/papers";
+  paperNotesPapersDir = "${paperNotes.dir}/papers";
 }
