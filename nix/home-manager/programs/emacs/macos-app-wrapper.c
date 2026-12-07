@@ -31,31 +31,36 @@ static void executable_directory(char directory[PATH_MAX]) {
   *separator = '\0';
 }
 
+static const char *first_empty_component(const char *component) {
+  while (*component != '\0' && *component != ':') {
+    const char *separator = strchr(component, ':');
+    if (separator == NULL) {
+      return NULL;
+    }
+    component = separator + 1;
+  }
+  return component;
+}
+
 /* Match the load-path transformation performed by emacsWithPackages. */
 static char *add_before_first_empty(const char *value, const char *addition) {
   size_t value_length;
   size_t addition_length = strlen(addition);
   size_t insertion;
+  const char *empty;
   char *result;
 
   if (value == NULL) {
     value = "";
   }
 
-  value_length = strlen(value);
-  if (value_length == 0 || value[0] == ':') {
-    insertion = 0;
-  } else {
-    const char *separator = strstr(value, "::");
-    if (separator != NULL) {
-      insertion = (size_t)(separator - value) + 1;
-    } else if (value[value_length - 1] == ':') {
-      insertion = value_length;
-    } else {
-      return strdup(value);
-    }
+  empty = first_empty_component(value);
+  if (empty == NULL) {
+    return strdup(value);
   }
 
+  insertion = (size_t)(empty - value);
+  value_length = strlen(value);
   result = malloc(value_length + addition_length + 2);
   if (result == NULL) {
     return NULL;

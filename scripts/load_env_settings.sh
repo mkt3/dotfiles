@@ -37,8 +37,9 @@ for setting_name in "${required_settings[@]}"; do
     [[ -n "${!setting_name+x}" ]] || fail "$setting_name is missing"
 done
 is_valid_hostname "$HOSTNAME_ENV" || fail "HOSTNAME_ENV contains unsupported characters"
-[[ "$DEV_ENV" == y || "$DEV_ENV" == n ]] || fail "DEV_ENV must be y or n"
-[[ "$GUI_ENV" == y || "$GUI_ENV" == n ]] || fail "GUI_ENV must be y or n"
+for setting_name in DEV_ENV GUI_ENV; do
+    [[ "${!setting_name}" == y || "${!setting_name}" == n ]] || fail "$setting_name must be y or n"
+done
 
 export "${required_settings[@]}"
 unset required_settings
