@@ -5,6 +5,10 @@ set -eu
 INSTALL_DIR="${INSTALL_DIR:-$HOME/workspace/ghq/github.com/mkt3/dotfiles}"
 REPO_URL="https://github.com/mkt3/dotfiles"
 
+run_git() {
+    nix shell nixpkgs#git --command git "$@"
+}
+
 canonical_repo_url() {
     url="${1%/}"
     url="${url%.git}"
@@ -60,13 +64,13 @@ fi
 make_target=upgrade
 if [ ! -e "$INSTALL_DIR" ]; then
     echo "Cloning dotfiles..."
-    nix shell nixpkgs#git --command git clone "$REPO_URL" "$INSTALL_DIR"
+    run_git clone "$REPO_URL" "$INSTALL_DIR"
     make_target=apply
-elif ! nix shell nixpkgs#git --command git -C "$INSTALL_DIR" rev-parse --resolve-git-dir .git >/dev/null 2>&1; then
+elif ! run_git -C "$INSTALL_DIR" rev-parse --resolve-git-dir .git >/dev/null 2>&1; then
     echo "install.sh expected $INSTALL_DIR to be a git repository, but it is not."
     exit 1
 else
-    origin_url="$(nix shell nixpkgs#git --command git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
+    origin_url="$(run_git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
 
     if [ "$(canonical_repo_url "$origin_url")" != "$(canonical_repo_url "$REPO_URL")" ]; then
         echo "install.sh expected $INSTALL_DIR to point to $REPO_URL, but found ${origin_url:-no origin remote}."

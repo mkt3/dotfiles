@@ -111,14 +111,8 @@ done <"$tmp_dir/items"
 # The query at the end confirms that SketchyBar received the update batch.
 commands+=(--query bar)
 if ! sketchybar "${commands[@]}" >"$tmp_dir/applied.json" 2>>"$LOG_FILE" ||
-   ! jq -e -s --arg prefix "$workspace_prefix" --slurpfile next "$next_file" '
-     (if length == 1 then .[0].items else null end) as $items
-     | [$next[0][].item] as $expected
-     | ($items | index("workspace_separator")) as $separator
-     | $separator != null
-       and ([$items[] | select(startswith($prefix))] == $expected)
-       and ($items[($separator - ($expected | length)):$separator] == $expected)
-   ' "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
+   ! jq -e -s --arg prefix "$workspace_prefix" --slurpfile next "$next_file" \
+     -f "$SCRIPT_DIR/verify-workspaces.jq" "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
   debug "refresh failed: SketchyBar did not apply the workspace update"
   exit 1
 fi
