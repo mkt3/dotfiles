@@ -1,6 +1,7 @@
 {
   pkgs,
   config,
+  dotfilesPaths,
   os,
   isGUI,
   isLinux,
@@ -11,6 +12,7 @@
 let
   commonLanguage = "en_US.UTF-8";
   commonEditor = "vim";
+  personalZshenv = "${dotfilesPaths.nextcloudPersonalConfigDir}/env/zshenv";
 
 in
 {
@@ -88,8 +90,8 @@ in
       ++ lib.optionals isGUI [
         ''
           # personal env
-          if [ -f "${config.home.homeDirectory}/Nextcloud/personal_config/env/zshenv" ]; then
-            source "${config.home.homeDirectory}/Nextcloud/personal_config/env/zshenv"
+          if [ -f "${personalZshenv}" ]; then
+            source "${personalZshenv}"
           fi
         ''
       ]

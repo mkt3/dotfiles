@@ -22,6 +22,7 @@ in
     paperNotes
     ;
   dotfilesDir = githubDir "mkt3/dotfiles";
+  nextcloudPersonalConfigDir = "${homeDirectory}/Nextcloud/personal_config";
   skkDictionaryFile = "${skkDictionary.dir}/SKK-JISYO.shared";
   orgRoamPaperDir = "${orgRoamDir}/reference/paper";
   orgClockTaskFile = "${stateHome}/emacs/org-clock-current-task.txt";
