@@ -2094,19 +2094,22 @@ The default tab name uses the buffer name."
                    (cancel-change-group change-group)
                    (set-buffer-modified-p modified))))))
 
+         (defun my:org-hugo-export-file (org-file)
+           "Export ORG-FILE if non-draft, reusing its buffer if already open."
+           (let* ((existing-buffer (get-file-buffer org-file))
+                  (buffer (or existing-buffer (find-file-noselect org-file))))
+             (unwind-protect
+                 (with-current-buffer buffer
+                   (my:org-hugo-export-current-buffer))
+               (unless existing-buffer
+                 (kill-buffer buffer)))))
+
          (defun my:org-hugo-export-non-draft-notes ()
            "Export Org files marked #+hugo_draft: false under Org-roam's note/ directory to Markdown."
            (interactive)
            (let ((recentf-mode nil))
              (dolist (org-file (directory-files-recursively (expand-file-name "note" my:d:org-roam) "\\.org$"))
-               (let* ((existing-buffer (get-file-buffer org-file))
-                      (buffer (or existing-buffer
-                                  (find-file-noselect org-file nil nil nil))))
-                 (unwind-protect
-                     (with-current-buffer buffer
-                       (my:org-hugo-export-current-buffer))
-                   (unless existing-buffer
-                     (kill-buffer buffer))))))))
+               (my:org-hugo-export-file org-file)))))
      #+end_src
 *** Markdown
     #+begin_src emacs-lisp
