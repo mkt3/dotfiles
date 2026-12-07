@@ -2,6 +2,7 @@
   config,
   dotfilesPaths,
   lib,
+  orgClockChangeEvent,
   pkgs,
   ...
 }:
@@ -43,7 +44,11 @@ let
   };
   configDirectory = pkgs.runCommandLocal "sketchybar-config" { } ''
     mkdir -p "$out/plugins"
-    install -m755 ${./sketchybarrc} "$out/sketchybarrc"
+    install -m755 ${
+      pkgs.replaceVars ./sketchybarrc {
+        ORG_CLOCK_CHANGE_EVENT = lib.escapeShellArg orgClockChangeEvent;
+      }
+    } "$out/sketchybarrc"
     install -m755 ${colors} "$out/colors.sh"
     cp -R ${./items} "$out/items"
     cp -R ${./plugins}/. "$out/plugins/"

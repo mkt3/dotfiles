@@ -7,6 +7,7 @@
   isGUI,
   dotfilesPaths,
   monospaceFont,
+  orgClockChangeEvent,
   ...
 }:
 let
@@ -168,6 +169,7 @@ in
       ${elispDefconst "my:d:org-roam" dotfilesPaths.orgRoamDir}
       ${elispDefconst "my:d:org-roam-paper" dotfilesPaths.orgRoamPaperDir}
       (defvar my:org-clock-current-task-file ${builtins.toJSON dotfilesPaths.orgClockTaskFile})
+      ${elispDefconst "my:org-clock-change-event" orgClockChangeEvent}
       ${elispDefconst "my:d:paper-notes" dotfilesPaths.paperNotes.dir}
       ${elispDefconst "my:d:paper-notes-papers" dotfilesPaths.paperNotesPapersDir}
     '';

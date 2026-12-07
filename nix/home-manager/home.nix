@@ -39,6 +39,7 @@ in
   _module.args.monospaceFont = "PlemolJP Console NF";
   _module.args.claudeConfigDir = "${config.xdg.configHome}/claude";
   _module.args.tmuxMainSessionName = "main_session";
+  _module.args.orgClockChangeEvent = "org_clock_change";
   _module.args.dotfilesPaths = dotfilesPaths;
 
   home = {

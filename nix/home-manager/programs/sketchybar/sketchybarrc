@@ -47,10 +47,10 @@ separator_style=(
 sketchybar --add item "$WORKSPACE_SEPARATOR" left                     \
            --set "$WORKSPACE_SEPARATOR" "${separator_style[@]}"       \
                                                                     \
-           --add event org_clock_change                            \
+           --add event @ORG_CLOCK_CHANGE_EVENT@                    \
            --add item task left                                    \
            --set task script="$PLUGIN_DIR/org-task.sh"             \
-           --subscribe task org_clock_change                       \
+           --subscribe task @ORG_CLOCK_CHANGE_EVENT@               \
                                                                     \
            --add item task_separator left                          \
            --set task_separator "${separator_style[@]}"            \

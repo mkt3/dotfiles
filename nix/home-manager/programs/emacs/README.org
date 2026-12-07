@@ -1670,7 +1670,7 @@ The default tab name uses the buffer name."
              (insert task))
            (when-let* (((eq system-type 'darwin))
                        (sketchybar (executable-find "sketchybar")))
-             (call-process sketchybar nil 0 nil "--trigger" "org_clock_change")))
+             (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
 
          (defun my:org-clock-current-task-to-file ()
            "Publish the current clock task."
