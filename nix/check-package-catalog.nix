@@ -36,8 +36,12 @@ let
 
   inherit (builtins) elem;
   ensure = condition: message: if condition then true else throw "packages.toml: ${message}";
-  unknownKeys =
-    allowed: value: builtins.filter (key: !elem key allowed) (builtins.attrNames value);
+  checkAllowedKeys =
+    allowed: value: message:
+    let
+      extraKeys = builtins.filter (key: !elem key allowed) (builtins.attrNames value);
+    in
+    ensure (extraKeys == [ ]) "${message}: ${builtins.concatStringsSep ", " extraKeys}";
 
   checkEntry =
     groupName: source: entry:
@@ -50,12 +54,9 @@ let
         kind = entry.kind or null;
         name = if entry ? name && builtins.isString entry.name then entry.name else "<unknown>";
         methodName = if builtins.isString method then method else "<invalid>";
-        extraKeys = unknownKeys allowedEntryKeys entry;
       in
       builtins.deepSeq [
-        (ensure (
-          extraKeys == [ ]
-        ) "${label} contains unknown entry keys: ${builtins.concatStringsSep ", " extraKeys}")
+        (checkAllowedKeys allowedEntryKeys entry "${label} contains unknown entry keys")
         (ensure (
           entry ? name && builtins.isString entry.name && entry.name != ""
         ) "${label} entry must have a non-empty string name")
@@ -77,7 +78,6 @@ let
   checkGroup =
     groupName: group:
     let
-      extraKeys = unknownKeys allowedGroupKeys group;
       entries = map (
         source:
         let
@@ -92,9 +92,7 @@ let
     builtins.deepSeq (
       [
         (ensure (builtins.isAttrs group) "group '${groupName}' must be a table")
-        (ensure (
-          extraKeys == [ ]
-        ) "group '${groupName}' contains unknown keys: ${builtins.concatStringsSep ", " extraKeys}")
+        (checkAllowedKeys allowedGroupKeys group "group '${groupName}' contains unknown keys")
         (ensure (
           group ? type && elem group.type allowedTypes
         ) "group '${groupName}' has an unsupported or missing type")

@@ -60,20 +60,22 @@ backup_before_nix_darwin() {
     fi
 }
 
+apply_darwin_configuration() {
+    local darwin_args=(darwin switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV")
+    title "Setup with nix-darwin"
+    if ! command -v darwin-rebuild >/dev/null 2>&1; then
+        echo "Setting up initial nix-darwin..."
+        backup_before_nix_darwin /etc/shells
+        backup_before_nix_darwin /etc/nix/nix.conf
+        run_nixpkgs_nh "${darwin_args[@]}"
+    else
+        run_available_nh "${darwin_args[@]}"
+    fi
+}
+
 apply_configuration() {
     case "$DISTRO" in
-        Darwin)
-            local darwin_args=(darwin switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV")
-            title "Setup with nix-darwin"
-            if ! command -v darwin-rebuild >/dev/null 2>&1; then
-                echo "Setting up initial nix-darwin..."
-                backup_before_nix_darwin /etc/shells
-                backup_before_nix_darwin /etc/nix/nix.conf
-                run_nixpkgs_nh "${darwin_args[@]}"
-            else
-                run_available_nh "${darwin_args[@]}"
-            fi
-            ;;
+        Darwin) apply_darwin_configuration ;;
         NixOS)
             title "Setup NixOS"
             run_available_nh os switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV"
