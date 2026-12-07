@@ -31,19 +31,23 @@ fi
 context="${context} cwd=${PWD}"
 message=$(printf '%s\n%s' "$message" "$context")
 
-case ${AGENT_NOTIFY_TRANSPORT:-uservar} in
-  osc777)
-    osc=$(printf '\033]777;notify;%s;%s\a' "$title" "$message")
-    ;;
-  uservar)
-    payload=$(printf '%s\n%s' "$title" "$message" | base64 | tr -d '\n')
-    osc=$(printf '\033]1337;SetUserVar=agent_notify=%s\a' "$payload")
-    ;;
-  *)
-    printf 'notify.sh: unsupported AGENT_NOTIFY_TRANSPORT: %s\n' "$AGENT_NOTIFY_TRANSPORT" >&2
-    exit 2
-    ;;
-esac
+build_osc() {
+  case ${AGENT_NOTIFY_TRANSPORT:-uservar} in
+    osc777)
+      printf '\033]777;notify;%s;%s\a' "$1" "$2"
+      ;;
+    uservar)
+      payload=$(printf '%s\n%s' "$1" "$2" | base64 | tr -d '\n') || return
+      printf '\033]1337;SetUserVar=agent_notify=%s\a' "$payload"
+      ;;
+    *)
+      printf 'notify.sh: unsupported AGENT_NOTIFY_TRANSPORT: %s\n' "$AGENT_NOTIFY_TRANSPORT" >&2
+      return 2
+      ;;
+  esac
+}
+
+osc=$(build_osc "$title" "$message")
 
 emit() {
   if [ -n "${TMUX:-}" ]; then

@@ -25,6 +25,19 @@ canonical_repo_url() {
     printf '%s\n' "$url"
 }
 
+verify_existing_checkout() {
+    if ! run_git -C "$INSTALL_DIR" rev-parse --resolve-git-dir .git >/dev/null 2>&1; then
+        echo "install.sh expected $INSTALL_DIR to be a git repository, but it is not."
+        return 1
+    fi
+
+    origin_url="$(run_git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
+    if [ "$(canonical_repo_url "$origin_url")" != "$(canonical_repo_url "$REPO_URL")" ]; then
+        echo "install.sh expected $INSTALL_DIR to point to $REPO_URL, but found ${origin_url:-no origin remote}."
+        return 1
+    fi
+}
+
 install_nix() (
     installer="$(mktemp)"
     trap 'rm -f "$installer"' EXIT
@@ -61,21 +74,13 @@ if ! load_nix; then
     fi
 fi
 
-make_target=upgrade
 if [ ! -e "$INSTALL_DIR" ]; then
     echo "Cloning dotfiles..."
     run_git clone "$REPO_URL" "$INSTALL_DIR"
     make_target=apply
-elif ! run_git -C "$INSTALL_DIR" rev-parse --resolve-git-dir .git >/dev/null 2>&1; then
-    echo "install.sh expected $INSTALL_DIR to be a git repository, but it is not."
-    exit 1
 else
-    origin_url="$(run_git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null || true)"
-
-    if [ "$(canonical_repo_url "$origin_url")" != "$(canonical_repo_url "$REPO_URL")" ]; then
-        echo "install.sh expected $INSTALL_DIR to point to $REPO_URL, but found ${origin_url:-no origin remote}."
-        exit 1
-    fi
+    verify_existing_checkout
+    make_target=upgrade
 fi
 
 # shellcheck source=/dev/null
