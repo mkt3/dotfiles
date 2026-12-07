@@ -15,35 +15,7 @@ active_vpn_profile() {
 
   for iface in "${interfaces[@]}"; do
     ifconfig "$iface" 2>/dev/null
-  done | match_vpn_profile "${configs[@]}"
-}
-
-match_vpn_profile() {
-  awk '
-    FILENAME == "-" {
-      if ($1 == "inet" || $1 == "inet6") {
-        sub(/%.*/, "", $2)
-        active[tolower($2)] = 1
-      }
-      next
-    }
-    /^[[:space:]]*Address[[:space:]]*=/ {
-      sub(/^[^=]*=/, "")
-      sub(/#.*/, "")
-      count = split($0, addresses, ",")
-      for (i = 1; i <= count; i++) {
-        addr = addresses[i]
-        gsub(/[[:space:]]/, "", addr)
-        sub(/\/.*/, "", addr)
-        if (tolower(addr) in active) profile = FILENAME
-      }
-    }
-    END {
-      sub(/^.*\//, "", profile)
-      sub(/\.conf$/, "", profile)
-      print profile
-    }
-  ' - "$@"
+  done | awk -f "$(dirname "$0")/match-vpn-profile.awk" - "${configs[@]}"
 }
 
 VPN=$(active_vpn_profile)
