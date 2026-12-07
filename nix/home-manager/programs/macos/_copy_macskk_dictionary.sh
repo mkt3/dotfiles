@@ -6,7 +6,8 @@ set -euo pipefail
 # Deploy a regular-file copy from the Git-managed source when it is available.
 shared_skk_source="$1"
 macskk_dictionary_dir="$HOME/Library/Containers/net.mtgto.inputmethod.macSKK/Data/Documents/Dictionaries"
-macskk_shared_skk="$macskk_dictionary_dir/SKK-JISYO.shared"
+dictionary_name=SKK-JISYO.shared
+macskk_shared_skk="$macskk_dictionary_dir/$dictionary_name"
 
 [[ -f "$shared_skk_source" ]] || exit 0
 
@@ -19,7 +20,7 @@ if [[ ! -L "$macskk_shared_skk" && -f "$macskk_shared_skk" ]] && /usr/bin/cmp -s
   exit 0
 fi
 
-staged=$(/usr/bin/mktemp "$macskk_dictionary_dir/.SKK-JISYO.shared.XXXXXX")
+staged=$(/usr/bin/mktemp "$macskk_dictionary_dir/.$dictionary_name.XXXXXX")
 trap '/bin/rm -f "$staged"' EXIT
 /bin/cp "$shared_skk_source" "$staged"
 /bin/mv -fh "$staged" "$macskk_shared_skk"
