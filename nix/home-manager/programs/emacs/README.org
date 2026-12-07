@@ -1754,6 +1754,12 @@ The default tab name uses the buffer name."
          "#+title: ${title}\n#+date: %U\n#+last_modified: %U\n"
          "Common metadata for new Org-roam notes.")
 
+       (defun my:org-roam-capture-template (key name path body)
+         "Build a plain capture template for NAME at PATH, with KEY and initial BODY."
+         `(,key ,name plain "%?"
+           :if-new (file+head ,path ,(concat my:org-roam-capture-header body))
+           :immediate-finish t :unnarrowed t))
+
        (use-package org-roam
          :ensure t
          :if (file-directory-p my:d:org-roam)
@@ -1797,55 +1803,18 @@ The default tab name uses the buffer name."
          :custom
          (org-roam-directory my:d:org-roam)
          (org-roam-dailies-directory my:org-roam-dailies-directory)
-         (org-roam-capture-templates `(("i" "idea" plain "%?"
-                                        :if-new
-                                        (file+head "idea/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "#+hugo_draft: true\n\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("n" "note" plain "%?"
-                                        :if-new
-                                        (file+head "note/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "#+hugo_draft: true\n\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("j" "project" plain "%?"
-                                        :if-new
-                                        (file+head "project/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "\n* External links\n\n* Tasks\n\n* Work log\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("b" "book" plain "%?"
-                                        :if-new
-                                        (file+head "reference/book/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("w" "web" plain "%?"
-                                        :if-new
-                                        (file+head "reference/web/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("c" "config" plain "%?"
-                                        :if-new
-                                        (file+head "config/${slug}.org.gpg"
-                                                   ,(concat my:org-roam-capture-header "\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("r" "record" plain "%?"
-                                        :if-new
-                                        (file+head "record/${slug}.org.gpg"
-                                                   ,(concat my:org-roam-capture-header "\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ("m" "memo" plain "%?"
-                                        :if-new
-                                        (file+head "memo/${slug}.org"
-                                                   ,(concat my:org-roam-capture-header "\n"))
-                                        :immediate-finish t
-                                        :unnarrowed t)
-                                       ))
+         (org-roam-capture-templates
+          (list
+           (my:org-roam-capture-template "i" "idea" "idea/${slug}.org" "#+hugo_draft: true\n\n")
+           (my:org-roam-capture-template "n" "note" "note/${slug}.org" "#+hugo_draft: true\n\n")
+           (my:org-roam-capture-template "j" "project" "project/${slug}.org"
+                                         "\n* External links\n\n* Tasks\n\n* Work log\n")
+           (my:org-roam-capture-template "b" "book" "reference/book/${slug}.org"
+                                         "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
+           (my:org-roam-capture-template "w" "web" "reference/web/${slug}.org" "\n")
+           (my:org-roam-capture-template "c" "config" "config/${slug}.org.gpg" "\n")
+           (my:org-roam-capture-template "r" "record" "record/${slug}.org.gpg" "\n")
+           (my:org-roam-capture-template "m" "memo" "memo/${slug}.org" "\n")))
          (org-roam-dailies-capture-templates
           '(("j" "journal" plain "%?"
              :jump-to-captured t
@@ -2024,12 +1993,9 @@ The default tab name uses the buffer name."
                              (buffer-string)))
                   (fields `(("id" . ,(org-id-new))
                             ("citekey" . ,key)
-                            ("title" . ,(citar-get-display-value '("title") entry))
-                            ("author" . ,(citar-get-display-value '("author") entry))
-                            ("year" . ,(citar-get-display-value '("year") entry))
-                            ("doi" . ,(citar-get-display-value '("doi") entry))
-                            ("url" . ,(citar-get-display-value '("url") entry))
-                            ("abstract" . ,(citar-get-display-value '("abstract") entry))
+                            ,@(mapcar (lambda (field)
+                                        (cons field (citar-get-display-value (list field) entry)))
+                                      '("title" "author" "year" "doi" "url" "abstract"))
                             ("created" . ,created)
                             ("scheduled" . ,scheduled))))
              (insert
