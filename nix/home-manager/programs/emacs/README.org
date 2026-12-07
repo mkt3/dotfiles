@@ -1829,21 +1829,22 @@ The default tab name uses the buffer name."
          (defun my:org-ensure-clock-summary-heading ()
            "Find or create a direct Clock summary child and return its position."
            (save-excursion
-             (let ((level (1+ (org-outline-level)))
+             (let ((heading-title "Clock summary")
+                   (level (1+ (org-outline-level)))
                    (end (save-excursion (org-end-of-subtree t t)))
                    found)
                (save-excursion
                  (forward-line 1)
                  (while (and (not found) (re-search-forward org-heading-regexp end t))
                    (when (and (= (org-outline-level) level)
-                              (string= (org-get-heading t t t t) "Clock summary"))
+                              (string= (org-get-heading t t t t) heading-title))
                      (setq found (line-beginning-position)))))
                (or found
                    (progn
                      (org-end-of-meta-data t)
                      (unless (bolp) (insert "\n"))
                      (prog1 (point)
-                       (insert (make-string level ?*) " Clock summary\n")))))))
+                       (insert (make-string level ?*) " " heading-title "\n")))))))
 
          (defun my:org-ensure-daily-clocktable (date)
            "Ensure the current daily entry has a Clock summary table for DATE."
