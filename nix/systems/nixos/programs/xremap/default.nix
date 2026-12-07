@@ -1,7 +1,15 @@
-{ username, xremap, ... }:
+{
+  lib,
+  username,
+  xremap,
+  ...
+}:
 let
   magicKeyboard = "Apple Inc. Magic Keyboard";
   weztermAppId = "org.wezfurlong.wezterm";
+  slackNumberRemap = lib.listToAttrs (
+    map (n: lib.nameValuePair "Super-${toString n}" "C-${toString n}") (lib.range 1 9)
+  );
   commonRemap = {
     "CapsLock" = "Ctrl_L";
     "KEY_102ND" = "KEY_GRAVE";
@@ -206,21 +214,12 @@ in
         {
           name = "Slack";
           application.only = [ "slack" ];
-          remap = {
+          remap = slackNumberRemap // {
             "Super-Shift-a" = "C-Shift-a";
             "Super-a" = "C-Shift-a";
             "Super-k" = "C-k";
             "Super-g" = "C-g";
             "C-Super-m" = "C-Enter";
-            "Super-1" = "C-1";
-            "Super-2" = "C-2";
-            "Super-3" = "C-3";
-            "Super-4" = "C-4";
-            "Super-5" = "C-5";
-            "Super-6" = "C-6";
-            "Super-7" = "C-7";
-            "Super-8" = "C-8";
-            "Super-9" = "C-9";
           };
         }
         {
