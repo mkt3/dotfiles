@@ -74,17 +74,8 @@ if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
   exit 1
 fi
 
-jq -j --slurpfile bar "$tmp_dir/bar.json" '
-  .[]
-  | . as $workspace
-  | [
-      .item,
-      (if $bar[0].items | index($workspace.item) then "existing" else "new" end),
-      (.number | tostring),
-      .displayName,
-      (if .isFocused then "on" else "off" end)
-    ][] + "\u0000"
-' "$next_file" >"$tmp_dir/items" || exit 1
+jq -j --slurpfile bar "$tmp_dir/bar.json" \
+  -f "$SCRIPT_DIR/workspace-items.jq" "$next_file" >"$tmp_dir/items" || exit 1
 
 commands=()
 while IFS= read -r item; do

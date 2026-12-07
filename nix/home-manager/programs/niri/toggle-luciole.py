@@ -27,6 +27,12 @@ def select_window(windows, current_id, stash_id):
     ))
 
 
+def destination_for_window(workspace_id, current_id, stash_id):
+    if workspace_id == current_id and current_id != stash_id:
+        return stash_id, False
+    return current_id, True
+
+
 def toggle():
     windows = [
         win for win in request("Windows")["Windows"]
@@ -40,15 +46,14 @@ def toggle():
     current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
     stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
     window = select_window(windows, current_id, stash_id)
-    hide = window["workspace_id"] == current_id and current_id != stash_id
-    destination_id = stash_id if hide else current_id
+    destination_id, should_focus = destination_for_window(window["workspace_id"], current_id, stash_id)
     send_action(
         "MoveWindowToWorkspace",
         window_id=window["id"],
         reference={"Id": destination_id},
         focus=False,
     )
-    if not hide:
+    if should_focus:
         send_action("FocusWindow", id=window["id"])
 
 
