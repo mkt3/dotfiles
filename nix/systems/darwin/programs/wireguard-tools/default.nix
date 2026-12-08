@@ -1,12 +1,20 @@
-{
-  username,
-  ...
-}:
+{ pkgs, username, ... }:
 let
-  paths = import ../../../../wireguard-paths.nix username;
+  wgVpn = pkgs.replaceVarsWith {
+    src = ./wg_vpn.py;
+    name = "wg-vpn";
+    dir = "bin";
+    isExecutable = true;
+    replacements = {
+      python = "${pkgs.python3}/bin/python3";
+      wgBin = "${pkgs.wireguard-tools}/bin";
+    };
+  };
+  command = "${wgVpn}/bin/wg-vpn";
 in
 {
+  environment.systemPackages = [ wgVpn ];
   security.sudo.extraConfig = ''
-    ${username} ALL=(ALL) NOPASSWD: ${paths.wgQuick} up *, ${paths.wgQuick} down *, ${paths.wg} show *
+    ${username} ALL=(root) NOPASSWD: ${command} list, ${command} interfaces, ${command} up *, ${command} down *
   '';
 }

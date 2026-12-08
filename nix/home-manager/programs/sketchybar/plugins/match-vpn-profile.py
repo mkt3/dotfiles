@@ -25,12 +25,16 @@ def matches(path, active):
 
 
 active = set()
+profiles = set()
 for line in sys.stdin:
     fields = line.split()
-    if len(fields) >= 2 and fields[0] in ("inet", "inet6"):
+    if fields[:1] == ["profile"]:
+        profiles.update(fields[1:])
+    elif len(fields) >= 2 and fields[0] in ("inet", "inet6"):
         addr = address(fields[1])
         if addr is not None:
             active.add(addr)
 
-profiles = [path.stem for path in map(Path, sys.argv[1:]) if matches(path, active)]
-print(profiles[0] if len(profiles) == 1 else "VPN")
+if active:
+    profiles.update(path.stem for path in map(Path, sys.argv[1:]) if matches(path, active))
+print(profiles.pop() if len(profiles) == 1 else "VPN")

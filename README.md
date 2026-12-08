@@ -37,12 +37,7 @@ It is not a plain collection of dotfiles. The repository also contains:
 2. Run:
 
 ```bash
-(
-  installer=$(mktemp) || exit 1
-  trap 'rm -f -- "$installer"' EXIT
-  curl -fsSL -o "$installer" https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh &&
-    sh "$installer"
-)
+sh <(curl -fsSL https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh)
 ```
 
 3. During setup, the installer asks for:
@@ -99,10 +94,7 @@ Use this when you want to reflect your own config changes without pulling newer 
 make update
 ```
 
-updates the repository without switching the system. Nix inputs are updated by
-the metis-plus cache builder, which commits a new `nix/flake.lock` only after its
-NixOS cache target has been built and pushed successfully. This keeps the lock
-published on `main` aligned with the contents available from Attic.
+updates the repository without switching the system.
 
 ```bash
 make upgrade
@@ -132,40 +124,6 @@ make check
 ```
 
 runs the local verification flow used to catch the same class of issues as CI before pushing changes.
-
-## Homelab Nix Cache
-
-NixOS hosts use the LAN-only Attic cache at
-`https://attic.mkt3.dev/dotfiles`. The first apply uses the existing Nix
-settings; after the switch, the declarative NixOS cache settings take effect.
-Nix falls back to other substituters or local builds when the homelab cache is
-unavailable, so being away from the LAN does not make the cache a deployment
-dependency. Ubuntu and macOS hosts do not use Attic.
-
-Update the tracked nvfetcher sources and shared lock in the synthetic
-cache-builder environment with:
-
-```bash
-make update-cache-flake-lock
-```
-
-This command is intended for the daily metis-plus cache builder. Normal apply
-and upgrade operations use the committed sources and do not run nvfetcher
-locally. Build the maximal NixOS profile used to warm the shared cache with:
-
-```bash
-make build-cache-targets
-```
-
-This builds a NixOS CUI/dev/GUI system profile from the repository's committed
-`flake.lock`, using temporary generated host inputs. Its closure contains the
-shared Nix packages needed by the smaller NixOS profiles. The command prints
-the resulting store path so the metis-plus cache builder can push its closure.
-Push credentials belong only on that server and must not be committed.
-
-Attic skips unchanged paths and paths signed by the configured NixOS and
-Numtide upstream caches. NixOS clients only need the public cache key; they do
-not need push credentials.
 
 ## Development Notes
 ### Package changes

@@ -29,8 +29,6 @@ let
     };
     "network.sh" = {
       PYTHON = lib.getExe pkgs.python3;
-      # sudoers matches this profile path.
-      WG_BIN = (import ../../../wireguard-paths.nix config.home.username).wg;
       WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
     };
     "org-task.sh".TASK_FILE = lib.escapeShellArg dotfilesPaths.orgClockTaskFile;
