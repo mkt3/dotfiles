@@ -46,13 +46,32 @@ detect_nix_platform() {
     echo "${nix_platform/arm64-darwin/aarch64-darwin}"
 }
 
+directory_contains() {
+    local ancestor=$1
+    local current=$2
+    while [[ ! "$current" -ef "$ancestor" ]]; do
+        [[ "$current" != / ]] || return 1
+        current=${current%/*}
+        current=${current:-/}
+    done
+    return 0
+}
+
 sync_flake_sources() (
     local nix_config_dir="$1"
     local nix_main_flake_dir="$2"
     local source_path=""
     local source_name=""
 
-    mkdir -p "$nix_main_flake_dir"
+    nix_config_dir=$(CDPATH='' cd -P -- "$nix_config_dir" && pwd -P) || return 1
+    mkdir -p -- "$nix_main_flake_dir" || return 1
+    nix_main_flake_dir=$(CDPATH='' cd -P -- "$nix_main_flake_dir" && pwd -P) || return 1
+    if directory_contains "$nix_config_dir" "$nix_main_flake_dir" ||
+       directory_contains "$nix_main_flake_dir" "$nix_config_dir"; then
+        printf 'Cannot sync overlapping Nix directories: source=%s destination=%s\n' \
+            "$nix_config_dir" "$nix_main_flake_dir" >&2
+        return 1
+    fi
 
     shopt -s dotglob nullglob
     for source_path in "${nix_config_dir}"/*; do
