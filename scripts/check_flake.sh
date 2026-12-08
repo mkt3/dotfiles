@@ -28,8 +28,11 @@ case "$DISTRO" in
     *) GUI_ENV="${GUI_ENV:-y}" ;;
 esac
 
-if [ "$DISTRO" = "NixOS" ] && { [ "${USE_SYNTHETIC_NIXOS_HARDWARE:-n}" = "y" ] || [ ! -f "$DEFAULT_NIXOS_HARDWARE_CONFIG" ]; }; then
-    use_synthetic_nixos_hardware
+if [ "$DISTRO" = "NixOS" ]; then
+    if [[ ${USE_SYNTHETIC_NIXOS_HARDWARE:-n} == y ||
+          ( -z ${NIXOS_HARDWARE_CONFIG_OVERRIDE:-} && ! -f $DEFAULT_NIXOS_HARDWARE_CONFIG ) ]]; then
+        use_synthetic_nixos_hardware
+    fi
 fi
 
 pre_setup_nix
