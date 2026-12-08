@@ -97,6 +97,7 @@
       hostProfile = hostProfiles.${hostname} or hostProfiles.default;
       specialArgs = inputs // {
         isNixOS = os == "nixos";
+        dotfilesDir = host.dotfilesDir or "${host.homeDirectory}/workspace/ghq/github.com/mkt3/dotfiles";
         inherit inputs;
         inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
         inherit (host)

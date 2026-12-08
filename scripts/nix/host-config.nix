@@ -7,6 +7,7 @@ in
   hostname = hostEnv "HOSTNAME";
   username = hostEnv "USERNAME";
   homeDirectory = hostEnv "HOME";
+  dotfilesDir = hostEnv "DOTFILES_DIR";
   isGUI = hostEnv "IS_GUI" == "y";
   isDev = hostEnv "IS_DEV" == "y";
 }

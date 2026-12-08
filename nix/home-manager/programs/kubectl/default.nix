@@ -3,14 +3,11 @@
   pkgs,
   ...
 }:
-let
-  kubeDir = "${config.xdg.configHome}/kube";
-in
 {
   home.packages = [ pkgs.kubectl ];
 
   home.sessionVariables = {
-    KUBECONFIG = "${kubeDir}/config";
-    KUBECACHEDIR = kubeDir;
+    KUBECONFIG = "${config.xdg.configHome}/kube/config";
+    KUBECACHEDIR = "${config.xdg.cacheHome}/kube";
   };
 }

@@ -94,6 +94,7 @@ write_host_json() (
         HOST_CONFIG_HOSTNAME="$HOSTNAME_ENV" \
         HOST_CONFIG_USERNAME="$USER" \
         HOST_CONFIG_HOME="$HOME" \
+        HOST_CONFIG_DOTFILES_DIR="$REPO_DIR" \
         HOST_CONFIG_IS_GUI="$GUI_ENV" \
         HOST_CONFIG_IS_DEV="$DEV_ENV" \
         nix eval --impure --json --file "${REPO_DIR}/scripts/nix/host-config.nix" > "$tmp_file" || return 1

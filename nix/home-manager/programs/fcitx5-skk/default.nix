@@ -88,7 +88,7 @@ in
             PreeditEnabledByDefault = true;
             ShowInputMethodInformation = true;
             showInputMethodInformationWhenFocusIn = false;
-            CompactInputMeathodInformation = true;
+            CompactInputMethodInformation = true;
             ShowFirstInputMethodInformation = true;
             DefaultPageSize = 5;
             OverrideXkbOption = false;
