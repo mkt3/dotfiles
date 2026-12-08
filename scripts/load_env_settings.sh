@@ -8,19 +8,19 @@ env_settings_error() {
 }
 
 load_env_settings() {
-    local script_dir env_file line setting_name
-    script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-    # shellcheck source=/dev/null
-    . "${script_dir}/env_settings.sh"
-
-    env_file=$(env_settings_file)
+    local script_dir env_file line setting_name pending
+    local pending_HOSTNAME_ENV pending_DEV_ENV pending_GUI_ENV
     local required_settings=(HOSTNAME_ENV DEV_ENV GUI_ENV)
-    unset "${required_settings[@]}"
+    script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || return 1
+    # shellcheck source=/dev/null
+    . "${script_dir}/env_settings.sh" || return 1
 
+    env_file=$(env_settings_file) || return 1
     if [[ ! -f "$env_file" ]]; then
         env_settings_error "$env_file" "file not found"
+        return 1
     fi
-    chmod 600 "$env_file"
+    chmod 600 "$env_file" || return 1
 
     # env_settings_error uses the file path only in its diagnostic.
     # shellcheck disable=SC2094
@@ -30,22 +30,40 @@ load_env_settings() {
             ""|'#'*) continue ;;
             HOSTNAME_ENV=*|DEV_ENV=*|GUI_ENV=*)
                 setting_name=${line%%=*}
-                [[ -z "${!setting_name+x}" ]] || env_settings_error "$env_file" "$setting_name is duplicated"
-                printf -v "$setting_name" '%s' "${line#*=}"
+                pending=pending_$setting_name
+                if [[ -n "${!pending+x}" ]]; then
+                    env_settings_error "$env_file" "$setting_name is duplicated"
+                    return 1
+                fi
+                printf -v "$pending" '%s' "${line#*=}"
                 ;;
-            *) env_settings_error "$env_file" "unknown or malformed entry: ${line}" ;;
+            *)
+                env_settings_error "$env_file" "unknown or malformed entry: ${line}"
+                return 1
+                ;;
         esac
-    done < "$env_file"
+    done < "$env_file" || return 1
 
     for setting_name in "${required_settings[@]}"; do
-        [[ -n "${!setting_name+x}" ]] || env_settings_error "$env_file" "$setting_name is missing"
+        pending=pending_$setting_name
+        if [[ -z "${!pending+x}" ]]; then
+            env_settings_error "$env_file" "$setting_name is missing"
+            return 1
+        fi
     done
-    is_valid_hostname "$HOSTNAME_ENV" || env_settings_error "$env_file" "HOSTNAME_ENV contains unsupported characters"
+    if ! is_valid_hostname "$pending_HOSTNAME_ENV"; then
+        env_settings_error "$env_file" "HOSTNAME_ENV contains unsupported characters"
+        return 1
+    fi
     for setting_name in DEV_ENV GUI_ENV; do
-        [[ "${!setting_name}" == y || "${!setting_name}" == n ]] || env_settings_error "$env_file" "$setting_name must be y or n"
+        pending=pending_$setting_name
+        if [[ "${!pending}" != y && "${!pending}" != n ]]; then
+            env_settings_error "$env_file" "$setting_name must be y or n"
+            return 1
+        fi
     done
 
-    export "${required_settings[@]}"
+    export HOSTNAME_ENV="$pending_HOSTNAME_ENV" DEV_ENV="$pending_DEV_ENV" GUI_ENV="$pending_GUI_ENV"
 }
 
 load_env_settings

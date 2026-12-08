@@ -68,41 +68,18 @@ workspace_args=(
   --slurpfile next "$next_file"
 )
 if ! sketchybar --query bar >"$tmp_dir/bar.json" 2>>"$LOG_FILE" ||
-   ! jq -s -r "${workspace_args[@]}" \
-     -f "$SCRIPT_DIR/obsolete-workspaces.jq" "$tmp_dir/bar.json" >"$tmp_dir/remove" 2>>"$LOG_FILE"; then
-  debug "refresh skipped: could not read the SketchyBar item inventory"
+   ! jq -s -j "${workspace_args[@]}" --arg color "$NORD_POLAR_NIGHT_LIGHT" \
+     --arg clickScript "$SCRIPT_DIR/click.sh" -f "$SCRIPT_DIR/workspace-commands.jq" \
+     "$tmp_dir/bar.json" >"$tmp_dir/commands" 2>>"$LOG_FILE"; then
+  debug "refresh skipped: could not prepare the SketchyBar workspace update"
   exit 1
 fi
 
-jq -j --slurpfile bar "$tmp_dir/bar.json" \
-  -f "$SCRIPT_DIR/workspace-items.jq" "$next_file" >"$tmp_dir/items" || exit 1
-
 commands=()
-while IFS= read -r item; do
-  commands+=(--remove "$item")
-done <"$tmp_dir/remove"
+while IFS= read -r -d '' argument; do
+  commands+=("$argument")
+done <"$tmp_dir/commands"
 
-read_field() {
-  IFS= read -r -d '' "$1"
-}
-
-declare item presence number label focused
-while read_field item && read_field presence && read_field number && read_field label && read_field focused; do
-  if [ "$presence" = "new" ]; then
-    commands+=(--add item "$item" left)
-  fi
-  commands+=(--move "$item" before "$WORKSPACE_SEPARATOR"
-             --set "$item" background.color="$NORD_POLAR_NIGHT_LIGHT"
-                           background.corner_radius=5
-                           background.height=20
-                           click_script="$SCRIPT_DIR/click.sh"
-                           icon="$number" label="$label"
-                           background.drawing="$focused"
-                           icon.highlight="$focused" label.highlight="$focused")
-done <"$tmp_dir/items"
-
-# The query at the end confirms that SketchyBar received the update batch.
-commands+=(--query bar)
 if ! sketchybar "${commands[@]}" >"$tmp_dir/applied.json" 2>>"$LOG_FILE" ||
    ! jq -e -s "${workspace_args[@]}" \
      -f "$SCRIPT_DIR/verify-workspaces.jq" "$tmp_dir/applied.json" >/dev/null 2>>"$LOG_FILE"; then
