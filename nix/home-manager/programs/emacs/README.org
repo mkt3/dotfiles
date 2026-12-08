@@ -1494,12 +1494,14 @@ The default tab name uses the buffer name."
                  (with-current-buffer source-buffer
                    (read-only-mode 1))))))
 
-         (defun my:org-clipboard-image-filename (directory)
-           "Return an unused timestamped PNG filename in DIRECTORY."
+         (defun my:org-create-clipboard-image-file (directory)
+           "Reserve a timestamped PNG file in DIRECTORY and return its name."
            (let* ((base (expand-file-name (format-time-string "%Y%m%d_%H%M%S") directory))
                   (suffix 0)
                   (filename (concat base ".png")))
-             (while (file-exists-p filename)
+             (while (condition-case nil
+                        (progn (write-region "" nil filename nil 'silent nil 'excl) nil)
+                      (file-already-exists t))
                (setq suffix (1+ suffix)
                      filename (format "%s_%d.png" base suffix)))
              filename))
@@ -1507,6 +1509,7 @@ The default tab name uses the buffer name."
          (defun my:org-insert-clipboard-image ()
            "Save the clipboard image and insert an Org file link."
            (interactive)
+           (barf-if-buffer-read-only)
            (unless buffer-file-name
              (user-error "Save the current Org buffer before inserting an image"))
            (when (file-remote-p buffer-file-name)
@@ -1516,13 +1519,17 @@ The default tab name uses the buffer name."
                  (note-directory (file-name-directory buffer-file-name))
                  (image-directory (concat buffer-file-name "_image")))
              (make-directory image-directory t)
-             (let ((filename
-                    (my:org-clipboard-image-filename image-directory)))
-               (unless (eq 0 (call-process pngpaste nil nil nil filename))
-                 (user-error "pngpaste failed to save the clipboard image"))
-               (insert
-                (org-link-make-string
-                 (concat "file:" (file-relative-name filename note-directory))))
+             (let ((filename (my:org-create-clipboard-image-file image-directory))
+                   linked)
+               (unwind-protect
+                   (progn
+                     (unless (eq 0 (call-process pngpaste nil nil nil filename))
+                       (user-error "pngpaste failed to save the clipboard image"))
+                     (atomic-change-group
+                       (insert (org-link-make-string
+                                (concat "file:" (file-relative-name filename note-directory)))))
+                     (setq linked t))
+                 (unless linked (delete-file filename)))
                (org-link-preview-region))))
          :bind (("C-c l" . org-store-link)
                 ("C-c c" . org-capture)
@@ -1914,11 +1921,14 @@ BODY defaults to a single newline."
            (when (and (not (active-minibuffer-window))
                       (not (my:paper-note-buffer-p))
                       (my:org-roam-note-buffer-p))
-             (save-excursion
+             (org-with-wide-buffer
                (goto-char (point-min))
-               (if (my:org-roam-todo-entry-p)
-                   (org-roam-tag-add (list my:roam-task-tag))
-                 (org-roam-tag-remove (list my:roam-task-tag))))))
+               (let* ((filetags (cdr (assoc "FILETAGS" (org-collect-keywords '("FILETAGS")))))
+                      (tagged (member my:roam-task-tag
+                                      (split-string (string-join filetags ":") "[: \t]+" t))))
+                 (if (my:org-roam-todo-entry-p)
+                     (unless tagged (org-roam-tag-add (list my:roam-task-tag)))
+                   (when tagged (org-roam-tag-remove (list my:roam-task-tag))))))))
 
          (defun my:enable-note-time-stamp ()
            "Update the current note's last_modified field before saving."
