@@ -2137,7 +2137,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
 
          (defun my:org-hugo-export-file (org-file)
            "Export ORG-FILE if non-draft, reusing its buffer if already open."
-           (let* ((existing-buffer (get-file-buffer org-file))
+           (let* ((existing-buffer (find-buffer-visiting org-file))
                   (buffer (or existing-buffer (find-file-noselect org-file))))
              (unwind-protect
                  (with-current-buffer buffer
