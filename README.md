@@ -231,7 +231,7 @@ make check-nixos
 make lint
 ```
 
-Use `make check` before pushing to run the complete suite. During development, the individual `check-*` targets provide faster feedback for the area being changed.
+Run `make check` before pushing. On Linux, also run `make check-nixos` to match the checks CI runs on Linux. During development, the individual `check-*` targets provide faster feedback for the area being changed.
 Taplo, ripgrep, ShellCheck, and actionlint use the nixpkgs revision pinned in `nix/flake.lock`.
 
 ## CI

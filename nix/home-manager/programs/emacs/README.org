@@ -522,7 +522,7 @@
        :config
        (add-to-list 'corfu-margin-formatters #'nerd-icons-corfu-formatter))
    #+end_src
-** Highlight-indent-guide
+** highlight-indent-guides
    #+begin_src emacs-lisp
      ;; (use-package highlight-indent-guides
      ;;   :ensure t

@@ -19,7 +19,7 @@ enroot start "<image.sqsh>" <command>
 ## List containers
 enroot list
 
-## Remove an container
+## Remove a container
 enroot remove "<image-name>"
 
 $ image-name: enroot list --column 1
