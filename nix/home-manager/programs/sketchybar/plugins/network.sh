@@ -7,15 +7,18 @@ active_vpn_profile() {
     wg_bin=$(command -v wg) || return 0
   fi
 
-  shopt -s nullglob
-  configs=(@WG_CONFIG_DIR@/*.conf)
-  (( ${#configs[@]} )) || return 0
   read -r -a interfaces < <(sudo -n "$wg_bin" show interfaces 2>/dev/null)
   (( ${#interfaces[@]} )) || return 0
 
+  shopt -s nullglob
+  configs=(@WG_CONFIG_DIR@/*.conf)
+  if (( ${#configs[@]} == 0 )); then
+    echo VPN
+    return
+  fi
   for iface in "${interfaces[@]}"; do
     ifconfig "$iface" 2>/dev/null
-  done | awk -f "$(dirname "$0")/match-vpn-profile.awk" - "${configs[@]}"
+  done | "@PYTHON@" "$(dirname "$0")/match-vpn-profile.py" "${configs[@]}"
 }
 
 VPN=$(active_vpn_profile)

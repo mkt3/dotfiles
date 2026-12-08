@@ -68,7 +68,7 @@ type = "basic"
 common = [
   { name = "zip", method = "nix", kind = "package" },
   { name = "unzip", method = "nix", kind = "package" },
-  { name = "wzip", method = "nix-hm", kind = "module" },
+  { name = "libarchive", method = "nix", kind = "package" },
 ]
 
 [tar]
