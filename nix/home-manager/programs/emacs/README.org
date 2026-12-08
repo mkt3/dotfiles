@@ -2316,9 +2316,12 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
       (defun my:find-ssh-file ()
         "Select an SSH host, then visit a file below its home directory."
         (interactive)
-        (let* ((host (completing-read "SSH host: " (my:tramp-ssh-hosts) nil t))
-               (default-directory (format "/ssh:%s:~/" host)))
-          (call-interactively #'find-file)))
+        (let ((hosts (my:tramp-ssh-hosts)))
+          (unless hosts (user-error "No SSH hosts configured"))
+          (let ((host (completing-read "SSH host: " hosts nil t)))
+            (unless (string-empty-p host)
+              (let ((default-directory (format "/ssh:%s:~/" host)))
+                (call-interactively #'find-file))))))
       :bind ("C-c s" . my:find-ssh-file)
       :custom
       (tramp-default-method "ssh")
@@ -2359,13 +2362,61 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
   #+end_src
 * File management
   #+begin_src emacs-lisp
+    (defun my:view-ssh-files (files)
+      "Transfer FILES sequentially and open each completed copy locally."
+      (when-let* ((file (car files)))
+        (let* ((dir (make-temp-file "emacs-view-" t))
+               (copy (file-name-concat dir (file-name-nondirectory file)))
+               (cleanup (apply-partially #'delete-directory dir t))
+               write-error)
+          (add-hook 'kill-emacs-hook cleanup)
+          (cl-labels
+              ((finish (problem)
+                 (unless problem
+                   (condition-case err
+                       (my:open-file-in-local-app copy)
+                     (error (setq problem (error-message-string err)))))
+                 (when problem
+                   (remove-hook 'kill-emacs-hook cleanup)
+                   (funcall cleanup)
+                   (message "Could not open %s: %s" file problem))
+                 (when (cdr files) (run-at-time 0 nil #'my:view-ssh-files (cdr files))))
+               (receive (proc bytes)
+                 (condition-case err
+                     (let ((coding-system-for-write 'no-conversion)
+                           (file-name-handler-alist nil)
+                           (write-region-inhibit-fsync t))
+                       (write-region bytes nil copy t 'silent))
+                   (error (setq write-error (error-message-string err))
+                          (delete-process proc))))
+               (completed (proc event)
+                 (when (memq (process-status proc) '(exit signal failed))
+                   (finish (or write-error
+                               (unless (and (eq (process-status proc) 'exit)
+                                            (zerop (process-exit-status proc)))
+                                 (string-trim event)))))))
+            (condition-case err
+                (progn
+                  (let ((file-name-handler-alist nil)) (make-empty-file copy))
+                  (let* ((default-directory (file-name-directory file))
+                         (proc (make-process
+                                :name "ssh-view-copy" :file-handler t :connection-type 'pipe
+                                :command (list "sh" "-c" "test -f \"$1\" && exec cat \"$1\""
+                                               "sh" (file-local-name file))
+                                :coding 'binary :noquery t :filter #'receive :sentinel #'completed)))
+                    ;; TRAMP can reuse a connection with its original text coding.
+                    (set-process-coding-system proc 'binary 'binary)))
+              (error (finish (error-message-string err))))))))
+
     (defun my:open-file-in-local-app (file)
       "Open FILE locally, making a temporary viewing copy for remote files."
       (let* ((file (expand-file-name file))
              (default-directory temporary-file-directory)
              (opener (if (eq system-type 'darwin) "open" "xdg-open")))
-        (if (not (file-remote-p file))
-            (start-process "open-file" nil opener file)
+        (cond
+         ((not (file-remote-p file)) (start-process "open-file" nil opener file))
+         ((equal (file-remote-p file 'method) "ssh") (my:view-ssh-files (list file)))
+         (t
           (unless (file-regular-p file)
             (user-error "Select a regular file to open locally: %s" file))
           (let* ((dir (make-temp-file "emacs-view-" t))
@@ -2377,17 +2428,20 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                   (start-process "open-file" nil opener copy)
                   (add-hook 'kill-emacs-hook (apply-partially #'delete-directory dir t))
                   (setq opened t))
-              (unless opened (delete-directory dir t)))))))
+              (unless opened (delete-directory dir t))))))))
 
     (use-package dired
       :init
       (defun my:dired-open-in-local-app (&optional arg)
         "Open marked files or the file at point in a local application."
         (interactive "P")
-        (if (file-remote-p default-directory)
-            (dolist (file (dired-get-marked-files nil arg))
-              (my:open-file-in-local-app file))
-          (dired-do-open arg)))
+        (cond
+         ((equal (file-remote-p default-directory 'method) "ssh")
+          (my:view-ssh-files (dired-get-marked-files nil arg)))
+         ((file-remote-p default-directory)
+          (dolist (file (dired-get-marked-files nil arg))
+            (my:open-file-in-local-app file)))
+         (t (dired-do-open arg))))
 
       (defun my:dired-disable-symlink-check-on-remote ()
         "Disable symlink validity checks in remote Dired buffers."
