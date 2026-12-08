@@ -22,7 +22,7 @@ enroot list
 ## Remove a container
 enroot remove "<image-name>"
 
-$ image-name: enroot list --column 1
+$ image-name: enroot list
 
 # Useful Commands
 
