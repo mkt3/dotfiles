@@ -2083,13 +2083,26 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
              (while (re-search-forward (rx bol "#+last_modified:") nil t)
                (replace-match "#+hugo_lastmod:"))))
 
-         (defun my:org-hugo-export-current-buffer ()
-           "Export the current non-draft note with temporary Hugo metadata."
+         (defun my:org-hugo-non-draft-position ()
+           "Return the first draft keyword's position if every declaration is false."
            (save-excursion
              (goto-char (point-min))
-             (when-let* ((draft-position
-                          (re-search-forward
-                           "^#\\+hugo_draft: false$" nil t)))
+             (let ((case-fold-search t) position)
+               (catch 'draft
+                 (while (re-search-forward "^[ \t]*#\\+hugo_draft:" nil t)
+                   (let ((element (org-element-at-point)))
+                     (when (and (org-element-type-p element 'keyword)
+                                (equal (org-element-property :key element) "HUGO_DRAFT")
+                                (not (org-in-commented-heading-p)))
+                       (unless (equal (downcase (string-trim (org-element-property :value element))) "false")
+                         (throw 'draft nil))
+                       (unless position (setq position (line-beginning-position))))))
+                 position))))
+
+         (defun my:org-hugo-export-current-buffer ()
+           "Export the current non-draft note with temporary Hugo metadata."
+           (org-with-wide-buffer
+             (when-let* ((draft-position (my:org-hugo-non-draft-position)))
                (let ((change-group (prepare-change-group))
                      (modified (buffer-modified-p)))
                  (unwind-protect
