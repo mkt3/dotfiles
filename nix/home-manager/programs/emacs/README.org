@@ -2057,13 +2057,25 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
            (unless (bolp) (insert "\n"))
            (insert "#+" keyword ": " value "\n"))
 
+         (defun my:org-hugo-next-keyword (key)
+           "Find the next active Org keyword named KEY, leaving point after its colon."
+           (let ((case-fold-search t)
+                 (pattern (concat "^[ \t]*#\\+" (regexp-quote key) ":")))
+             (catch 'found
+               (while (re-search-forward pattern nil t)
+                 (let ((element (org-element-at-point)))
+                   (when (and (org-element-type-p element 'keyword)
+                              (equal (org-element-property :key element) key)
+                              (not (org-in-commented-heading-p)))
+                     (throw 'found element)))))))
+
          (defun my:org-hugo-ensure-bundle (draft-position)
-           "Set a missing Hugo bundle from the note ID."
+           "Set a missing Hugo bundle from the file-level ID."
            (goto-char (point-min))
-           (unless (re-search-forward "^#\\+hugo_bundle:" nil t)
-             (when (re-search-forward ":ID: +\\([a-zA-Z0-9-]+\\)" nil t)
-               (my:org-hugo-insert-keyword-after-draft
-                draft-position "hugo_bundle" (match-string 1)))))
+           (when-let* (((org-before-first-heading-p))
+                       (id (org-entry-get nil "ID"))
+                       ((not (my:org-hugo-next-keyword "HUGO_BUNDLE"))))
+             (my:org-hugo-insert-keyword-after-draft draft-position "hugo_bundle" id)))
 
          (defun my:org-hugo-set-export-file-name (draft-position)
            "Set the Hugo export filename according to the note language."
@@ -2071,32 +2083,33 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
            (let ((export-file-name
                   (if (equal (plist-get (org-export-get-environment 'hugo) :language) "ja")
                       "index.ja.md"
-                    "index.en.md")))
-             (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
-                 (replace-match (concat "#+export_file_name: " export-file-name) t t)
+                    "index.en.md"))
+                 found)
+             (while (my:org-hugo-next-keyword "EXPORT_FILE_NAME")
+               (setq found t)
+               (delete-region (point) (line-end-position))
+               (insert " " export-file-name))
+             (unless found
                (my:org-hugo-insert-keyword-after-draft
                 draft-position "export_file_name" export-file-name))))
+
          (defun my:org-hugo-replace-last-modified ()
-           "Replace all '#+last_modified:' with '#+hugo_lastmod:' safely."
-           (save-excursion
-             (goto-char (point-min))
-             (while (re-search-forward (rx bol "#+last_modified:") nil t)
-               (replace-match "#+hugo_lastmod:"))))
+           "Rename active LAST_MODIFIED keywords for Hugo export."
+           (goto-char (point-min))
+           (while (my:org-hugo-next-keyword "LAST_MODIFIED")
+             (delete-region (- (point) (length "last_modified:")) (point))
+             (insert "hugo_lastmod:")))
 
          (defun my:org-hugo-non-draft-position ()
            "Return the first draft keyword's position if every declaration is false."
            (save-excursion
              (goto-char (point-min))
-             (let ((case-fold-search t) position)
+             (let (element position)
                (catch 'draft
-                 (while (re-search-forward "^[ \t]*#\\+hugo_draft:" nil t)
-                   (let ((element (org-element-at-point)))
-                     (when (and (org-element-type-p element 'keyword)
-                                (equal (org-element-property :key element) "HUGO_DRAFT")
-                                (not (org-in-commented-heading-p)))
-                       (unless (equal (downcase (string-trim (org-element-property :value element))) "false")
-                         (throw 'draft nil))
-                       (unless position (setq position (line-beginning-position))))))
+                 (while (setq element (my:org-hugo-next-keyword "HUGO_DRAFT"))
+                   (unless (equal (downcase (string-trim (org-element-property :value element))) "false")
+                     (throw 'draft nil))
+                   (unless position (setq position (line-beginning-position))))
                  position))))
 
          (defun my:org-hugo-export-current-buffer ()
@@ -2108,11 +2121,13 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                  (unwind-protect
                      (progn
                        (activate-change-group change-group)
-                       (my:org-hugo-ensure-bundle draft-position)
-                       (my:org-hugo-set-export-file-name draft-position)
-                       (my:org-hugo-replace-last-modified)
+                       (let ((inhibit-read-only t))
+                         (my:org-hugo-ensure-bundle draft-position)
+                         (my:org-hugo-set-export-file-name draft-position)
+                         (my:org-hugo-replace-last-modified))
                        (org-hugo-export-to-md))
-                   (cancel-change-group change-group)
+                   (let ((inhibit-read-only t))
+                     (cancel-change-group change-group))
                    (set-buffer-modified-p modified))))))
 
          (defun my:org-hugo-export-file (org-file)
