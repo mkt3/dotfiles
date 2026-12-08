@@ -44,23 +44,23 @@ func firstVicinaePanelBundleID(in windows: [[String: Any]], bundleIDByPID: [pid_
     return nil
 }
 
-func visibleVicinaePanelBundleID() -> String? {
-    // Vicinae opens a panel without activating its application on macOS.
+func runningVicinaeApps() -> [pid_t: String] {
     var bundleIDByPID: [pid_t: String] = [:]
     for bundleID in vicinaeApps {
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {
             bundleIDByPID[app.processIdentifier] = bundleID
         }
     }
+    return bundleIDByPID
+}
+
+func visibleVicinaePanelBundleID(_ bundleIDByPID: [pid_t: String]) -> String? {
+    // Vicinae opens a panel without activating its application on macOS.
     guard !bundleIDByPID.isEmpty,
           let windows = CGWindowListCopyWindowInfo(
               [.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID
           ) as? [[String: Any]] else { return nil }
     return firstVicinaePanelBundleID(in: windows, bundleIDByPID: bundleIDByPID)
-}
-
-func activeApplication() -> String? {
-    return visibleVicinaePanelBundleID() ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
 }
 
 func currentInputSourceID() -> String? {
@@ -83,7 +83,7 @@ func currentContext(for app: String?, inputSourceID: String?) -> Set<Context> {
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments == ["--print"] {
-    let app = activeApplication()
+    let app = visibleVicinaePanelBundleID(runningVicinaeApps()) ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
     print(app ?? "(none)")
     let active = currentContext(for: app, inputSourceID: currentInputSourceID())
     print(active.map(\.rawValue).sorted().joined(separator: " "))
@@ -100,6 +100,10 @@ let host = NWEndpoint.Host(arguments[0])
 var connection: NWConnection?
 var sentContext: Set<Context>?
 var ready = false
+var vicinaeByPID: [pid_t: String] = [:]
+var frontmostApp: String?
+var inputSourceID: String?
+var panelTimer: DispatchSourceTimer?
 
 func keyActions(from previous: Set<Context>?, to active: Set<Context>) -> [(name: String, action: String)] {
     let releases = (previous ?? Set(Context.allCases)).subtracting(active)
@@ -117,13 +121,29 @@ func encodeKeyActions(_ actions: [(name: String, action: String)]) -> Data {
 
 func updateContext() {
     guard let client = connection, ready else { return }
-    let active = currentContext(for: activeApplication(), inputSourceID: currentInputSourceID())
+    let app = visibleVicinaePanelBundleID(vicinaeByPID) ?? frontmostApp
+    let active = currentContext(for: app, inputSourceID: inputSourceID)
     guard active != sentContext else { return }
     let actions = keyActions(from: sentContext, to: active)
     sentContext = active
     client.send(content: encodeKeyActions(actions), completion: .contentProcessed { error in
         if error != nil { client.cancel() }
     })
+}
+
+func updatePanelTimer() {
+    if ready && !vicinaeByPID.isEmpty {
+        if panelTimer == nil {
+            let timer = DispatchSource.makeTimerSource(queue: .main)
+            timer.setEventHandler(handler: updateContext)
+            timer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100), leeway: .milliseconds(20))
+            panelTimer = timer
+            timer.resume()
+        }
+    } else {
+        panelTimer?.cancel()
+        panelTimer = nil
+    }
 }
 
 func receive(_ client: NWConnection) {
@@ -141,12 +161,14 @@ func connect() {
         case .ready:
             ready = true
             sentContext = nil
+            updatePanelTimer()
             updateContext()
             receive(client)
         case .failed, .waiting:
             client.cancel()
         case .cancelled:
             ready = false
+            updatePanelTimer()
             connection = nil
             client.stateUpdateHandler = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { connect() }
@@ -157,9 +179,29 @@ func connect() {
     client.start(queue: .main)
 }
 
-let timer = DispatchSource.makeTimerSource(queue: .main)
-timer.setEventHandler(handler: updateContext)
-timer.schedule(deadline: .now(), repeating: .milliseconds(100), leeway: .milliseconds(20))
-timer.resume()
+let workspace = NSWorkspace.shared
+let appsObservation = workspace.observe(\.runningApplications, options: [.initial, .new]) { _, _ in
+    DispatchQueue.main.async {
+        vicinaeByPID = runningVicinaeApps()
+        updatePanelTimer()
+        updateContext()
+    }
+}
+let frontmostObservation = workspace.observe(\.frontmostApplication, options: [.initial, .new]) { _, _ in
+    DispatchQueue.main.async {
+        frontmostApp = workspace.frontmostApplication?.bundleIdentifier
+        updateContext()
+    }
+}
+let inputObserver = DistributedNotificationCenter.default().addObserver(
+    forName: Notification.Name("com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged"),
+    object: nil, queue: .main
+) { _ in
+    inputSourceID = currentInputSourceID()
+    updateContext()
+}
+inputSourceID = currentInputSourceID()
 connect()
-RunLoop.main.run()
+withExtendedLifetime((appsObservation, frontmostObservation, inputObserver)) {
+    RunLoop.main.run()
+}
