@@ -334,13 +334,13 @@
        :defer 1
        :custom
        (recentf-save-file (expand-file-name "recentf" my:d:emacs-state))
-       (recentf-exclude '(".recentf"
-                          "^/tmp/"
-                          "bookmarks"
-                          "\\.gpg"
+       (recentf-exclude '("^/tmp/"
+                          "\\.gpg\\'"
                           (lambda (file)
-                            (string-prefix-p (file-name-as-directory my:d:org)
-                                             (expand-file-name file)))))
+                            (let ((path (expand-file-name file)))
+                              (or (equal path recentf-save-file)
+                                  (equal path (bound-and-true-p bookmark-default-file))
+                                  (string-prefix-p (file-name-as-directory my:d:org) path))))))
        :config
        (recentf-mode 1))
    #+end_src
@@ -990,9 +990,7 @@ The default tab name uses the buffer name."
         :init
         (defun my:tempel-setup-capf ()
           "Add Tempel completion to the current buffer."
-          (setq-local completion-at-point-functions
-                      (cons #'tempel-complete
-                            completion-at-point-functions)))
+          (add-hook 'completion-at-point-functions #'tempel-complete nil t))
         :hook ((prog-mode-hook text-mode-hook) . my:tempel-setup-capf))
     #+end_src
 *** Corfu
@@ -1155,15 +1153,22 @@ The default tab name uses the buffer name."
        :custom
        (eglot-events-buffer-config '(:size 0 :format full))
        :config
+       (defun my:tempel-eglot-complete ()
+         (cape-wrap-super #'tempel-complete #'eglot-completion-at-point))
+       (defvar-local my:eglot-restore-tempel nil)
        (defun my:eglot-capf ()
-         (setq-local completion-at-point-functions
-                     (list (cape-capf-super
-                            #'tempel-complete
-                            #'eglot-completion-at-point)
-                           #'cape-keyword
-                           #'cape-dabbrev
-                           #'cape-file)
-                     )))
+         "Combine Tempel and Eglot while this buffer is managed."
+         (if (eglot-managed-p)
+             (progn
+               (when (memq #'tempel-complete completion-at-point-functions)
+                 (setq my:eglot-restore-tempel t)
+                 (remove-hook 'completion-at-point-functions #'tempel-complete t))
+               (remove-hook 'completion-at-point-functions #'eglot-completion-at-point t)
+               (add-hook 'completion-at-point-functions #'my:tempel-eglot-complete nil t))
+           (remove-hook 'completion-at-point-functions #'my:tempel-eglot-complete t)
+           (when my:eglot-restore-tempel
+             (my:tempel-setup-capf)
+             (setq my:eglot-restore-tempel nil)))))
 
      (use-package jsonrpc
        :ensure nil
