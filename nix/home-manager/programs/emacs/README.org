@@ -2723,7 +2723,11 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
          (interactive)
          (unless buffer-file-name
            (user-error "The current buffer is not visiting a PDF file"))
-         (browse-url-of-file buffer-file-name)))
+         (when (file-remote-p buffer-file-name)
+           (user-error "Open a local copy of this PDF to use an external application"))
+         (start-process "open-pdf" nil
+                        (if (eq system-type 'darwin) "open" "xdg-open")
+                        (expand-file-name buffer-file-name))))
    #+end_src
 ** Atomic Chrome
    Start the server manually with =M-x atomic-chrome-start-server= or wait until Emacs has been idle for 60 seconds.
