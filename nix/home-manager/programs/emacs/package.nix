@@ -3,10 +3,13 @@
   isDarwin,
   isGUI,
 }:
-
+let
+  majorVersion = "31";
+  packageName = "emacs${majorVersion}";
+in
 if isDarwin then
   let
-    patchBaseUrl = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/master/patches/emacs-31";
+    patchBaseUrl = "https://raw.githubusercontent.com/d12frosted/homebrew-emacs-plus/master/patches/emacs-${majorVersion}";
     fetchEmacsPatch =
       filename: sha256:
       pkgs.fetchpatch {
@@ -14,7 +17,7 @@ if isDarwin then
         inherit sha256;
       };
   in
-  pkgs.emacs31.overrideAttrs (old: {
+  pkgs.${packageName}.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       # Fix limited x-colors when NS Emacs is dumped in a headless environment
       (fetchEmacsPatch "fix-ns-x-colors.patch" "oe3DFgEXwp0cZJl+ufWqTonaeWSliikTRsVDNbcy4Yw=")
@@ -27,6 +30,6 @@ if isDarwin then
     ];
   })
 else if isGUI then
-  pkgs.emacs31-pgtk
+  pkgs."${packageName}-pgtk"
 else
-  pkgs.emacs31-nox
+  pkgs."${packageName}-nox"
