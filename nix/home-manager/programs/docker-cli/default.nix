@@ -11,6 +11,6 @@
 
   programs.zsh.envExtra = lib.mkAfter ''
     # Rootless docker path
-    export DOCKER_HOST=unix:///run/user/$EUID/docker.sock
+    export DOCKER_HOST="''${DOCKER_HOST-unix:///run/user/$EUID/docker.sock}"
   '';
 }
