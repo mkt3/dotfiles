@@ -1367,7 +1367,7 @@ The default tab name uses the buffer name."
         :config
         (defun my:ruff-stdin-args (&rest args)
           "Append Ruff's stdin arguments for the current buffer to ARGS."
-          (append args (list "--stdin-filename" buffer-file-name "-")))
+          (append args (when buffer-file-name (list "--stdin-filename" buffer-file-name)) '("-")))
 
         (reformatter-define ruff-format
           :program "ruff"
@@ -1469,30 +1469,28 @@ The default tab name uses the buffer name."
 
          (defun my:org-buffer-read-only-by-policy-p ()
            "Return non-nil when the current Org buffer should be read-only."
-           (or (save-excursion
-                 (goto-char (point-min))
-                 (search-forward " -*- buffer-read-only: t -*-" nil t))
+           (or (alist-get 'buffer-read-only file-local-variables-alist)
                (my:org-roam-config-buffer-p)))
 
+         (defun my:org-call-with-writable-source (source original args)
+           "Allow ORIGINAL to edit SOURCE for this call when it is read-only by policy."
+           (if (and (buffer-live-p source)
+                    (with-current-buffer source
+                      (and buffer-read-only (my:org-buffer-read-only-by-policy-p))))
+               (unwind-protect
+                   (progn
+                     (with-current-buffer source (setq buffer-read-only nil))
+                     (apply original args))
+                 (when (buffer-live-p source)
+                   (with-current-buffer source (setq buffer-read-only t))))
+             (apply original args)))
+
          (defun my:org-edit-special-with-policy-read-only (original &rest args)
-           "Temporarily unlock a policy-based read-only Org source buffer."
-           (let ((source-buffer (current-buffer))
-                 (restore-read-only
-                  (my:org-buffer-read-only-by-policy-p))
-                 keep-unlocked)
-             (when restore-read-only
-               (read-only-mode -1))
-             (unwind-protect
-                 (prog1 (apply original args)
-                   (setq keep-unlocked
-                         (and restore-read-only
-                              (org-src-edit-buffer-p)
-                              (eq (org-src-source-buffer) source-buffer))))
-               (when (and restore-read-only
-                          (not keep-unlocked)
-                          (buffer-live-p source-buffer))
-                 (with-current-buffer source-buffer
-                   (read-only-mode 1))))))
+           (my:org-call-with-writable-source (current-buffer) original args))
+
+         (defun my:org-write-back-with-policy-read-only (original &rest args)
+           (my:org-call-with-writable-source
+            (and (org-src-edit-buffer-p) (org-src-source-buffer)) original args))
 
          (defun my:org-create-clipboard-image-file (directory)
            "Reserve a timestamped PNG file in DIRECTORY and return its name."
@@ -1566,17 +1564,14 @@ The default tab name uses the buffer name."
          (keymap-unset orgtbl-mode-map "<backspace>")
          (bind-key "C-M-y" #'my:org-insert-clipboard-image)
 
-         (defun my:org-open-url-with-default ()
-           (interactive)
+         (defun my:org-open-url-with-default (&optional arg)
+           (interactive "P")
            (let ((browse-url-browser-function 'browse-url-default-browser))
-             (org-open-at-point)))
+             (org-open-at-point arg)))
          (advice-add 'org-edit-special :around
                      #'my:org-edit-special-with-policy-read-only)
-         (defun my:enable-read-only ()
-           "Enable policy-based read-only mode."
-           (when (my:org-buffer-read-only-by-policy-p)
-             (read-only-mode 1)))
-         (advice-add 'org-edit-src-exit :after #'my:enable-read-only)
+         (dolist (command '(org-edit-src-save org-edit-src-exit))
+           (advice-add command :around #'my:org-write-back-with-policy-read-only))
 
          (defun my:nov-link-parts (target)
            "Return the path and optional search string from a nov link TARGET."
