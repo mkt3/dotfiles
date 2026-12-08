@@ -16,13 +16,14 @@ workspace_prefix="omniwm.workspace."
 
 mkdir -p "$STATE_DIR" || exit 0
 
-# Keep the inode in place and let the OS release the lock when fd 9 closes.
+# Record demand before waiting. One lock holder consumes all events received
+# before its query; events during the query will cause another refresh.
+pending="$STATE_DIR/refresh.pending"
+touch "$pending" || exit 1
 exec 9>>"$STATE_DIR/refresh.flock" || exit 1
-/usr/bin/lockf -s -t 0 9 || {
-  status=$?
-  [ "$status" -eq 75 ] && exit 0
-  exit "$status"
-}
+/usr/bin/lockf -s 9 || exit 1
+[[ -e "$pending" ]] || exit 0
+rm -- "$pending" || exit 1
 
 tmp_dir=""
 cleanup() {

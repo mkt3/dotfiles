@@ -73,19 +73,61 @@ sync_flake_sources() (
         return 1
     fi
 
+    local staging staged previous target
+    local -a installing=()
+    staging=$(mktemp -d "$nix_main_flake_dir/.sync.XXXXXX") || return 1
+    staged="$staging/new"
+    previous="$staging/old"
+    # Called by the EXIT trap for both normal completion and rollback.
+    # shellcheck disable=SC2329
+    finish_sync() {
+        local status=$? name
+        if (( status != 0 )); then
+            for name in ${installing[@]+"${installing[@]}"}; do
+                target="$nix_main_flake_dir/$name"
+                # A missing staged entry has already been moved into place.
+                if [[ ! -e "$staged/$name" && ! -L "$staged/$name" ]]; then
+                    if ! mv -- "$target" "$staged/$name"; then
+                        printf 'Could not roll back %s; backups are in %s\n' "$target" "$previous" >&2
+                        return 1
+                    fi
+                fi
+            done
+            for target in "$previous"/*; do
+                if ! mv -- "$target" "$nix_main_flake_dir/"; then
+                    printf 'Could not restore all Nix files; backups are in %s\n' "$previous" >&2
+                    return 1
+                fi
+            done
+        fi
+        rm -rf -- "$staging"
+    }
     shopt -s dotglob nullglob
+    trap finish_sync EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    mkdir "$staged" "$previous" || return 1
     for source_path in "${nix_config_dir}"/*; do
         source_name="${source_path##*/}"
         case "$source_name" in
-            nix.conf) continue ;;
+            nix.conf|flake_template.nix) continue ;;
         esac
-
-        rm -rf "${nix_main_flake_dir:?}/${source_name}"
-        cp -Rf "$source_path" "$nix_main_flake_dir/"
+        cp -R "$source_path" "$staged/" || return 1
     done
-    rm -f "${nix_main_flake_dir}/flake_template.nix"
-    cp -f "${REPO_DIR}/packages.toml" "$nix_main_flake_dir/packages.toml"
-    mv -f "$nix_main_flake_dir/flake.source.nix" "$nix_main_flake_dir/flake.nix"
+    cp -f "${REPO_DIR}/packages.toml" "$staged/packages.toml" || return 1
+    mv -f "$staged/flake.source.nix" "$staged/flake.nix" || return 1
+
+    for source_path in "$staged"/* "$staged/flake_template.nix" "$staged/flake.source.nix"; do
+        source_name=${source_path##*/}
+        target="$nix_main_flake_dir/$source_name"
+        if [[ -e "$target" || -L "$target" ]]; then
+            mv -- "$target" "$previous/" || return 1
+        fi
+        if [[ -e "$source_path" || -L "$source_path" ]]; then
+            installing+=("$source_name")
+            mv -- "$source_path" "$target" || return 1
+        fi
+    done
 )
 
 sync_flake_lock_to_repo() {
