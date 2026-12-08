@@ -28,17 +28,51 @@ final class Reminder: NSObject {
     private var showAfter: Date?
     private var visiblePrompt: Prompt?
     private var lastReviewMinute: Date?
+    private var directoryWatcher: DispatchSourceFileSystemObject?
+    private var fileWatcher: DispatchSourceFileSystemObject?
+    private var timer: Timer?
 
     init(taskFile: URL) {
         self.taskFile = taskFile
     }
 
-    @objc func refresh() {
+    private func watch(_ url: URL, events: DispatchSource.FileSystemEvent,
+                       onChange: @escaping () -> Void) -> DispatchSourceFileSystemObject? {
+        let fd = open(url.path, O_EVTONLY)
+        guard fd >= 0 else { return nil }
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: events, queue: .main)
+        source.setEventHandler(handler: onChange)
+        source.setCancelHandler { close(fd) }
+        source.resume()
+        return source
+    }
+
+    private func watchTaskFile() {
+        if directoryWatcher == nil {
+            let directory = taskFile.deletingLastPathComponent()
+            directoryWatcher = watch(directory, events: [.write, .rename, .delete, .revoke]) { [weak self] in
+                guard let self else { return }
+                // A directory change can replace the file (or the directory) with a new inode.
+                self.directoryWatcher?.cancel()
+                self.directoryWatcher = nil
+                self.fileWatcher?.cancel()
+                self.fileWatcher = nil
+                self.refresh()
+            }
+        }
+        if fileWatcher == nil {
+            fileWatcher = watch(taskFile, events: [.write, .extend, .attrib]) { [weak self] in self?.refresh() }
+        }
+    }
+
+    func refresh() {
+        watchTaskFile()
         let now = Date()
         let task = (try? String(contentsOf: taskFile, encoding: .utf8))?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !task.isEmpty else {
             refreshMissingTask(at: now)
+            scheduleRefresh(at: visiblePrompt == nil ? showAfter : nil, now: now)
             return
         }
 
@@ -49,6 +83,24 @@ final class Reminder: NSObject {
         } else if visiblePrompt != .review(task) {
             hide()
         }
+        let nextReview = Calendar.current.nextDate(after: now, matching: DateComponents(minute: 59, second: 0),
+                                                   matchingPolicy: .nextTime)
+        scheduleRefresh(at: nextReview, now: now)
+    }
+
+    private func scheduleRefresh(at deadline: Date?, now: Date) {
+        timer?.invalidate()
+        // On first login Emacs may not have created its state directory yet.
+        let retry = now.addingTimeInterval(5)
+        let next = directoryWatcher == nil ? min(deadline ?? retry, retry) : deadline
+        guard let next else { return }
+        let timer = Timer(fire: next, interval: 0, repeats: false) { [weak self] _ in self?.refresh() }
+        self.timer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    @objc func timeChanged(_ notification: Notification) {
+        DispatchQueue.main.async { self.refresh() }
     }
 
     private func refreshMissingTask(at now: Date) {
@@ -77,6 +129,7 @@ final class Reminder: NSObject {
             showAfter = Date().addingTimeInterval(TimeInterval(snoozeMinutes * 60))
         }
         hide()
+        refresh()
     }
 
     @objc func screensChanged() {
@@ -135,6 +188,11 @@ app.setActivationPolicy(.accessory)
 let reminder = Reminder(taskFile: URL(fileURLWithPath: CommandLine.arguments[1]))
 NotificationCenter.default.addObserver(reminder, selector: #selector(Reminder.screensChanged),
                                        name: NSApplication.didChangeScreenParametersNotification, object: nil)
-Timer.scheduledTimer(timeInterval: 1, target: reminder, selector: #selector(Reminder.refresh),
-                     userInfo: nil, repeats: true)
+NSWorkspace.shared.notificationCenter.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
+                                                  name: NSWorkspace.didWakeNotification, object: nil)
+for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+    NotificationCenter.default.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
+                                           name: name, object: nil)
+}
+reminder.refresh()
 app.run()

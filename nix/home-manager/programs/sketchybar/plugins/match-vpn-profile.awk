@@ -19,9 +19,16 @@ FILENAME == "-" {
 /^[[:space:]]*Address[[:space:]]*=/ {
   sub(/^[^=]*=/, "")
   sub(/#.*/, "")
-  if (has_active_address($0)) profile = FILENAME
+  if (has_active_address($0)) matches[FILENAME] = 1
 }
 END {
+  for (file in matches) {
+    if (profile != "") {
+      print "VPN"
+      exit
+    }
+    profile = file
+  }
   sub(/^.*\//, "", profile)
   sub(/\.conf$/, "", profile)
   print profile
