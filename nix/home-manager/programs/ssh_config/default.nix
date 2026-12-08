@@ -24,7 +24,7 @@ in
       HashKnownHosts = true;
       UserKnownHostsFile = "${sshDir}/known_hosts";
       ControlMaster = "auto";
-      ControlPath = "${sshDir}/master-%r@%n:%p";
+      ControlPath = "${sshDir}/master-%C";
       ControlPersist = "no";
     };
   };
