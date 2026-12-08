@@ -87,7 +87,7 @@ applies your current configuration using the repository's tracked `nix/flake.loc
 The generated flake reads `host.json` as a regular source file, so applying and checking it do not require impure evaluation.
 Repository-managed Nix directories, including `flake.lock`, are replaced during preparation, while the machine-local `nix.conf` remains in `~/.config/nix`.
 Apply, update, and upgrade operations use a per-user process lock so that two terminals cannot modify the configuration concurrently.
-It also refreshes this repository's `pre-commit` hooks when `.pre-commit-config.yaml` is present.
+It also refreshes this repository's `pre-commit` hooks when `prek.toml` is present.
 Use this when you want to reflect your own config changes without pulling newer upstream inputs.
 
 ```bash

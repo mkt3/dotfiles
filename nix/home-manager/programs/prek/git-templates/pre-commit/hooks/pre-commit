@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # start templated
-ARGS=(hook-impl --config=.pre-commit-config.yaml --hook-type=pre-commit --skip-on-missing-config)
+ARGS=(hook-impl --hook-type=pre-commit --skip-on-missing-config)
 # end templated
 
 HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"

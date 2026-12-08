@@ -9,7 +9,6 @@ script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 . "${script_dir}/logging.sh"
 
 repo_dir="${TARGET_REPO_DIR:-$REPO_DIR}"
-config_file="${repo_dir}/.pre-commit-config.yaml"
 
 hook_file_is_current() {
     local hook_file=$1 prek_path=$2
@@ -26,8 +25,8 @@ if [[ $(git -C "$repo_dir" rev-parse --is-inside-work-tree 2>/dev/null) != true 
     exit 0
 fi
 
-if [ ! -f "$config_file" ]; then
-    info "Skip git hook install: ${config_file} was not found."
+if [[ ! -f "$repo_dir/prek.toml" && ! -f "$repo_dir/.pre-commit-config.yaml" && ! -f "$repo_dir/.pre-commit-config.yml" ]]; then
+    info "Skip git hook install: no prek configuration found in ${repo_dir}."
     exit 0
 fi
 

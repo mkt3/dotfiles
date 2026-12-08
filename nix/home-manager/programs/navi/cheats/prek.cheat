@@ -1,10 +1,11 @@
 % prek
 
-# Create a sample config if .pre-commit-config.yaml does not exist
+# Create a sample prek.toml if no prek config exists
 (
-  sample=$(mktemp ./.pre-commit-config.yaml.XXXXXX) || exit 1
+  [ ! -e prek.toml ] && [ ! -e .pre-commit-config.yaml ] && [ ! -e .pre-commit-config.yml ] || exit 1
+  sample=$(mktemp ./prek.toml.XXXXXX) || exit 1
   trap 'command rm -f -- "$sample"' EXIT
-  prek sample-config > "$sample" && link "$sample" .pre-commit-config.yaml
+  prek sample-config --format toml > "$sample" && link "$sample" prek.toml
 )
 
 # Install prek
