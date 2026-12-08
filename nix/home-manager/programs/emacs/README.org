@@ -389,7 +389,10 @@
 
      (use-package plstore
        :if (my:password-store-available-p)
-       :mode (("\\.plist\\'" . plstore-mode))
+       :commands plstore-mode
+       :init
+       (add-to-list 'auto-mode-alist
+                    (cons (concat "\\`" (regexp-quote (my:plstore-file)) "\\'") 'plstore-mode))
        :custom
        (plstore-encrypt-to my:gpg-key-id)
        :config
@@ -2358,6 +2361,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
              :map dired-mode-map
              ("["  . dired-prev-subdir)
              ("]"  . dired-next-subdir)
+             ("C-c C-o" . dired-do-open)
              ( "." . dired-omit-mode))
       :custom
       (dired-dwim-target t)
@@ -2365,12 +2369,6 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
       (dired-movement-style 'cycle)
       (dired-omit-files (rx (seq bol ".")))
       (dired-listing-switches "--group-directories-first --time-style=iso -laGh1vt"))
-
-    (use-package dired-open
-      :ensure t
-      :bind (nil
-             :map dired-mode-map
-             ("C-c C-o"  . dired-open-xdg)))
 
     (use-package dired-preview
       :ensure t
