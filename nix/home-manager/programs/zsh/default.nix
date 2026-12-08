@@ -202,6 +202,15 @@ in
       curl -H "Accept-Language: ${commonLanguage}" --compressed "https://wttr.in/''${1:-Tokyo}"
     '';
 
+    siteFunctions.mmdc = ''
+      local chrome
+      if chrome=$(command -v google-chrome-stable); then
+        PUPPETEER_EXECUTABLE_PATH="$chrome" command mmdc "$@"
+      else
+        command mmdc "$@"
+      fi
+    '';
+
     shellAliases = {
       ping = "echo -e 'If you want to ping, consider using \"nc -zv <host> <port>\" to check specific service availability instead.'; false";
       wget = "wget --hsts-file=\"${config.xdg.cacheHome}/wget-hsts\"";
