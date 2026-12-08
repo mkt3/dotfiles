@@ -2359,8 +2359,36 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
   #+end_src
 * File management
   #+begin_src emacs-lisp
+    (defun my:open-file-in-local-app (file)
+      "Open FILE locally, making a temporary viewing copy for remote files."
+      (let* ((file (expand-file-name file))
+             (default-directory temporary-file-directory)
+             (opener (if (eq system-type 'darwin) "open" "xdg-open")))
+        (if (not (file-remote-p file))
+            (start-process "open-file" nil opener file)
+          (unless (file-regular-p file)
+            (user-error "Select a regular file to open locally: %s" file))
+          (let* ((dir (make-temp-file "emacs-view-" t))
+                 (copy (file-name-concat dir (file-name-nondirectory file)))
+                 opened)
+            (unwind-protect
+                (progn
+                  (copy-file file copy)
+                  (start-process "open-file" nil opener copy)
+                  (add-hook 'kill-emacs-hook (apply-partially #'delete-directory dir t))
+                  (setq opened t))
+              (unless opened (delete-directory dir t)))))))
+
     (use-package dired
       :init
+      (defun my:dired-open-in-local-app (&optional arg)
+        "Open marked files or the file at point in a local application."
+        (interactive "P")
+        (if (file-remote-p default-directory)
+            (dolist (file (dired-get-marked-files nil arg))
+              (my:open-file-in-local-app file))
+          (dired-do-open arg)))
+
       (defun my:dired-disable-symlink-check-on-remote ()
         "Disable symlink validity checks in remote Dired buffers."
         (when (file-remote-p default-directory)
@@ -2371,7 +2399,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
              :map dired-mode-map
              ("["  . dired-prev-subdir)
              ("]"  . dired-next-subdir)
-             ("C-c C-o" . dired-do-open)
+             ("C-c C-o" . my:dired-open-in-local-app)
              ( "." . dired-omit-mode))
       :custom
       (dired-dwim-target t)
@@ -2723,11 +2751,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
          (interactive)
          (unless buffer-file-name
            (user-error "The current buffer is not visiting a PDF file"))
-         (when (file-remote-p buffer-file-name)
-           (user-error "Open a local copy of this PDF to use an external application"))
-         (start-process "open-pdf" nil
-                        (if (eq system-type 'darwin) "open" "xdg-open")
-                        (expand-file-name buffer-file-name))))
+         (my:open-file-in-local-app buffer-file-name)))
    #+end_src
 ** Atomic Chrome
    Start the server manually with =M-x atomic-chrome-start-server= or wait until Emacs has been idle for 60 seconds.
