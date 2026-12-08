@@ -5,30 +5,7 @@
     settings = {
       # cache-dir
       cache-dir = "${config.xdg.cacheHome}/ruff";
-      # Exclude a variety of commonly ignored directories.
-      exclude = [
-        ".bzr"
-        ".direnv"
-        ".eggs"
-        ".git"
-        ".git-rewrite"
-        ".hg"
-        ".mypy_cache"
-        ".nox"
-        ".pants.d"
-        ".pytype"
-        ".ruff_cache"
-        ".svn"
-        ".tox"
-        ".venv"
-        "__pypackages__"
-        "_build"
-        "buck-out"
-        "build"
-        "dist"
-        "node_modules"
-        "venv"
-      ];
+      extend-exclude = [ "build" ];
       line-length = 300;
       indent-width = 4;
 
