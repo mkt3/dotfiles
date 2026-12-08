@@ -1748,12 +1748,12 @@ The default tab name uses the buffer name."
          :custom
          (org-super-agenda-groups
           '(;; Each group has an implicit boolean OR operator between its selectors.
-            (:name "Schedule"
-                   :time-grid t
-                   :scheduled today)
             (:name "Today's daily task"
                    :habit t
                    :order 1)
+            (:name "Schedule"
+                   :time-grid t
+                   :scheduled today)
             (:name "Important"
                    :priority "A"
                    :order 2)
