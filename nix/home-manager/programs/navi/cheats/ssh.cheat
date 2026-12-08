@@ -7,7 +7,40 @@ ssh-keygen -t ed25519
 ssh-keygen -t rsa -b 4096
 
 # Import my public key
-wget -O - https://github.com/mkt3.keys >> ~/.ssh/authorized_keys
+(
+  set -e
+  umask 077
+  keys=$(mktemp) || exit 1
+  trap 'command rm -f -- "$keys"' EXIT
+  curl -fsSL -o "$keys" https://github.com/mkt3.keys || exit 1
+  mkdir -p ~/.ssh
+  perl -MFcntl=:flock -e '
+    use strict;
+    use warnings;
+    my ($download, $path) = @ARGV;
+    open my $keys, "<", $download or die "$download: $!";
+    open my $auth, "+>>", $path or die "$path: $!";
+    flock $auth, LOCK_EX or die "flock: $!";
+    seek $auth, 0, 0 or die "seek: $!";
+    my %seen;
+    my $needs_newline;
+    my $field = qr/(?:[^\s"]|"(?:\\.|[^"\\])*")+/;
+    while (my $line = readline $auth) {
+      $needs_newline = $line !~ /\n\z/;
+      next if $line =~ /^\s*#/;
+      $seen{"$1 $2"} = 1 if $line =~ /^\s*(?:$field\s+)?((?:ssh-|ecdsa-|sk-)\S+)\s+(\S+)/;
+    }
+    while (my $line = readline $keys) {
+      chomp $line;
+      next unless $line =~ /^((?:ssh-|ecdsa-|sk-)\S+)\s+(\S+)/;
+      next if $seen{"$1 $2"}++;
+      print {$auth} "\n" if $needs_newline;
+      $needs_newline = 0;
+      print {$auth} "$line\n";
+    }
+    close $auth or die "$path: $!";
+  ' "$keys" ~/.ssh/authorized_keys
+)
 
 # Remove a host key from known_hosts (default SSH port)
 ssh-keygen -R "<hostname>"

@@ -33,7 +33,7 @@ in
     pids=$(ps -ef | fzf -m --header-lines=1 --accept-nth=2) || return "$(fzf_exit_code "$?")"
 
     if [ -n "$pids" ]; then
-      kill "-''${1:-9}" "''${(@f)pids}"
+      kill "-''${1:-TERM}" "''${(@f)pids}"
     fi
   '';
   programs.zsh.siteFunctions.fzf_exit_code = builtins.readFile ./exit-code.sh;
