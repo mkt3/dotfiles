@@ -133,7 +133,7 @@ in
             TriggerKey = "";
             PastePrimaryKey = "";
             "Number of entries" = 5;
-            IgnorePasswordFromPasswordManager = "False";
+            IgnorePasswordFromPasswordManager = "True";
             ShowPassword = "False";
             ClearPasswordAfter = "30";
           };

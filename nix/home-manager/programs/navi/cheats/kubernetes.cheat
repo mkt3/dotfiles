@@ -3,6 +3,7 @@
 $ context: kubectl config get-contexts -o name
 $ nodes: kubectl get nodes -o custom-columns=NAME:.metadata.name --no-headers
 $ namespace: kubectl get namespaces -o custom-columns=NAME:.metadata.name --no-headers
+$ type: printf '%s\n' node pod
 
 # Print all contexts
 kubectl config get-contexts
@@ -52,17 +53,5 @@ kubectl uncordon <nodes>
 # Mark node as unschedulable
 kubectl cordon <nodes>
 
-# Display resource (cpu/memory/storage) usage
+# Show CPU and memory usage for nodes or pods
 kubectl top <type>
-
-# List the namespaces in the current context
-kubens
-
-# Change the active namespace of current context
-kubens <namespace>
-
-# Switch to the previous namespace in this context
-kubens -
-
-# Show the current namespace
-kubens -c
