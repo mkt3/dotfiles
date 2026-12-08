@@ -1659,7 +1659,7 @@ The default tab name uses the buffer name."
                                      (expand-file-name "project" my:d:org-roam)
                                      (expand-file-name my:org-roam-dailies-directory my:d:org-roam)))
                   (files (my:org-files-in-directories directories)))
-             (seq-uniq (append files (org-add-archive-files files)))))
+             (seq-uniq (org-add-archive-files files))))
 
          (defun my:gtd ()
            "Open the main GTD file."
