@@ -2069,7 +2069,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
            "Set the Hugo export filename according to the note language."
            (goto-char (point-min))
            (let ((export-file-name
-                  (if (save-excursion (re-search-forward "^#\\+lang: +ja" nil t))
+                  (if (equal (plist-get (org-export-get-environment 'hugo) :language) "ja")
                       "index.ja.md"
                     "index.en.md")))
              (if (re-search-forward "^#\\+export_file_name:.*$" nil t)
