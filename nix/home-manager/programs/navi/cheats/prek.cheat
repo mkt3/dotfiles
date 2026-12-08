@@ -3,7 +3,7 @@
 # Create a sample config if .pre-commit-config.yaml does not exist
 (
   sample=$(mktemp ./.pre-commit-config.yaml.XXXXXX) || exit 1
-  trap 'rm -f -- "$sample"' EXIT
+  trap 'command rm -f -- "$sample"' EXIT
   prek sample-config > "$sample" && link "$sample" .pre-commit-config.yaml
 )
 
