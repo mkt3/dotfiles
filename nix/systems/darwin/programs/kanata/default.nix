@@ -24,7 +24,6 @@ let
   driverId = "org.pqrs.Karabiner-DriverKit-VirtualHIDDevice";
   driverDaemon = "/Library/Application Support/org.pqrs/Karabiner-DriverKit-VirtualHIDDevice/Applications/Karabiner-VirtualHIDDevice-Daemon.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Daemon";
   driverManager = "/Applications/.Karabiner-VirtualHIDDevice-Manager.app/Contents/MacOS/Karabiner-VirtualHIDDevice-Manager";
-  elementsApp = "/Applications/Karabiner-Elements.app";
   driverLabel = "org.pqrs.Karabiner-VirtualHIDDevice-Daemon";
   kanataLabel = "dev.kanata.kanata";
   kanataPlist = "/Library/LaunchDaemons/${kanataLabel}.plist";
@@ -45,7 +44,7 @@ in
         "/bin/sh"
         "-c"
         ''
-          if [ -e ${lib.escapeShellArg elementsApp} ] || [ ! -x ${lib.escapeShellArg driverDaemon} ]; then
+          if [ ! -x ${lib.escapeShellArg driverDaemon} ]; then
             exit 0
           fi
           exec ${lib.escapeShellArg driverDaemon}
@@ -68,7 +67,7 @@ in
         "${contextAddress}:${contextPort}"
       ];
       ProcessType = "Interactive";
-      KeepAlive.PathState.${elementsApp} = false;
+      KeepAlive = true;
       ThrottleInterval = 10;
     };
   };
@@ -111,44 +110,40 @@ in
   '';
 
   system.activationScripts.postActivation.text = lib.mkAfter ''
-    if [[ -e ${lib.escapeShellArg elementsApp} ]]; then
-      printf '%s\n' 'Karabiner-Elements is still installed. Uninstall its cask and rerun make apply to start Kanata.' >&2
+    installedKanataDriver=$(
+      /usr/sbin/pkgutil --pkg-info-plist ${driverId} 2>/dev/null |
+        /usr/bin/plutil -extract pkg-version raw - 2>/dev/null
+    ) || installedKanataDriver=
+
+    if [[ "$installedKanataDriver" != ${driver.version} ||
+          ! -x ${lib.escapeShellArg driverDaemon} ||
+          ! -x ${lib.escapeShellArg driverManager} ]]; then
+      echo "Installing Karabiner DriverKit ${driver.version} for Kanata..."
+      /usr/sbin/installer -pkg ${driver.src} -target /
+
+      if ! ${lib.escapeShellArg driverManager} forceActivate; then
+        printf '%s\n' 'Use Karabiner-VirtualHIDDevice-Manager to activate DriverKit after allowing its extension in System Settings.' >&2
+      fi
+      /bin/launchctl kickstart -k system/${driverLabel}
     else
-      installedKanataDriver=$(
-        /usr/sbin/pkgutil --pkg-info-plist ${driverId} 2>/dev/null |
-          /usr/bin/plutil -extract pkg-version raw - 2>/dev/null
-      ) || installedKanataDriver=
-
-      if [[ "$installedKanataDriver" != ${driver.version} ||
-            ! -x ${lib.escapeShellArg driverDaemon} ||
-            ! -x ${lib.escapeShellArg driverManager} ]]; then
-        echo "Installing Karabiner DriverKit ${driver.version} for Kanata..."
-        /usr/sbin/installer -pkg ${driver.src} -target /
-
-        if ! ${lib.escapeShellArg driverManager} forceActivate; then
-          printf '%s\n' 'Use Karabiner-VirtualHIDDevice-Manager to activate DriverKit after allowing its extension in System Settings.' >&2
-        fi
-        /bin/launchctl kickstart -k system/${driverLabel}
-      else
-        /bin/launchctl kickstart system/${driverLabel}
-      fi
-      if ! /bin/launchctl print system/${kanataLabel} >/dev/null 2>&1; then
-        /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
-      elif [[ -f ${lib.escapeShellArg binaryReloadPending} ]]; then
-        # Re-register the job so launchd reads the new executable's code signature.
-        /bin/launchctl bootout system/${kanataLabel}
-        /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
-      elif [[ -f ${lib.escapeShellArg keymapReloadPending} ]]; then
-        /bin/launchctl kickstart -k system/${kanataLabel}
-      else
-        /bin/launchctl kickstart system/${kanataLabel}
-      fi
-      /bin/rm -f ${
-        lib.escapeShellArgs [
-          binaryReloadPending
-          keymapReloadPending
-        ]
-      }
+      /bin/launchctl kickstart system/${driverLabel}
     fi
+    if ! /bin/launchctl print system/${kanataLabel} >/dev/null 2>&1; then
+      /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
+    elif [[ -f ${lib.escapeShellArg binaryReloadPending} ]]; then
+      # Re-register the job so launchd reads the new executable's code signature.
+      /bin/launchctl bootout system/${kanataLabel}
+      /bin/launchctl bootstrap system ${lib.escapeShellArg kanataPlist}
+    elif [[ -f ${lib.escapeShellArg keymapReloadPending} ]]; then
+      /bin/launchctl kickstart -k system/${kanataLabel}
+    else
+      /bin/launchctl kickstart system/${kanataLabel}
+    fi
+    /bin/rm -f ${
+      lib.escapeShellArgs [
+        binaryReloadPending
+        keymapReloadPending
+      ]
+    }
   '';
 }
