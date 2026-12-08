@@ -1852,9 +1852,6 @@ BODY defaults to a single newline."
          (defun my:org-ensure-daily-clocktable (date)
            "Ensure the current daily entry has a Clock summary table for DATE."
            (save-excursion
-             (org-back-to-heading t)
-             (while (> (org-outline-level) 1)
-               (org-up-heading-safe))
              (goto-char (my:org-ensure-clock-summary-heading))
              (unless (re-search-forward
                       (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s\\(?:[ \t]\\|$\\)"
@@ -1871,9 +1868,16 @@ BODY defaults to a single newline."
            "Visit today's daily note and add its clocktable once."
            (interactive)
            (org-roam-dailies-capture-today t "j")
+           (org-back-to-heading t)
+           (while (> (org-outline-level) 1)
+             (org-up-heading-safe))
            (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
-           (save-buffer)
-           (goto-char (point-max)))
+           (org-end-of-subtree t t)
+           (unless (eobp)
+             (forward-line -1)
+             (end-of-line))
+           (unless (bolp) (insert "\n"))
+           (save-buffer))
 
          (defun my:org-roam-read-only ()
            "Enable read-only mode for org-roam files, unless the buffer is empty."
@@ -2404,7 +2408,8 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
       :config
       (defun my:eww-set-image-renderer (renderer)
         (setq-local shr-put-image-function renderer)
-        (eww-reload))
+        (when (plist-get eww-data :dom)
+          (eww-reload t)))
       (defun my:eww-disable-images ()
         "Disable image rendering in the current EWW buffer."
         (interactive)
