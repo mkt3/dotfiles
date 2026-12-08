@@ -21,10 +21,10 @@ case "$(uname -s)" in
 esac
 
 # Keep the file in place so all invocations lock the same inode.
-# The command inherits descriptor 9, so the OS releases it when it closes.
+# Hold the lock in this wrapper until the foreground command finishes.
 exec 9>>"$lock_file"
 if "${lock_command[@]}" 9; then
-    exec -- "$@"
+    (exec -- "$@" 9>&-)
 else
     status=$?
     if [ "$status" -eq "$lock_conflict_status" ]; then
