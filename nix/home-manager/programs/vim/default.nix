@@ -53,7 +53,9 @@
       set hlsearch
       nmap <Esc><Esc> :nohlsearch<CR><Esc>
 
-      cnoremap w!! execute 'write !sudo tee > /dev/null ' . shellescape(expand('%:p'), 1)
+      cnoremap <expr> w!! getcmdtype() ==# ':' && getcmdline() ==# ""
+            \ ? "execute 'write !sudo tee > /dev/null ' . shellescape(expand('%:p'), 1)"
+            \ : 'w!!'
     '';
   };
 }
