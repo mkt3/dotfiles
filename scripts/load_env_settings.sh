@@ -51,8 +51,8 @@ load_env_settings() {
             return 1
         fi
     done
-    if ! is_valid_hostname "$pending_HOSTNAME_ENV"; then
-        env_settings_error "$env_file" "HOSTNAME_ENV contains unsupported characters"
+    if ! validate_hostname "$pending_HOSTNAME_ENV"; then
+        env_settings_error "$env_file" "invalid HOSTNAME_ENV"
         return 1
     fi
     for setting_name in DEV_ENV GUI_ENV; do

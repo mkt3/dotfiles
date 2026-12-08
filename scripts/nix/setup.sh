@@ -31,7 +31,7 @@ setup_nix_github_token_from_gh() {
     fi
 
     export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}
-}access-tokens = github.com=${github_token}"
+}extra-access-tokens = github.com=${github_token}"
 }
 
 detect_nix_platform() {

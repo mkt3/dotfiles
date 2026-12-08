@@ -42,7 +42,7 @@ ask_hostname() {
     local prompt="What's the unique hostname for this system configuration"
 
     default_host_name="$(hostname -s 2>/dev/null || true)"
-    if is_valid_hostname "$default_host_name"; then
+    if validate_hostname "$default_host_name" 2>/dev/null; then
         prompt+=" [$default_host_name]"
     else
         default_host_name=""
@@ -51,10 +51,9 @@ ask_hostname() {
     while true; do
         read_answer "$prompt" host_name
         host_name="${host_name:-$default_host_name}"
-        if is_valid_hostname "$host_name"; then
+        if validate_hostname "$host_name"; then
             break
         fi
-        echo "Start the hostname with a letter or number. Use only letters, numbers, dots, underscores, and hyphens."
     done
 }
 
