@@ -7,7 +7,7 @@ vim -c 'set nonumber' -- "<file>"
 vim -c 'set number' -- "<file>"
 
 # Open a file with autoindent disabled
-vim -c 'set noautoindent' -- "<file>"
+vim -c 'setlocal noautoindent nosmartindent nocindent indentexpr=' -- "<file>"
 
 # Open a file with autoindent enabled
 vim -c 'set autoindent' -- "<file>"
