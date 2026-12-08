@@ -53,9 +53,9 @@ final class Reminder: NSObject {
 
     private func refreshMissingTask(at now: Date) {
         if case .review = visiblePrompt { hide() }
-        // Switching Org clocks briefly clears the status file.
+        // Allow a minute to choose the next task after clocking out.
         guard let deadline = showAfter else {
-            showAfter = now.addingTimeInterval(3)
+            showAfter = now.addingTimeInterval(60)
             return
         }
         guard now >= deadline, visiblePrompt == nil else { return }
