@@ -6,6 +6,9 @@ import stat
 import subprocess
 import sys
 import tempfile
+from base64 import b64decode, b64encode
+from binascii import Error as Base64Error
+from ipaddress import ip_interface
 from pathlib import Path
 
 PROFILES = Path("/etc/wg-vpn")
@@ -54,10 +57,42 @@ def registered(path):
     return stat.S_ISREG(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o077
 
 
+def validate_profile(data):
+    section = b""
+    has_interface = False
+    for number, raw in enumerate(data.splitlines(), 1):
+        line = raw.partition(b"#")[0].strip()
+        if line.startswith(b"["):
+            section = line.lower()
+            if section == b"[interface]":
+                has_interface = True
+            continue
+        field, _, value = line.partition(b"=")
+        key = field.strip().lower()
+        value = value.strip()
+        if key in (b"privatekey", b"publickey", b"presharedkey"):
+            try:
+                decoded = b64decode(value, validate=True)
+            except Base64Error:
+                decoded = b""
+            if len(decoded) != 32 or b64encode(decoded) != value:
+                raise SystemExit(f"Invalid {field.strip().decode('ascii')} on line {number}")
+        elif section == b"[interface]" and key == b"address":
+            try:
+                addresses = value.decode("ascii").replace(",", " ").split()
+                if not addresses:
+                    raise ValueError
+                for address in addresses:
+                    ip_interface(address)
+            except ValueError:
+                raise SystemExit(f"Invalid Address on line {number}") from None
+    if not has_interface:
+        raise SystemExit("Missing [Interface] section")
+
+
 def install_profile(path):
     data = sys.stdin.buffer.read()
-    if not re.search(rb"(?im)^\s*\[Interface\]\s*(?:#[^\n]*)?$", data):
-        raise SystemExit("Missing [Interface] section")
+    validate_profile(data)
     if any(path.stem in names for names in active_interfaces().values()):
         raise SystemExit("Disconnect this profile before updating it")
     with tempfile.TemporaryDirectory(dir=PROFILES) as staging:

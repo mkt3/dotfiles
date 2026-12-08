@@ -2,7 +2,7 @@
 
 active_vpn_profile() {
   local interfaces iface names
-  interfaces=$(/run/current-system/sw/bin/wg-vpn interfaces 2>/dev/null) || return 0
+  interfaces=$(/run/current-system/sw/bin/wg-vpn interfaces 2>/dev/null) || return 1
   [[ -n $interfaces ]] || return 0
 
   shopt -s nullglob
@@ -15,8 +15,10 @@ active_vpn_profile() {
   done <<< "$interfaces" | "@PYTHON@" "$(dirname "$0")/match-vpn-profile.py" @WG_CONFIG_DIR@/*.conf
 }
 
-VPN=$(active_vpn_profile)
-if [[ $VPN != "" ]]; then
+if ! VPN=$(active_vpn_profile); then
+	ICON=
+	LABEL="VPN ?"
+elif [[ $VPN != "" ]]; then
 	ICON=
 	LABEL=$VPN
 elif scutil --nwi | grep -Eq '^[[:space:]]*address[[:space:]]*:[[:space:]]*[^[:space:]]'; then
