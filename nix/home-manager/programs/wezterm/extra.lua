@@ -61,15 +61,13 @@ local function tmux_current_command(pane)
   return command_for_tty(clients, tty)
 end
 
-local shells = { sh = true, bash = true, dash = true, zsh = true, fish = true, ksh = true }
-
 local function is_yazi_pane(pane)
   local process_name = pane:get_foreground_process_name() or ''
   local basename = process_name:match('[^/]+$')
-  if shells[basename] then
-    return false
+  if basename == nil or basename == 'tmux' or basename == 'tmux: client' then
+    return tmux_current_command(pane) == 'yazi'
   end
-  return basename == 'yazi' or tmux_current_command(pane) == 'yazi'
+  return basename == 'yazi'
 end
 
 local function paste_or_yazi_paste(window, pane)
