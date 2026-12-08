@@ -1208,7 +1208,8 @@ The default tab name uses the buffer name."
        :preface
        (defun my:flymake-ruff-maybe-load ()
          "Load Flymake Ruff in Eglot-managed Python buffers."
-         (when (derived-mode-p 'python-mode 'python-ts-mode)
+         (when (and (eglot-managed-p)
+                    (derived-mode-p 'python-mode 'python-ts-mode))
            (flymake-ruff-load)))
        :hook (eglot-managed-mode-hook . my:flymake-ruff-maybe-load)
        :config
