@@ -2181,13 +2181,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
             (funcall original backend subtreep ext-plist)))
         (advice-add 'org-export-get-environment :around
                     #'my:org-export-with-typst-toc-default)
-        (org-export-define-backend 'typst-slide
-          '((export-block . org-typst-export-block)
-            (headline . org-typst-headline)
-            (item . org-typst-item)
-            (keyword . org-typst-keyword)
-            (section . org-typst-section)
-            (src-block . org-typst-src-block))
+        (org-export-define-derived-backend 'typst-slide 'typst
           :menu-entry
           '(?s "Export to Typst"
                ((?F "As Typst buffer" org-typst-slide-export-as-typst)
@@ -2368,7 +2362,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
              ("l" . eww-forward-url)
              ("o" . eww-browse-with-external-browser)
              ("r" . eww-reload)
-             ("y" . eww-copy-page-down)
+             ("y" . eww-copy-page-url)
              ("j" . scroll-up-line)
              ("k" . scroll-down-line)
              ("g" . beginning-of-buffer)
@@ -2556,7 +2550,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
       :custom
       (eshell-cmpl-ignore-case t)
       (eshell-cmpl-cycle-completions t)
-      (shell-cmpl-cycle-cutoff-length 5)
+      (eshell-cmpl-cycle-cutoff-length 5)
       (eshell-ask-to-save-history (quote always))
       (eshell-hist-ignoredups t)
       (eshell-list-files-after-cd t)
