@@ -1693,11 +1693,12 @@ The default tab name uses the buffer name."
                 org-clock-current-task
               "")))
 
-         (defun my:org-clock-clear-file-after-clock-out ()
+         (defun my:org-clock-clear-task-file ()
            "Clear the clock task status file."
            (my:org-clock-write-task ""))
          :hook ((org-clock-in-hook . my:org-clock-current-task-to-file)
-                (org-clock-out-hook . my:org-clock-clear-file-after-clock-out))
+                (org-clock-out-hook . my:org-clock-clear-task-file)
+                (org-clock-cancel-hook . my:org-clock-clear-task-file))
          :init
          (my:replace-timer
           'my:copy-calendar-timer
@@ -1865,7 +1866,7 @@ BODY defaults to a single newline."
                (org-up-heading-safe))
              (goto-char (my:org-ensure-clock-summary-heading))
              (unless (re-search-forward
-                      (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s[ \t]"
+                      (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s\\(?:[ \t]\\|$\\)"
                               (regexp-quote date))
                       (org-entry-end-position) t)
                (org-back-to-heading t)
