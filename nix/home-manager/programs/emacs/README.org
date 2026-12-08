@@ -1677,21 +1677,24 @@ The default tab name uses the buffer name."
            (interactive)
            (find-file my:f:org-gtd))
 
-         (defun my:org-clock-write-task (task)
-           "Write TASK to the status file and notify SketchyBar when available."
+         (defun my:org-clock-write-task (task &optional only-if-missing)
+           "Publish TASK, preserving an existing file when ONLY-IF-MISSING is set."
            (make-directory (file-name-directory my:org-clock-current-task-file) t)
-           (with-temp-file my:org-clock-current-task-file
-             (insert task))
-           (when-let* (((eq system-type 'darwin))
-                       (sketchybar (executable-find "sketchybar")))
-             (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
+           (let ((coding-system-for-write 'utf-8-unix))
+             (condition-case nil
+                 (progn
+                   (write-region task nil my:org-clock-current-task-file nil 'silent nil
+                                 (and only-if-missing 'excl))
+                   (when-let* (((eq system-type 'darwin))
+                               (sketchybar (executable-find "sketchybar")))
+                     (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
+               (file-already-exists nil))))
 
-         (defun my:org-clock-current-task-to-file ()
-           "Publish the current clock task."
-           (my:org-clock-write-task
-            (if (and (fboundp 'org-clocking-p) (org-clocking-p))
-                org-clock-current-task
-              "")))
+         (defun my:org-clock-current-task-to-file (&optional initializing)
+           "Publish the current task.  When INITIALIZING, preserve another clock's status."
+           (if (and (fboundp 'org-clocking-p) (org-clocking-p))
+               (my:org-clock-write-task org-clock-current-task)
+             (my:org-clock-write-task "" initializing)))
 
          (defun my:org-clock-clear-task-file ()
            "Clear the clock task status file."
@@ -1723,7 +1726,7 @@ The default tab name uses the buffer name."
          (org-agenda-custom-commands '(("t" todo "TODO")
                                        ("A" todo)))
          :config
-         (my:org-clock-current-task-to-file)
+         (my:org-clock-current-task-to-file t)
          (setq org-overriding-columns-format "%ITEM %Effort{:} %CLOCKSUM %PRIORITY")
          (add-to-list 'org-modules 'org-habit t)
          (defun my:org-agenda-at-startup ()
@@ -1747,7 +1750,7 @@ The default tab name uses the buffer name."
           '(;; Each group has an implicit boolean OR operator between its selectors.
             (:name "Schedule"
                    :time-grid t
-                   :todo "TODAY")
+                   :scheduled today)
             (:name "Today's daily task"
                    :habit t
                    :order 1)
