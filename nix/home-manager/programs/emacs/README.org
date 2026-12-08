@@ -1513,6 +1513,7 @@ The default tab name uses the buffer name."
                  (image-directory (concat buffer-file-name "_image")))
              (make-directory image-directory t)
              (let ((filename (my:org-create-clipboard-image-file image-directory))
+                   (link-start (point))
                    linked)
                (unwind-protect
                    (progn
@@ -1523,7 +1524,7 @@ The default tab name uses the buffer name."
                                 (concat "file:" (file-relative-name filename note-directory)))))
                      (setq linked t))
                  (unless linked (delete-file filename)))
-               (org-link-preview-region))))
+               (org-link-preview-region nil nil link-start (point)))))
          :bind (("C-c l" . org-store-link)
                 ("C-c c" . org-capture)
                 :map org-mode-map
@@ -2221,7 +2222,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                     #'my:org-export-with-typst-toc-default)
         (org-export-define-derived-backend 'typst-slide 'typst
           :menu-entry
-          '(?s "Export to Typst"
+          '(?s "Export to Typst slides"
                ((?F "As Typst buffer" org-typst-slide-export-as-typst)
                 (?f "As Typst file" org-typst-slide-export-to-typst)
                 (?p "As PDF file" org-typst-slide-export-to-pdf)))
