@@ -82,6 +82,20 @@ in
     };
   };
 
+  launchd.agents.sketchybar-clock = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe config.programs.sketchybar.finalPackage)
+        "--trigger"
+        "clock_minute"
+      ];
+      # Unspecified calendar fields are wildcards, so this fires every minute.
+      StartCalendarInterval = [ { } ];
+      LimitLoadToSessionType = "Aqua";
+    };
+  };
+
   launchd.agents.sketchybar-omniwm-watch = {
     enable = true;
     config = {

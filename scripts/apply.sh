@@ -52,22 +52,39 @@ install_apt_packages() {
     sudo apt-get -y install "${packages[@]}"
 }
 
-backup_before_nix_darwin() {
-    local file="$1"
-    local backup="${file}.before-nix-darwin"
-    if [[ ( -e "$file" || -L "$file" ) && ! -e "$backup" && ! -L "$backup" ]]; then
-        sudo mv -n "$file" "$backup"
-    fi
+restore_darwin_backups() {
+    local file backup
+    for file in "$@"; do
+        backup="${file}.before-nix-darwin"
+        if [[ ! -e "$file" && ! -L "$file" && ( -e "$backup" || -L "$backup" ) ]]; then
+            sudo mv -n "$backup" "$file" || warning "Could not restore $file from $backup."
+        fi
+    done
 }
+
+initial_darwin_switch() (
+    local file backup
+    local -a backups=()
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    for file in /etc/shells /etc/nix/nix.conf; do
+        backup="${file}.before-nix-darwin"
+        if [[ ( -e "$file" || -L "$file" ) && ! -e "$backup" && ! -L "$backup" ]]; then
+            backups+=("$file")
+            trap 'restore_darwin_backups "${backups[@]}"' EXIT
+            sudo mv -n "$file" "$backup"
+        fi
+    done
+    run_nixpkgs_nh "$@"
+    trap - EXIT
+)
 
 apply_darwin_configuration() {
     local darwin_args=(darwin switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV")
     title "Setup with nix-darwin"
     if ! command -v darwin-rebuild >/dev/null 2>&1; then
         echo "Setting up initial nix-darwin..."
-        backup_before_nix_darwin /etc/shells
-        backup_before_nix_darwin /etc/nix/nix.conf
-        run_nixpkgs_nh "${darwin_args[@]}"
+        initial_darwin_switch "${darwin_args[@]}"
     else
         run_available_nh "${darwin_args[@]}"
     fi

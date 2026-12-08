@@ -66,10 +66,11 @@ sketchybar --add item "$WORKSPACE_SEPARATOR" left                     \
 source "$ITEM_DIR/workspaces.sh"
 
 ##### Adding Right Items #####
-sketchybar --add item clock right                              \
-           --set clock   update_freq=10                        \
-                         icon=                                \
+sketchybar --add event clock_minute                            \
+           --add item clock right                              \
+           --set clock   icon=                                \
                          script="$PLUGIN_DIR/clock.sh"         \
+           --subscribe clock clock_minute system_woke          \
                                                                \
            --add item volume right                             \
            --set volume  script="$PLUGIN_DIR/volume.sh"        \
