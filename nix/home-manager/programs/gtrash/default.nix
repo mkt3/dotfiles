@@ -23,9 +23,11 @@ in
 {
   home.packages = [ pkgs.gtrash ];
 
-  programs.zsh.shellAliases = {
-    rm = "echo -e 'If you want to use rm really, then use \"\\\\rm\" instead.'; false";
-  };
+  programs.zsh.siteFunctions.warn_rm = ''
+    print -ru2 -- 'If you want to use rm really, then use "\rm" instead.'
+    return 1
+  '';
+  programs.zsh.shellAliases.rm = "warn_rm";
 
   systemd.user.services.gtrash-prune = lib.mkIf isLinux {
     Unit.Description = "Prune trash older than ${toString retentionDays} days";

@@ -186,9 +186,9 @@ in
         "*SECRET*=*"
         "*PASSWORD*=*"
         "*[Aa]uthorization:*"
-        "*--token *"
-        "*--api-key *"
-        "*--password *"
+        "*--token[[:space:]=]*"
+        "*--api-key[[:space:]=]*"
+        "*--password[[:space:]=]*"
         "ls"
         "ls *"
         "cd"
@@ -211,8 +211,13 @@ in
       fi
     '';
 
+    siteFunctions.warn_ping = ''
+      print -ru2 -- 'If you want to ping, consider using "nc -zv <host> <port>" to check specific service availability instead.'
+      return 1
+    '';
+
     shellAliases = {
-      ping = "echo -e 'If you want to ping, consider using \"nc -zv <host> <port>\" to check specific service availability instead.'; false";
+      ping = "warn_ping";
       wget = "wget --hsts-file=\"${config.xdg.cacheHome}/wget-hsts\"";
       sudo = "TERM=xterm-256color sudo";
       grep = "grep --color=auto";
