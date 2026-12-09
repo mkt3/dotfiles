@@ -27,10 +27,6 @@ let
       PATH_PREFIX = omniwmPathPrefix;
       LOG_FILE = lib.escapeShellArg omniwmLogFile;
     };
-    "network.sh" = {
-      PYTHON = lib.getExe pkgs.python3;
-      WG_CONFIG_DIR = lib.escapeShellArg "${config.xdg.configHome}/wg";
-    };
     "org-task.sh".TASK_FILE = lib.escapeShellArg dotfilesPaths.orgClockTaskFile;
   };
   installPlugin = path: replacements: ''
