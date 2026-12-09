@@ -1521,6 +1521,14 @@ The default tab name uses the buffer name."
            (my:org-call-with-writable-source
             (and (org-src-edit-buffer-p) (org-src-source-buffer)) original args))
 
+         (defun my:org-clipboard-image-directory (note)
+           "Return a sibling image directory for NOTE with a name of at most 255 bytes."
+           (let ((name (file-name-nondirectory note)))
+             (if (<= (string-bytes (concat name "_image")) 255)
+                 (concat note "_image")
+               (expand-file-name (concat (secure-hash 'sha256 name) "_image")
+                                 (file-name-directory note)))))
+
          (defun my:org-create-clipboard-image-file (directory)
            "Reserve a timestamped PNG file in DIRECTORY and return its name."
            (let* ((base (expand-file-name (format-time-string "%Y%m%d_%H%M%S") directory))
@@ -1556,7 +1564,7 @@ The default tab name uses the buffer name."
            (when (string-suffix-p ".gpg" buffer-file-name t)
              (user-error "Pasting an image into an encrypted note would save it as a plaintext PNG"))
            (let ((note-directory (file-name-directory buffer-file-name))
-                 (image-directory (concat buffer-file-name "_image"))
+                 (image-directory (my:org-clipboard-image-directory buffer-file-name))
                  (link-start (point))
                  created-directory filename linked)
              (unwind-protect
