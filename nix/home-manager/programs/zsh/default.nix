@@ -150,9 +150,9 @@ in
       rebuild_sheldon_cache() (
         init=$(sheldon source) && [[ -n "$init" ]] || exit 1
         tmp=$(mktemp "$sheldon_cache.XXXXXX") || exit 1
-        trap 'rm -f -- "$tmp"' EXIT
+        trap 'command rm -f -- "$tmp"' EXIT
         print -rl -- "$sheldon_header" "$init" > "$tmp" &&
-          rm -f -- "$sheldon_cache.zwc" &&
+          command rm -f -- "$sheldon_cache.zwc" &&
           mv -f -- "$tmp" "$sheldon_cache"
       )
       if sheldon_cache_is_current || rebuild_sheldon_cache; then

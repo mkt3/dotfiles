@@ -9,13 +9,6 @@
       .local/
       **/.git/*
 
-      # for macos
-      Applications/
-      Library/
-      Movies/
-      Music/
-      Pictures/
-      Public/
       .DS_Store
       .localized
     '';
