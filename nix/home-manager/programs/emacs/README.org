@@ -1860,30 +1860,30 @@ BODY defaults to a single newline."
                                     "#+title: %<%Y-%m>"
                                     ("%<%Y-%m-%d %a>")))))
          :config
-         (defun my:org-ensure-clock-summary-heading ()
-           "Find or create a direct Clock summary child and return its position."
+         (defun my:org-ensure-daily-heading (title &optional template)
+           "Return the direct child TITLE, inserting TEMPLATE contents on creation."
            (save-excursion
-             (let ((heading-title "Clock summary")
-                   (level (1+ (org-outline-level)))
+             (let ((level (1+ (org-outline-level)))
                    (end (save-excursion (org-end-of-subtree t t)))
                    found)
                (save-excursion
                  (forward-line 1)
                  (while (and (not found) (re-search-forward org-heading-regexp end t))
                    (when (and (= (org-outline-level) level)
-                              (string= (org-get-heading t t t t) heading-title))
+                              (string= (org-get-heading t t t t) title))
                      (setq found (line-beginning-position)))))
                (or found
                    (progn
                      (org-end-of-meta-data t)
                      (unless (bolp) (insert "\n"))
                      (prog1 (point)
-                       (insert (make-string level ?*) " " heading-title "\n")))))))
+                       (insert (make-string level ?*) " " title "\n")
+                       (when template (insert-file-contents template))))))))
 
          (defun my:org-ensure-daily-clocktable (date)
            "Ensure the current daily entry has a Clock summary table for DATE."
            (save-excursion
-             (goto-char (my:org-ensure-clock-summary-heading))
+             (goto-char (my:org-ensure-daily-heading "Clock summary"))
              (unless (re-search-forward
                       (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s\\(?:[ \t]\\|$\\)"
                               (regexp-quote date))
@@ -1896,13 +1896,16 @@ BODY defaults to a single newline."
                         date)))))
 
          (defun my:org-roam-dailies-capture-today ()
-           "Visit today's daily note and add its clocktable once."
+           "Visit today's journal and initialize its clocktable and checklist."
            (interactive)
            (org-roam-dailies-capture-today t "j")
            (org-back-to-heading t)
            (while (> (org-outline-level) 1)
              (org-up-heading-safe))
            (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
+           (let ((template (expand-file-name "daily-checklist.txt" my:d:org-gtd)))
+             (when (file-readable-p template)
+               (my:org-ensure-daily-heading "Daily checklist" template)))
            (org-end-of-subtree t t)
            (unless (eobp)
              (forward-line -1)
