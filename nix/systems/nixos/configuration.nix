@@ -42,9 +42,11 @@
     # Enable the OpenSSH daemon.
     openssh.enable = false;
 
-    udev.extraRules = ''
-      KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", ATTRS{idProduct}=="0400", MODE="0666"
-    '';
+    udev.packages = [
+      (pkgs.writeTextDir "lib/udev/rules.d/70-keyball44.rules" ''
+        SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5957", ATTRS{idProduct}=="0400", TAG+="uaccess"
+      '')
+    ];
 
     upower.enable = true;
 

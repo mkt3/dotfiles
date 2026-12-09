@@ -12,7 +12,7 @@ find "<path>" -type d
 # Find all files modified in the last 7 days
 find "<path>" -type f -mtime -7
 
-# Find all files larger than 100MB
+# Find all files larger than 100 MiB
 find "<path>" -type f -size +100M
 
 # Find files by extension without the leading dot (e.g., txt)
