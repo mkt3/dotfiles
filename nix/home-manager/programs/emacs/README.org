@@ -2101,8 +2101,6 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
        (use-package citar-embark
          :ensure t
          :after (citar embark)
-         :no-require
-         :hook (citar-mode-hook . citar-embark-mode)
          :custom
          (citar-at-point-function 'embark-act)
          :config

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
   programs.delta = {
     enable = true;
@@ -10,11 +10,7 @@
     };
   };
 
-  xdg.configFile."zsh/defer.zsh" = {
-    text = ''
-      # for delta bat completion
-      compdef _gnu_generic bat delta
-    '';
-  };
-
+  programs.zsh.initContent = lib.mkBefore ''
+    fpath+=(${config.programs.bat.package}/share/zsh/site-functions ${config.programs.delta.package}/share/zsh/site-functions)
+  '';
 }
