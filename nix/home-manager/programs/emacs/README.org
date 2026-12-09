@@ -1804,13 +1804,13 @@ The default tab name uses the buffer name."
             (:name "Schedule"
                    :time-grid t
                    :scheduled today)
+            (:todo "WAITING" :order 8)
+            (:todo "SOMEDAY" :order 9)
             (:name "Important"
                    :priority "A"
                    :order 2)
             (:priority<= "B"
                          :order 3)
-            (:todo "WAITING" :order 8)
-            (:todo "SOMEDAY" :order 9)
             (:auto-category t
                             :order 4)))
          :hook (org-agenda-mode-hook . org-super-agenda-mode))
