@@ -30,7 +30,7 @@
     cargoLock."Cargo.lock" = {
       lockFile = ./. + "/sha256-DyPXYTilZvw3XYPZTerdHP2q3uWNXGm2MAXv5BkotNg=/Cargo.lock";
       outputHashes = {
-        
+
       };
     };
   };
@@ -48,14 +48,6 @@
     src = fetchurl {
       url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v8.9.0/Karabiner-DriverKit-VirtualHIDDevice-8.9.0.pkg";
       sha256 = "sha256-vyQW8gCUNG/FQAqbgqWVyoV6pR1oPO7ThvHJG0dmPfg=";
-    };
-  };
-  omniwm = {
-    pname = "omniwm";
-    version = "v0.9.0";
-    src = fetchurl {
-      url = "https://github.com/OmniNull/OmniWM/releases/download/v0.9.0/OmniWM-v0.9.0.zip";
-      sha256 = "sha256-yASw8mAXBvRs58Ue3xcy1Kjh4R0INDnNnsOZqyqCkVc=";
     };
   };
 }

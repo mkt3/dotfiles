@@ -95,7 +95,7 @@ in
     enable = true;
     config = {
       ProgramArguments = [
-        (lib.getExe' config.lib.omniwm.package "omniwmctl")
+        (lib.getExe' pkgs.omniwm "omniwmctl")
         "watch"
         "workspace-bar"
         "--reconnect"
