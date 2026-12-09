@@ -18,7 +18,7 @@ configuration_attr_for() {
     case "$1" in
         NixOS) printf 'nixosConfigurations."%s".config.system.build.toplevel\n' "$HOSTNAME_ENV" ;;
         Darwin) printf 'darwinConfigurations."%s".system\n' "$HOSTNAME_ENV" ;;
-        *) printf 'homeConfigurations."%s".activationPackage\n' "$USER" ;;
+        Ubuntu) printf 'homeConfigurations."%s".activationPackage\n' "$USER" ;;
     esac
 }
 

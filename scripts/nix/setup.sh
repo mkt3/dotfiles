@@ -172,17 +172,13 @@ pre_setup_nix() {
     local os_name=""
 
     nix_platform=$(detect_nix_platform)
-    case "$DISTRO" in
-        Darwin) os_name="darwin" ;;
-        NixOS)
-            os_name="nixos"
-            hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-$DEFAULT_NIXOS_HARDWARE_CONFIG}"
-            if [ ! -f "$hardware_config" ] || [ ! -r "$hardware_config" ]; then
-                error "NixOS hardware configuration missing or unreadable: $hardware_config"
-            fi
-            ;;
-        *) os_name="ubuntu" ;;
-    esac
+    os_name=$(nix_os_name) || return 1
+    if [ "$os_name" = nixos ]; then
+        hardware_config="${NIXOS_HARDWARE_CONFIG_OVERRIDE:-$DEFAULT_NIXOS_HARDWARE_CONFIG}"
+        if [ ! -f "$hardware_config" ] || [ ! -r "$hardware_config" ]; then
+            error "NixOS hardware configuration missing or unreadable: $hardware_config"
+        fi
+    fi
 
     sync_flake_sources "${REPO_DIR}/nix" "$NIX_FLAKE_DIR"
     if [ -n "$hardware_config" ]; then

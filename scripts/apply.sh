@@ -97,7 +97,7 @@ apply_configuration() {
             title "Setup NixOS"
             run_available_nh os switch "$NIX_FLAKE_DIR" -H "$HOSTNAME_ENV"
             ;;
-        *)
+        Ubuntu)
             title "Install/Update packages from Home Manager"
             run_available_nh home switch "$NIX_FLAKE_DIR" -c "$USER"
             ;;
