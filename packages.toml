@@ -410,7 +410,7 @@ nixos = [
 ]
 
 ## linux ui
-[noctaria]
+[noctalia]
 type = "gui"
 nixos = [
   { name = "noctalia", method = "nix-hm", kind = "module" },
@@ -420,7 +420,7 @@ nixos = [
 type = "gui"
 nixos = [{ name = "luciole", method = "nix", kind = "module" }]
 
-## other compornet
+## other components
 [gui-others]
 type = "gui"
 nixos = [
@@ -453,7 +453,7 @@ darwin = [
 # The NixOS module enables immurok only on personal-dt.
 nixos = [{ name = "immurok", method = "nix", kind = "module" }]
 
-## priner & scanner
+## printer & scanner
 [printer]
 type = "gui"
 nixos = [
