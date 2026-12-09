@@ -14,11 +14,17 @@ setup_nix_github_token_from_gh() {
         return 0
     fi
 
-    case "${NIX_CONFIG:-}" in
-        *"github.com="*)
-            return 0
-            ;;
-    esac
+    if awk '
+        { sub(/#.*/, "") }
+        $2 == "=" && ($1 == "access-tokens" || $1 == "extra-access-tokens") {
+            if ($1 == "access-tokens") found = 0
+            for (i = 3; i <= NF; i++)
+                if ($i ~ /^github[.]com=./) found = 1
+        }
+        END { exit !found }
+    ' <<< "${NIX_CONFIG:-}"; then
+        return 0
+    fi
 
     if ! command -v gh > /dev/null 2>&1; then
         return 0

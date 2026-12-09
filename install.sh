@@ -21,6 +21,9 @@ canonical_repo_url() {
         ssh://git@github.com/*)
             url="https://github.com/${url#ssh://git@github.com/}"
             ;;
+        ssh://git@github.com:22/*)
+            url="https://github.com/${url#ssh://git@github.com:22/}"
+            ;;
     esac
 
     printf '%s\n' "$url"
