@@ -2720,7 +2720,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
        :commands (mu4e)
        :preface
        (defvar-local my:mu4e-auto-bcc nil
-         "Bcc address added automatically to this draft.")
+         "Bcc address added automatically, t when enabled without one, or nil when disabled.")
        (defun my:mu4e-context-mail-address ()
          (when-let* ((context (mu4e-context-current)))
            (alist-get 'user-mail-address (mu4e-context-vars context))))
@@ -2732,14 +2732,20 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
            (let* ((recipients (mapcar #'string-trim
                                       (mail-header-parse-addresses (message-field-value "Bcc") t)))
                   (slot (member old recipients)))
-             (setq my:mu4e-auto-bcc nil)
-             (when slot
-               (if (or (string-empty-p new)
-                       (assoc-string new (mapcar #'mail-header-parse-address recipients)))
-                   (setcar slot nil)
-                 (setcar slot new)
-                 (setq my:mu4e-auto-bcc new))
-               (message-replace-header "Bcc" (string-join (delq nil recipients) ", "))))))
+             (cond
+              ((and (stringp old) (not slot))
+               ;; The user removed the automatic address.
+               (setq my:mu4e-auto-bcc nil))
+              ((or (string-empty-p new)
+                   (assoc-string new (mapcar #'mail-header-parse-address recipients)))
+               (when slot
+                 (setcar slot nil)
+                 (message-replace-header "Bcc" (string-join (delq nil recipients) ", ")))
+               (setq my:mu4e-auto-bcc t))
+              (t
+               (if slot (setcar slot new) (push new recipients))
+               (message-replace-header "Bcc" (string-join recipients ", "))
+               (setq my:mu4e-auto-bcc new))))))
        (defun my:mu4e-compose-setup ()
          "Configure a Mu4e composition buffer for the current context."
          (when-let* ((mail-address (my:mu4e-context-mail-address))
