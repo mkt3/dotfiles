@@ -2178,12 +2178,16 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                (my:org-hugo-export-file org-file)))))
      #+end_src
 *** Markdown
+    Open Markdown in the existing tree-sitter editor.  Use =C-c v= to read it
+    in the same buffer and again to resume editing.  In a graphical frame,
+    =C-c V= shows or hides the Mermaid source alongside its diagram.
     #+begin_src emacs-lisp
       (use-package markdown-ts-mode
         :ensure nil
         :mode (("\\.md\\'" . markdown-ts-mode)
                ("\\.mdx\\'" . markdown-ts-mode)
                ("\\.markdown\\'" . markdown-ts-mode))
+        :bind (:map markdown-ts-mode-map ("C-c v" . my:markdown-toggle-view))
         :custom
         (markdown-ts-fontify-code-blocks-natively t)
         :preface
@@ -2194,6 +2198,77 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
         :hook (markdown-ts-mode-hook . my:markdown-mode-setup)
         :config
         (require 'markdown-ts-mode-x))
+
+      (use-package markdown-mode
+        :ensure t
+        :commands markdown-view-mode
+        :bind (:map markdown-view-mode-map
+                    ("C-c v" . my:markdown-toggle-view)
+                    ("C-c V" . my:markdown-toggle-mermaid-source))
+        :preface
+        (defvar-local my:markdown-edit-read-only nil)
+        (defun my:markdown-toggle-view ()
+          (interactive)
+          (if (derived-mode-p 'markdown-view-mode)
+              (let ((original my:markdown-edit-read-only))
+                (markdown-ts-mode)
+                (read-only-mode (if original 1 -1)))
+            (let ((original buffer-read-only))
+              (markdown-view-mode)
+              (setq my:markdown-edit-read-only original)))
+          ;; Switching major modes clears Emacs 31's per-file auto-revert state.
+          (when (and buffer-file-name (bound-and-true-p global-auto-revert-mode)
+                     (not (file-remote-p buffer-file-name)))
+            (auto-revert-mode 1)))
+        (defun my:markdown-toggle-mermaid-source ()
+          (interactive)
+          (unless (bound-and-true-p md-mermaid-live-mode)
+            (user-error "Mermaid previews require a graphical frame"))
+          (md-mermaid-live-toggle-code-visibility))
+        (defun my:markdown-mermaid-theme ()
+          (if (eq (frame-parameter nil 'background-mode) 'dark) "dark" "default"))
+        (defun my:markdown-refresh-theme (&rest _)
+          (dolist (buf (buffer-list))
+            (with-current-buffer buf
+              (when (and (bound-and-true-p md-mermaid-live-mode)
+                         (not (equal md-mermaid-live-theme (my:markdown-mermaid-theme))))
+                (setq-local md-mermaid-live-theme (my:markdown-mermaid-theme))
+                (md-mermaid-live-restart)))))
+        (defun my:markdown-refresh-preview ()
+          (when (bound-and-true-p md-mermaid-live-mode)
+            (markdown-remove-inline-images)
+            (markdown-display-inline-images)
+            (md-mermaid-live-refresh)))
+        (defun my:markdown-stop-preview ()
+          (markdown-remove-inline-images)
+          (md-mermaid-live-mode -1))
+        (defun my:markdown-view-setup ()
+          (setq-local markdown-fontify-code-blocks-natively t
+                      markdown-hide-urls t
+                      markdown-display-remote-images nil)
+          (when (and (display-images-p) (not (file-remote-p default-directory)))
+            (markdown-display-inline-images)
+            (add-hook 'after-revert-hook #'my:markdown-refresh-preview nil t)
+            (require 'xdg)
+            (require 'md-mermaid-live)
+            (setq-local md-mermaid-live-theme (my:markdown-mermaid-theme)
+                        md-mermaid-live-assets-dir
+                        (expand-file-name "emacs/md-mermaid/" (xdg-cache-home))
+                        md-mermaid-live-background "transparent"
+                        md-mermaid-live-hide-code t
+                        md-mermaid-live-debug nil
+                        md-mermaid-live-job-timeout 60)
+            (md-mermaid-live-mode 1)
+            (add-hook 'change-major-mode-hook #'my:markdown-stop-preview nil t)
+            (add-hook 'kill-buffer-hook #'my:markdown-stop-preview nil t)))
+        :hook (markdown-view-mode-hook . my:markdown-view-setup)
+        :config
+        ;; markdown-mode registers its own filename patterns when first loaded.
+        (dolist (entry (reverse auto-mode-alist))
+          (when (eq (cdr entry) 'markdown-ts-mode)
+            (setq auto-mode-alist (cons entry (delq entry auto-mode-alist)))))
+        (add-hook 'enable-theme-functions #'my:markdown-refresh-theme)
+        (add-hook 'disable-theme-functions #'my:markdown-refresh-theme))
     #+end_src
 *** YAML
     #+begin_src emacs-lisp

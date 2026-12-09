@@ -14,6 +14,7 @@ let
   elispDefconst = name: value: "(defconst ${name} ${builtins.toJSON value})";
   emacsConfigSource = ./README.org;
   emacsPackage = import ./package.nix { inherit pkgs isDarwin isGUI; };
+  mdMermaid = import ./md-mermaid.nix { inherit pkgs isDarwin; };
   configuredEmacs = pkgs.emacsWithPackagesFromUsePackage {
     package = emacsPackage;
     config = emacsConfigSource;
@@ -160,6 +161,10 @@ in
     "emacs/paths.el".text = ''
       ;;; paths.el -*- lexical-binding: t; -*-
 
+      ${lib.optionalString isGUI ''
+        (add-to-list 'load-path "${mdMermaid}")
+        ${elispDefconst "md-mermaid-python-binary" (lib.getExe pkgs.python3)}
+      ''}
       ${elispDefconst "my:monospace-font" monospaceFont}
       ${elispDefconst "my:ssh-hosts-command" (lib.getExe config.lib.sshConfig.hostsPackage)}
       ${elispDefconst "my:ssh-extra-config-file" config.lib.sshConfig.extraConfigFile}
