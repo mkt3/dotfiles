@@ -202,15 +202,6 @@ in
       curl -H "Accept-Language: ${commonLanguage}" --compressed "https://wttr.in/''${1:-Tokyo}"
     '';
 
-    siteFunctions.mmdc = ''
-      local chrome
-      if chrome=$(command -v google-chrome-stable); then
-        PUPPETEER_EXECUTABLE_PATH="$chrome" command mmdc "$@"
-      else
-        command mmdc "$@"
-      fi
-    '';
-
     siteFunctions.warn_ping = ''
       print -ru2 -- 'If you want to ping, consider using "nc -zv <host> <port>" to check specific service availability instead.'
       return 1

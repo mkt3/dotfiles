@@ -1878,7 +1878,9 @@ BODY defaults to a single newline."
                      (unless (bolp) (insert "\n"))
                      (prog1 (point)
                        (insert (make-string level ?*) " " title "\n")
-                       (when template (insert-file-contents template))))))))
+                       (when template
+                         (forward-char (cadr (insert-file-contents template)))
+                         (unless (bolp) (insert "\n")))))))))
 
          (defun my:org-ensure-daily-clocktable (date)
            "Ensure the current daily entry has a Clock summary table for DATE."
@@ -2232,7 +2234,11 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
         (defun my:markdown-toggle-mermaid-source ()
           (interactive)
           (unless (bound-and-true-p md-mermaid-live-mode)
-            (user-error "Mermaid previews require a graphical frame"))
+            (cond ((file-remote-p default-directory)
+                   (user-error "Mermaid previews are available for local files only"))
+                  ((not (display-images-p))
+                   (user-error "Mermaid previews require a graphical frame"))
+                  (t (user-error "Mermaid preview mode is inactive"))))
           (md-mermaid-live-toggle-code-visibility))
         (defun my:markdown-mermaid-theme ()
           (if (eq (frame-parameter nil 'background-mode) 'dark) "dark" "default"))
