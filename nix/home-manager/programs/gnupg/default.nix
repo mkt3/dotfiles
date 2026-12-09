@@ -13,11 +13,11 @@ let
   disableLocalAgent = isLinux && !enableLocalAgent;
   cacheTtlSeconds = 24 * 60 * 60;
   gpgAgentUnits = [
-    "gpg-agent.service"
     "gpg-agent.socket"
     "gpg-agent-ssh.socket"
     "gpg-agent-extra.socket"
     "gpg-agent-browser.socket"
+    "gpg-agent.service"
   ];
 in
 {
@@ -59,10 +59,21 @@ in
     export GNUPGHOME="${config.home.homeDirectory}/.gnupg"
   '';
 
+  # systemd treats a zero-byte unit file as masked, even on the first login.
+  xdg.configFile = lib.mkIf disableLocalAgent (
+    lib.genAttrs (map (unit: "systemd/user/${unit}") gpgAgentUnits) (_: {
+      text = "";
+    })
+  );
+
   home.activation = lib.optionalAttrs disableLocalAgent {
-    maskGpgAgent = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    stopGpgAgent = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
       if [ -x /usr/bin/systemctl ] && /usr/bin/systemctl --user show-environment >/dev/null 2>&1; then
-        run /usr/bin/systemctl --user mask --now ${lib.escapeShellArgs gpgAgentUnits}
+        for unit in ${lib.escapeShellArgs gpgAgentUnits}; do
+          if /usr/bin/systemctl --user is-active --quiet "$unit"; then
+            run /usr/bin/systemctl --user stop "$unit"
+          fi
+        done
       fi
     '';
   };
