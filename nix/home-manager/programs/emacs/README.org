@@ -2522,10 +2522,16 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
         (let* ((dir (make-temp-file "emacs-view-" t))
                (copy (file-name-concat dir (file-name-nondirectory file)))
                (cleanup (apply-partially #'delete-directory dir t))
+               (stderr (generate-new-buffer " *ssh-view-stderr*"))
                write-error)
           (add-hook 'kill-emacs-hook cleanup)
           (cl-labels
               ((finish (problem)
+                 (when problem
+                   (let ((diagnostic (string-trim (with-current-buffer stderr (buffer-string)))))
+                     (unless (string-empty-p diagnostic)
+                       (setq problem (concat problem ": " diagnostic)))))
+                 (kill-buffer stderr)
                  (unless problem
                    (condition-case err
                        (my:open-file-in-local-app copy)
@@ -2545,10 +2551,12 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                           (delete-process proc))))
                (completed (proc event)
                  (when (memq (process-status proc) '(exit signal failed))
-                   (finish (or write-error
-                               (unless (and (eq (process-status proc) 'exit)
-                                            (zerop (process-exit-status proc)))
-                                 (string-trim event)))))))
+                   ;; Let TRAMP finish draining stderr before reading the diagnostic.
+                   (run-at-time 0 nil #'finish
+                                (or write-error
+                                    (unless (and (eq (process-status proc) 'exit)
+                                                 (zerop (process-exit-status proc)))
+                                      (string-trim event)))))))
             (condition-case err
                 (progn
                   (let ((file-name-handler-alist nil)) (make-empty-file copy))
@@ -2557,7 +2565,8 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                                 :name "ssh-view-copy" :file-handler t :connection-type 'pipe
                                 :command (list "sh" "-c" "test -f \"$1\" && exec cat \"$1\""
                                                "sh" (file-local-name file))
-                                :coding 'binary :noquery t :filter #'receive :sentinel #'completed)))
+                                :coding 'binary :noquery t :stderr stderr
+                                :filter #'receive :sentinel #'completed)))
                     ;; TRAMP can reuse a connection with its original text coding.
                     (set-process-coding-system proc 'binary 'binary)))
               (error (finish (error-message-string err))))))))

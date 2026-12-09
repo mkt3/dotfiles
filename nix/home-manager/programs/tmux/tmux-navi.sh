@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 
 pane=$(tmux display-message -p '#{pane_id}')
-export FZF_DEFAULT_OPTS="-m --layout=reverse --border"
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }-m"
 
 snippet=$(navi --print)
 if [[ -z "$snippet" ]]; then
