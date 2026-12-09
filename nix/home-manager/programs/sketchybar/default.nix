@@ -61,7 +61,6 @@ in
     extraPackages = with pkgs; [
       coreutils
       gnugrep
-      wireguard-tools
     ];
   };
 
