@@ -1550,6 +1550,7 @@ The default tab name uses the buffer name."
          :bind (("C-c l" . org-store-link)
                 ("C-c c" . org-capture)
                 :map org-mode-map
+                ("C-M-y" . my:org-insert-clipboard-image)
                 ("C-c C-o" . my:org-open-url-with-default)
                 ("C-c i t" . org-insert-structure-template)
                 :map org-src-mode-map
@@ -1580,7 +1581,6 @@ The default tab name uses the buffer name."
          (setopt org-format-latex-options
                  (plist-put org-format-latex-options :scale 1.5))
          (keymap-unset orgtbl-mode-map "<backspace>")
-         (bind-key "C-M-y" #'my:org-insert-clipboard-image)
 
          (defun my:org-open-url-with-default (&optional arg)
            (interactive "P")

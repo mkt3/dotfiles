@@ -9,8 +9,6 @@ let
   ruleDir = "libskk/rules/${ruleName}";
   hotkeys = {
     AltTriggerKeys = "Shift_L";
-    EnumerateGroupForwardKeys = "Super+space";
-    EnumerateGroupBackwardKeys = "Shift+Super+space";
     ActivateKeys = "Hangul_Hanja";
     DeactivateKeys = "Hangul_Romaja";
     PrevPage = "Up";
@@ -105,6 +103,8 @@ in
             EnumerateWithTriggerKeys = true;
             EnumerateForwardKeys = "";
             EnumerateBackwardKeys = "";
+            EnumerateGroupForwardKeys = "";
+            EnumerateGroupBackwardKeys = "";
             EnumerateSkipFirst = false;
             ModifierOnlyKeyTimeout = 250;
           };
