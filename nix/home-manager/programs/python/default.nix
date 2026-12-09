@@ -8,7 +8,7 @@
   programs.matplotlib = {
     enable = true;
     config = {
-      "font.serif" = cjkSansFont;
+      "font.serif" = "Noto Serif CJK JP";
       "font.sans-serif" = cjkSansFont;
     };
   };

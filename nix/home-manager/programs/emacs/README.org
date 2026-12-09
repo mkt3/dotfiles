@@ -1883,7 +1883,7 @@ BODY defaults to a single newline."
                (apply original args))))
 
          (add-hook 'org-mode-hook #'my:load-org-roam-for-current-buffer)
-         (dolist (function '(org-agenda org-todo-list org-refile))
+         (dolist (function '(my:org-agenda-at-startup org-agenda org-todo-list org-refile))
            (advice-add function :around #'my:org-agenda-prepare-org-roam))
          :custom
          (org-roam-directory my:d:org-roam)
