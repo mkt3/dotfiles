@@ -25,7 +25,7 @@ setup_nix_github_token_from_gh() {
     fi
 
     local github_token=""
-    github_token=$(gh auth token 2>/dev/null || true)
+    github_token=$(gh auth token --hostname github.com 2>/dev/null || true)
     if [ -z "$github_token" ]; then
         return 0
     fi

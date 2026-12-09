@@ -1822,7 +1822,7 @@ BODY defaults to a single newline."
 
          (defun my:load-org-roam-for-current-buffer ()
            "Load Org-roam when the current file participates in its database."
-           (when buffer-file-name
+           (when (and buffer-file-name (not (file-remote-p buffer-file-name)))
              (let ((paper-note (my:paper-note-buffer-p)))
                (when (or paper-note (file-in-directory-p buffer-file-name my:d:org-roam))
                  (require 'org-roam)
