@@ -351,7 +351,9 @@
                             (let ((path (expand-file-name file)))
                               (or (equal path recentf-save-file)
                                   (equal path (bound-and-true-p bookmark-default-file))
-                                  (string-prefix-p (file-name-as-directory my:d:org) path))))))
+                                  (string-prefix-p (file-name-as-directory my:d:org) path)
+                                  (and (not (file-remote-p path))
+                                       (file-in-directory-p path my:d:org)))))))
        :config
        (recentf-mode 1))
    #+end_src
@@ -3102,7 +3104,8 @@ BODY defaults to a single newline."
        "Start a Recoll index update unless one is already running."
        (when my:d:recoll-config
          (my:start-process-unless-running
-          'my:recoll-index-process "recollindex" "recollindex" "-c" my:d:recoll-config)))
+          'my:recoll-index-process "recollindex" "recollindex" "-c" my:d:recoll-config)
+         (set-process-query-on-exit-flag my:recoll-index-process nil)))
 
      (my:replace-timer
       'my:recoll-index-timer

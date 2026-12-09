@@ -44,7 +44,7 @@ in
           skin = "nord";
         };
 
-        skipLatestRevCheck = false;
+        skipLatestRevCheck = true;
         disablePodCounting = false;
         shellPod = {
           image = "busybox:1.35.0";
