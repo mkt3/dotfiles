@@ -1,9 +1,0 @@
-% dotfiles
-
-# Bootstrap dotfiles (first-time setup)
-(
-  installer=$(mktemp) || exit 1
-  trap 'command rm -f -- "$installer"' EXIT
-  curl -fsSL -o "$installer" https://raw.githubusercontent.com/mkt3/dotfiles/main/install.sh &&
-    sh "$installer"
-)
