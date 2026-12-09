@@ -1,5 +1,5 @@
 def encoded_id:
-  if type == "string" then @base64 else error("expected a workspace ID string") end
+  if type == "string" and length > 0 then @base64 else error("expected a non-empty workspace ID") end
   | gsub("\\+"; "-") | gsub("/"; "_") | sub("=+$"; "");
 
 def workspace_monitors:
@@ -9,7 +9,9 @@ def workspace_monitors:
       and ($monitors | type == "array")
       and all($monitors[]; .workspaces | type == "array")
       and all($monitors[].workspaces[];
-        (.rawName | type == "string" and length > 0) and (.isFocused | type == "boolean"))
+        (.rawName | type == "string" and length > 0)
+        and (.number | . == null or (type == "number" and . == floor))
+        and (.isFocused | type == "boolean"))
     then $monitors
     else error("unexpected OmniWM response")
     end;

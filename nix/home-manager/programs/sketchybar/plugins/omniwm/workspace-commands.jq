@@ -5,7 +5,7 @@ def workspace_commands($items):
     "--move", $item, "before", $separatorItem,
     "--set", $item, "background.color=\($color)", "background.corner_radius=5",
     "background.height=20", "click_script=\($clickScript)",
-    "icon=\(.number)", "label=\(.displayName // "")",
+    "icon=\(.number // "")", "label=\(.displayName // "")",
     "background.drawing=\($focused)", "icon.highlight=\($focused)", "label.highlight=\($focused)";
 
 (if length == 1 then .[0].items else null end) as $items
