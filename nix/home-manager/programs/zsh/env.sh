@@ -45,7 +45,11 @@ elif [ "$DISTRO" = "Darwin" ]; then
     fi
 else
     LINUX_DEFAULT_PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    export PATH="${LINUX_DEFAULT_PATH}:${PATH}"
+    # Keep the system directories behind entries added by nix-daemon.sh on first load.
+    case ":${PATH}:" in
+        *":${LINUX_DEFAULT_PATH}:"*) ;;
+        *) export PATH="${LINUX_DEFAULT_PATH}:${PATH}" ;;
+    esac
 
     if [ -e "${_dotfiles_nix_default_profile}/etc/profile.d/nix-daemon.sh" ]; then
         # shellcheck source=/dev/null
@@ -58,4 +62,20 @@ else
 fi
 
 export PATH="${HOME}/.local/bin:${PATH}"
+if [ "$OS" = Linux ]; then
+    # Keep the first occurrence, including an empty entry for the current directory.
+    _dotfiles_remaining="${PATH}:"
+    _dotfiles_unique=:
+    while [ -n "$_dotfiles_remaining" ]; do
+        _dotfiles_entry=${_dotfiles_remaining%%:*}
+        _dotfiles_remaining=${_dotfiles_remaining#*:}
+        case "$_dotfiles_unique" in
+            *":${_dotfiles_entry}:"*) ;;
+            *) _dotfiles_unique="${_dotfiles_unique}${_dotfiles_entry}:" ;;
+        esac
+    done
+    PATH=${_dotfiles_unique#:}
+    export PATH="${PATH%:}"
+    unset _dotfiles_remaining _dotfiles_unique _dotfiles_entry
+fi
 unset _dotfiles_nix_default_profile _dotfiles_nix_bin_path
