@@ -1252,7 +1252,6 @@ The default tab name uses the buffer name."
     #+begin_src emacs-lisp
       (use-package make-mode
         :ensure nil
-        :mode ("\\(?:\\`\\|/\\)Makefile\\'" . makefile-mode)
         :hook (makefile-mode-hook . my:set-tab-width-to-four))
     #+end_src
 *** Justfile

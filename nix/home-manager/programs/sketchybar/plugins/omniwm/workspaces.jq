@@ -8,6 +8,8 @@ def workspace_monitors:
   | if .ok == true and .result.kind == "workspace-bar"
       and ($monitors | type == "array")
       and all($monitors[]; .workspaces | type == "array")
+      and all($monitors[].workspaces[];
+        (.rawName | type == "string" and length > 0) and (.isFocused | type == "boolean"))
     then $monitors
     else error("unexpected OmniWM response")
     end;
