@@ -1521,6 +1521,18 @@ The default tab name uses the buffer name."
                      filename (format "%s_%d.png" base suffix)))
              filename))
 
+         (defun my:org-save-clipboard-png (filename)
+           "Write the clipboard PNG to FILENAME or signal an error."
+           (pcase system-type
+             ('darwin
+              (unless (eq 0 (call-process "pngpaste" nil nil nil filename))
+                (user-error "pngpaste failed to save the clipboard image")))
+             ('gnu/linux
+              (unless (eq 0 (call-process "wl-paste" nil (list (list :file filename) nil) nil
+                                           "--no-newline" "--type" "image/png"))
+                (user-error "wl-paste could not read a PNG from the Wayland clipboard")))
+             (_ (user-error "Clipboard image insertion is unsupported on %s" system-type))))
+
          (defun my:org-insert-clipboard-image ()
            "Save the clipboard image and insert an Org file link."
            (interactive)
@@ -1529,9 +1541,7 @@ The default tab name uses the buffer name."
              (user-error "Save the current Org buffer before inserting an image"))
            (when (file-remote-p buffer-file-name)
              (user-error "Clipboard image insertion is unavailable for remote files"))
-           (let ((pngpaste (or (executable-find "pngpaste")
-                               (user-error "Cannot find pngpaste")))
-                 (note-directory (file-name-directory buffer-file-name))
+           (let ((note-directory (file-name-directory buffer-file-name))
                  (image-directory (concat buffer-file-name "_image"))
                  (link-start (point))
                  created-directory filename linked)
@@ -1541,8 +1551,7 @@ The default tab name uses the buffer name."
                        (progn (make-directory image-directory) (setq created-directory t))
                      (file-already-exists nil))
                    (setq filename (my:org-create-clipboard-image-file image-directory))
-                   (unless (eq 0 (call-process pngpaste nil nil nil filename))
-                     (user-error "pngpaste failed to save the clipboard image"))
+                   (my:org-save-clipboard-png filename)
                    (atomic-change-group
                      (insert (org-link-make-string
                               (concat "file:" (file-relative-name filename note-directory)))))
