@@ -1,5 +1,5 @@
 export
-REPO_DIR := $(shell CDPATH='' cd -- "$$(dirname -- "$(lastword $(MAKEFILE_LIST))")" && pwd)
+REPO_DIR := $(shell CDPATH='' cd -- "$$(dirname -- "$(MAKEFILE_LIST)")" && pwd)
 RESULTS_DIR := $(REPO_DIR)/results
 TOML_FILE := $(REPO_DIR)/packages.toml
 ENV_FILE := $(RESULTS_DIR)/env_settings
