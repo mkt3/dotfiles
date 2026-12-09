@@ -1,6 +1,6 @@
 % compression
 
-$ path: ls
+$ path: find . -mindepth 1 -maxdepth 1
 $ file: find . -maxdepth 1 -type f
 $ tarzst_file: find . -maxdepth 1 -type f -name '*.tar.zst'
 $ zst_file: find . -maxdepth 1 -type f -name '*.zst'

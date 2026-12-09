@@ -261,6 +261,16 @@
    #+end_src
 ** Backup and auto-save files
    #+begin_src emacs-lisp
+     (defun my:shorten-long-backup-name (name)
+       "Shorten NAME when a numbered backup could exceed 255 bytes."
+       ;; Leave 22 bytes for .~ followed by up to 19 digits and ~.
+       (if (> (string-bytes (file-name-nondirectory name)) 233)
+           (concat (file-name-directory name) (secure-hash 'sha256 name))
+         name))
+
+     ;; Both numbered and unnumbered backups derive their base name here.
+     (advice-add 'make-backup-file-name-1 :filter-return #'my:shorten-long-backup-name)
+
      (let ((backup-directory
             (expand-file-name "backups/" my:d:emacs-cache))
            (auto-save-directory
