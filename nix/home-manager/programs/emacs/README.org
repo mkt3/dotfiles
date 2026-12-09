@@ -2756,11 +2756,10 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                (setq my:mu4e-auto-bcc new))))))
        (defun my:mu4e-compose-setup ()
          "Configure a Mu4e composition buffer for the current context."
-         (when-let* ((mail-address (my:mu4e-context-mail-address))
-                     ((not (message-field-value "Bcc"))))
+         (when (string-blank-p (or (message-field-value "Bcc") ""))
+           (setq my:mu4e-auto-bcc t)
            (save-excursion
-             (message-add-header (concat "Bcc: " mail-address "\n"))
-             (setq my:mu4e-auto-bcc mail-address)))
+             (my:mu4e-update-auto-bcc)))
          (use-hard-newlines -1)
          (turn-off-auto-fill))
        :bind (("C-c m" . mu4e)
@@ -2885,6 +2884,11 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
              :map project-prefix-map
              ("m" . ghostel-project)
              ("M" . ghostel-project-list-buffers))
+      :init
+      (with-eval-after-load 'project
+        (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+        (add-to-list 'project-switch-commands
+                     '(ghostel-project-list-buffers "Ghostel buffers") t))
       :config
       (defun my:ghostel-kill-line ()
         "Send C-k to Ghostel and save the killed text in the kill ring."
@@ -2907,9 +2911,6 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
         (interactive)
         (ghostel-send-key "n" "ctrl"))
 
-      (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
-      (add-to-list 'project-switch-commands
-                   '(ghostel-project-list-buffers "Ghostel buffers") t)
       (add-to-list 'ghostel-eval-cmds
                    '("magit-status-setup-buffer" magit-status-setup-buffer)))
   #+end_src
