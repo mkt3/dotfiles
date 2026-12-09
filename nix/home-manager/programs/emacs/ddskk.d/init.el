@@ -70,10 +70,10 @@
 ;; 動的補完の複数表示群のフェイス
 (set-face-attribute 'skk-dcomp-multiple-face nil
                     :foreground "White" :background my:skk-inline-background :weight 'normal)
-;; 動的補完の複数表示郡の補完部分のフェイス
+;; 動的補完の候補群で、補完部分に使うフェイス
 (set-face-attribute 'skk-dcomp-multiple-trailing-face nil
                     :foreground "dim gray" :weight 'normal)
-;; 動的補完の複数表示郡の選択対象のフェイス
+;; 動的補完の候補群で、選択中の候補に使うフェイス
 (set-face-attribute 'skk-dcomp-multiple-selected-face nil
                     :foreground "White" :background "#5E81AC" :weight 'normal)
 

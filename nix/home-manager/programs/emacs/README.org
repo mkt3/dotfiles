@@ -1355,7 +1355,7 @@ The default tab name uses the buffer name."
           "Custom setup for nix-mode."
           (require 'nix-format)
           (setq-local fill-column 100)
-          (when (executable-find nix-nixfmt-bin t)
+          (when (executable-find nix-nixfmt-bin)
             (nix-format-on-save-mode 1))
           (when (executable-find "nixd" t)
             (eglot-ensure)))
