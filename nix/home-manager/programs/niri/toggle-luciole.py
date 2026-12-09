@@ -43,7 +43,7 @@ def destination_for_window(workspace_id, current_id, stash_id):
 
 
 def toggle():
-    # Serialize the window check and spawn request across shortcut processes.
+    # Let each shortcut observe the result of the previous toggle.
     with open(os.environ["NIRI_SOCKET"] + ".luciole", "a+", encoding="ascii") as pending:
         fcntl.flock(pending, fcntl.LOCK_EX)
         windows = [
@@ -61,19 +61,19 @@ def toggle():
             return
         pending.truncate(0)
 
-    workspaces = query("Workspaces")
-    current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
-    stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
-    window = select_window(windows, current_id, stash_id)
-    destination_id, should_focus = destination_for_window(window["workspace_id"], current_id, stash_id)
-    send_action(
-        "MoveWindowToWorkspace",
-        window_id=window["id"],
-        reference={"Id": destination_id},
-        focus=False,
-    )
-    if should_focus:
-        send_action("FocusWindow", id=window["id"])
+        workspaces = query("Workspaces")
+        current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])
+        stash_id = next(ws["id"] for ws in workspaces if ws["name"] == "scratchpad")
+        window = select_window(windows, current_id, stash_id)
+        destination_id, should_focus = destination_for_window(window["workspace_id"], current_id, stash_id)
+        send_action(
+            "MoveWindowToWorkspace",
+            window_id=window["id"],
+            reference={"Id": destination_id},
+            focus=False,
+        )
+        if should_focus:
+            send_action("FocusWindow", id=window["id"])
 
 
 if __name__ == "__main__":
