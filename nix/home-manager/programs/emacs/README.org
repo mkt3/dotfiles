@@ -2366,7 +2366,9 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
           (interactive)
           (setq org-typst--file-paths nil)
           (org-export-to-buffer 'typst-slide "*Org Typst Slide Export*"
-            async subtreep visible-only body-only ext-plist))
+            async subtreep visible-only body-only ext-plist
+            (when org-typst-export-buffer-major-mode
+              (major-mode-remap org-typst-export-buffer-major-mode))))
 
         (defun my:org-typst-slide-export-file
             (async subtreep visible-only body-only ext-plist &optional post-process)

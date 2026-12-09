@@ -3,7 +3,7 @@
 $ mount_point: findmnt --json --types btrfs --output TARGET | jq -r '.filesystems[] | recurse(.children[]?) | .target'
 
 # Create a RAID1 filesystem across two drives
-sudo mkfs.btrfs -L "label name" -m raid1 -d raid1 "<device1>" "<device2>"
+sudo mkfs.btrfs -L "<label>" -m raid1 -d raid1 "<device1>" "<device2>"
 
 # Add new devices to a mounted filesystem
 sudo btrfs device add "<device>" "<mount_point>"
