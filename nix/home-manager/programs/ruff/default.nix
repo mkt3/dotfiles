@@ -12,6 +12,7 @@
       lint = {
         select = [ "ALL" ];
         ignore = [
+          "COM812"
           "E501"
           "PGH"
           "DJ"

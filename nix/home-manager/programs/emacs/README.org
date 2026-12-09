@@ -1233,10 +1233,8 @@ The default tab name uses the buffer name."
            (flymake-ruff-load)))
        :hook (eglot-managed-mode-hook . my:flymake-ruff-maybe-load)
        :config
-       (setq flymake-ruff--default-configs
-             (list "ruff.toml"
-                   ".ruff.toml"
-                   (expand-file-name "ruff/ruff.toml" (xdg-config-home)))))
+       ;; Let Ruff discover the config for --stdin-filename.
+       (setq flymake-ruff--default-configs nil))
    #+end_src
 * Programming
 ** General

@@ -9,6 +9,7 @@
 
 let
   inherit (dotfilesPaths) dataDir orgDir;
+  cacheDir = "${config.xdg.cacheHome}/recoll";
 
   recollHelperPath =
     lib.optionalString isDarwin
@@ -16,9 +17,13 @@ let
 in
 {
   home.packages = [ pkgs.recoll ];
+  home.activation.createRecollCache = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p -- ${lib.escapeShellArg cacheDir}
+  '';
 
   xdg.configFile."recoll/recoll.conf" = {
     text = ''
+      cachedir = ${cacheDir}
       topdirs = ${dataDir}/book ${orgDir} ${dataDir}/documents ${dataDir}/zotero
       ${recollHelperPath}
       noContentSuffixes+ = .bib .zip .iso .img
