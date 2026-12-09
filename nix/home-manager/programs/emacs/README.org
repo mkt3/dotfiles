@@ -3016,8 +3016,7 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                (gt-translator
                 :taker   (gt-taker :text 'word :pick 'paragraph)
                 :engines engines
-                :render  (gt-posframe-pop-render))))
-       (setq gts-buffer-follow-p t))
+                :render  (gt-posframe-pop-render)))))
    #+end_src
 ** Recoll
    #+begin_src emacs-lisp
