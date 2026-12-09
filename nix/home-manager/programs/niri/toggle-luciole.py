@@ -1,6 +1,11 @@
+import fcntl
 import json
 import os
 import socket
+import time
+
+
+STARTUP_TIMEOUT_SECONDS = 5
 
 
 def request(message):
@@ -38,13 +43,23 @@ def destination_for_window(workspace_id, current_id, stash_id):
 
 
 def toggle():
-    windows = [
-        win for win in query("Windows")
-        if win["app_id"] == "dev.noctalia.luciole"
-    ]
-    if not windows:
-        send_action("Spawn", command=["luciole"])
-        return
+    # Serialize the window check and spawn request across shortcut processes.
+    with open(os.environ["NIRI_SOCKET"] + ".luciole", "a+", encoding="ascii") as pending:
+        fcntl.flock(pending, fcntl.LOCK_EX)
+        windows = [
+            win for win in query("Windows")
+            if win["app_id"] == "dev.noctalia.luciole"
+        ]
+        if not windows:
+            pending.seek(0)
+            deadline = pending.read()
+            if deadline and time.monotonic() < float(deadline):
+                return
+            send_action("Spawn", command=["luciole"])
+            pending.truncate(0)
+            pending.write(str(time.monotonic() + STARTUP_TIMEOUT_SECONDS))
+            return
+        pending.truncate(0)
 
     workspaces = query("Workspaces")
     current_id = next(ws["id"] for ws in workspaces if ws["is_focused"])

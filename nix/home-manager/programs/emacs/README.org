@@ -152,7 +152,7 @@
      (defconst my:f:org-gtd (expand-file-name "gtd.org" my:d:org-gtd))
      (defconst my:f:paper-note-template (expand-file-name "templates/paper.org" my:d:paper-notes))
      (defconst my:f:bib (expand-file-name "references.bib" my:d:paper-notes))
-     (defconst my:f:mu4e-config (expand-file-name "~/.config/mu4e/mu4e_config.el"))
+     (defconst my:f:mu4e-config (expand-file-name "mu4e/mu4e_config.el" (xdg-config-home)))
      (defconst my:f:prodigy-mail-config
        (expand-file-name "emacs/mail/imapnotify.d/prodigy.el" my:d:personal-config))
      (defconst my:d:password-store
