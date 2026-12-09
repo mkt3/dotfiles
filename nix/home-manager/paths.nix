@@ -24,6 +24,6 @@ in
   personalConfigDir = "${dataDir}/personal_config";
   skkDictionaryFile = "${skkDictionary.dir}/SKK-JISYO.shared";
   orgRoamPaperDir = "${orgRoamDir}/reference/paper";
-  orgClockTaskFile = "${stateHome}/emacs/org-clock-current-task.txt";
+  orgClockTaskFile = "${stateHome}/emacs/org-clock/current-task.txt";
   paperNotesPapersDir = "${paperNotes.dir}/papers";
 }
