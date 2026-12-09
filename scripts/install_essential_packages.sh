@@ -21,6 +21,7 @@ install_macos() (
 )
 
 title "Install/Update essential packages"
+nix_os_name >/dev/null
 
 mkdir -p "$XDG_CONFIG_HOME"
 gnupg_home=${GNUPGHOME:-${HOME}/.gnupg}
@@ -28,11 +29,6 @@ mkdir -p "$gnupg_home"
 chmod 700 "$gnupg_home"
 mkdir -p "${HOME}/.local/bin"
 
-case "$OS" in
-    Darwin) install_macos ;;
-    Linux) ;;
-    *)
-        echo "${OS} is not supported."
-        exit 1
-        ;;
-esac
+if [ "$DISTRO" = Darwin ]; then
+    install_macos
+fi

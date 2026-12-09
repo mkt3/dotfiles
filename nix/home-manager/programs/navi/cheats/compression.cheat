@@ -1,6 +1,7 @@
 % compression
 
 $ path: ls
+$ file: find . -maxdepth 1 -type f
 $ tarzst_file: ls -1d -- *.tar.zst
 $ zst_file: ls -1d -- *.zst
 
@@ -14,7 +15,7 @@ tar --zstd -cvf "<path>.tar.zst" -- "<path>"
 tar --zstd -xvf "<tarzst_file>"
 
 # Compress a file with Zstandard
-zstd -- "<path>"
+zstd -- "<file>"
 
 # Decompress compressed file
 zstd -d -- "<zst_file>"

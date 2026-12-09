@@ -762,6 +762,7 @@ The default tab name uses the buffer name."
          (unless (bound-and-true-p skk-mode)
            (skk-mode 1)))
        :bind* (("C-j" . skk-kakutei)
+               ("C-q C-q" . quoted-insert)
                ("C-q j" . my:open-skk-input-buffer)
                ("C-x @ j" . skk-kakutei)) ;; for ctrl-j from wezterm
        :custom
@@ -1531,24 +1532,30 @@ The default tab name uses the buffer name."
            (let ((pngpaste (or (executable-find "pngpaste")
                                (user-error "Cannot find pngpaste")))
                  (note-directory (file-name-directory buffer-file-name))
-                 (image-directory (concat buffer-file-name "_image")))
-             (make-directory image-directory t)
-             (let ((filename (my:org-create-clipboard-image-file image-directory))
-                   (link-start (point))
-                   linked)
-               (unwind-protect
-                   (progn
-                     (unless (eq 0 (call-process pngpaste nil nil nil filename))
-                       (user-error "pngpaste failed to save the clipboard image"))
-                     (atomic-change-group
-                       (insert (org-link-make-string
-                                (concat "file:" (file-relative-name filename note-directory)))))
-                     (setq linked t))
-                 (unless linked (delete-file filename)))
-               (org-link-preview-region nil nil link-start (point)))))
+                 (image-directory (concat buffer-file-name "_image"))
+                 (link-start (point))
+                 created-directory filename linked)
+             (unwind-protect
+                 (progn
+                   (condition-case nil
+                       (progn (make-directory image-directory) (setq created-directory t))
+                     (file-already-exists nil))
+                   (setq filename (my:org-create-clipboard-image-file image-directory))
+                   (unless (eq 0 (call-process pngpaste nil nil nil filename))
+                     (user-error "pngpaste failed to save the clipboard image"))
+                   (atomic-change-group
+                     (insert (org-link-make-string
+                              (concat "file:" (file-relative-name filename note-directory)))))
+                   (setq linked t))
+               (unless linked
+                 (when filename (delete-file filename))
+                 (when created-directory
+                   (ignore-error file-error (delete-directory image-directory)))))
+             (org-link-preview-region nil nil link-start (point))))
          :bind (("C-c l" . org-store-link)
                 ("C-c c" . org-capture)
                 :map org-mode-map
+                ("C-M-y" . my:org-insert-clipboard-image)
                 ("C-c C-o" . my:org-open-url-with-default)
                 ("C-c i t" . org-insert-structure-template)
                 :map org-src-mode-map
@@ -1579,7 +1586,6 @@ The default tab name uses the buffer name."
          (setopt org-format-latex-options
                  (plist-put org-format-latex-options :scale 1.5))
          (keymap-unset orgtbl-mode-map "<backspace>")
-         (bind-key "C-M-y" #'my:org-insert-clipboard-image)
 
          (defun my:org-open-url-with-default (&optional arg)
            (interactive "P")

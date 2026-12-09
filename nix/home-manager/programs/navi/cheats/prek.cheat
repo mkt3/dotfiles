@@ -14,7 +14,7 @@ prek install
 # Run prek on all files
 prek run --all-files
 
-# Run prek only on changed files
+# Run prek on staged files
 prek run
 
 # Run a specific hook

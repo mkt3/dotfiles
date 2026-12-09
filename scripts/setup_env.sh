@@ -4,6 +4,9 @@ set -euo pipefail
 
 script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck source=/dev/null
+. "${script_dir}/common.sh"
+nix_os_name >/dev/null
+# shellcheck source=/dev/null
 . "${script_dir}/env_settings.sh"
 
 env_file=$(env_settings_file)
