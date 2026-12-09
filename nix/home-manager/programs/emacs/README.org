@@ -2218,11 +2218,21 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
                  (kill-buffer buffer)))))
 
          (defun my:org-hugo-export-non-draft-notes ()
-           "Export Org files marked #+hugo_draft: false under Org-roam's note/ directory to Markdown."
+           "Export non-draft Org-roam notes to Markdown and report any failures at the end."
            (interactive)
-           (let ((recentf-mode nil))
-             (dolist (org-file (directory-files-recursively (expand-file-name "note" my:d:org-roam) "\\.org$"))
-               (my:org-hugo-export-file org-file)))))
+           (let ((recentf-mode nil)
+                 (notes-directory (expand-file-name "note" my:d:org-roam))
+                 failures)
+             (dolist (org-file (directory-files-recursively notes-directory "\\.org$"))
+               (condition-case err
+                   (my:org-hugo-export-file org-file)
+                 (error
+                  (push (format "%s: %s" (file-relative-name org-file notes-directory)
+                                (error-message-string err))
+                        failures))))
+             (when failures
+               (user-error "Hugo export failed for %d note(s):\n%s"
+                           (length failures) (string-join (nreverse failures) "\n"))))))
      #+end_src
 *** Markdown
     Open Markdown in the existing tree-sitter editor.  Use =C-c v= to read it
