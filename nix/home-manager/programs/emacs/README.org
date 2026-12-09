@@ -1837,14 +1837,21 @@ BODY defaults to a single newline."
                  (require 'org-roam)
                  (my:org-roam-setup-buffer paper-note)))))
 
-         (defun my:org-agenda-prepare-org-roam (&rest _args)
-           "Load Org-roam and update the files used by Org Agenda."
-           (require 'org-roam)
-           (my:org-agenda-update-files))
+         (defvar my:org-agenda-files-prepared nil
+           "Non-nil while an agenda or refile command shares its prepared file list.")
+
+         (defun my:org-agenda-prepare-org-roam (original &rest args)
+           "Update agenda files once for ORIGINAL and any nested commands."
+           (if my:org-agenda-files-prepared
+               (apply original args)
+             (let ((my:org-agenda-files-prepared t))
+               (require 'org-roam)
+               (my:org-agenda-update-files)
+               (apply original args))))
 
          (add-hook 'org-mode-hook #'my:load-org-roam-for-current-buffer)
          (dolist (function '(org-agenda org-todo-list org-refile))
-           (advice-add function :before #'my:org-agenda-prepare-org-roam))
+           (advice-add function :around #'my:org-agenda-prepare-org-roam))
          :custom
          (org-roam-directory my:d:org-roam)
          (org-roam-dailies-directory my:org-roam-dailies-directory)
