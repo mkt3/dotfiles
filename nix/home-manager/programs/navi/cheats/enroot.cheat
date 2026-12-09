@@ -11,10 +11,10 @@ enroot import "<transport>://<docker_image>:<tag>"
 enroot import -o "<output_sqsh>" "<transport>://<docker_image>:<tag>"
 
 ##  Execute a command in an image as root
-enroot start --root "<image.sqsh>" <command>
+enroot start --root "<image_file>" <command>
 
 ## Execute a command in an image
-enroot start "<image.sqsh>" <command>
+enroot start "<image_file>" <command>
 
 ## List containers
 enroot list
@@ -27,7 +27,7 @@ $ image-name: enroot list
 # Useful Commands
 
 ## Set environment variables
-enroot start -e "<KEY=VALUE>" "<image.sqsh>" <command>
+enroot start -e "<env_assignment>" "<image_file>" <command>
 
 ## Mount host directory
-enroot start -m "<host-dir>:<container-dir>" "<image.sqsh>" <command>
+enroot start -m "<host_dir>:<container_dir>" "<image_file>" <command>

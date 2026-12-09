@@ -7,7 +7,7 @@ gpg --fetch-keys https://github.com/mkt3.gpg
 gpgconf --list-dir
 
 # Trust gpg key
-gpg --edit-key "<gpg key id>" trust quit
+gpg --edit-key "<key_id>" trust quit
 
 # list keys
 gpg --list-keys
