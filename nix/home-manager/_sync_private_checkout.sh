@@ -25,9 +25,9 @@ tracks_expected_repository() (
 
 # Only clone when GitHub CLI authentication is already available.
 if [[ ! -e "$checkout" && ! -L "$checkout" ]]; then
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+  if command -v gh >/dev/null 2>&1 && gh auth status --hostname github.com --active >/dev/null 2>&1; then
     mkdir -p "${checkout%/*}"
-    if ! gh repo clone "$repository" "$checkout"; then
+    if ! GH_HOST=github.com gh repo clone "$repository" "$checkout"; then
       printf '%s: could not clone %s\n' "$label" "$repository" >&2
     fi
   fi

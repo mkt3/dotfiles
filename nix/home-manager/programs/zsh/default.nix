@@ -232,7 +232,9 @@ in
       source = ./env.sh;
     };
 
-    "zsh-abbr/user-abbreviations".source = ./abbreviations;
+    "zsh-abbr/user-abbreviations".source = pkgs.replaceVars ./abbreviations {
+      pgrepFlags = if isLinux then "-af" else "-fl";
+    };
 
     "zsh/defer.zsh" = {
       text = ''
