@@ -161,7 +161,6 @@
      (defconst my:d:recoll-config
        (my:getenv-nonempty "RECOLL_CONFDIR"))
      (defconst my:gpg-key-id (my:getenv-nonempty "GPG_KEY_ID"))
-     (defvar my:plstore nil)
      (defvar my:refile-targets nil)
      (defvar my:roam-task-tag "todo")
    #+end_src
@@ -406,9 +405,7 @@
        (add-to-list 'auto-mode-alist
                     (cons (concat "\\`" (regexp-quote (my:plstore-file)) "\\'") 'plstore-mode))
        :custom
-       (plstore-encrypt-to my:gpg-key-id)
-       :config
-       (setq my:plstore (plstore-open (my:plstore-file))))
+       (plstore-encrypt-to my:gpg-key-id))
 
      (use-package auth-source
        :if (my:password-store-available-p)
