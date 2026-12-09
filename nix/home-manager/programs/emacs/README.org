@@ -1900,7 +1900,7 @@ BODY defaults to a single newline."
                      (setq found (line-beginning-position)))))
                (or found
                    (progn
-                     (org-end-of-meta-data t)
+                     (goto-char (org-entry-end-position))
                      (unless (bolp) (insert "\n"))
                      (prog1 (point)
                        (insert (make-string level ?*) " " title "\n")
