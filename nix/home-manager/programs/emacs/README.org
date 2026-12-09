@@ -1854,13 +1854,25 @@ BODY defaults to a single newline."
                 (file-in-directory-p (file-truename buffer-file-name)
                                      (file-truename my:d:paper-notes-papers))))
 
+         (defun my:org-roam-note-buffer-p ()
+           "Return non-nil if the visited file resolves inside the local Org-roam directory."
+           (and buffer-file-name
+                (not (file-remote-p buffer-file-name))
+                (file-in-directory-p buffer-file-name my:d:org-roam)))
+
          (defun my:load-org-roam-for-current-buffer ()
            "Load Org-roam when the current file participates in its database."
            (when (and buffer-file-name (not (file-remote-p buffer-file-name)))
-             (let ((paper-note (my:paper-note-buffer-p)))
-               (when (or paper-note (file-in-directory-p buffer-file-name my:d:org-roam))
+             (let ((paper-note (my:paper-note-buffer-p))
+                   (roam-note (my:org-roam-note-buffer-p)))
+               (when (or paper-note roam-note)
                  (require 'org-roam)
-                 (my:org-roam-setup-buffer paper-note)))))
+                 (my:enable-note-time-stamp)
+                 (when roam-note
+                   (my:org-roam-read-only)
+                   (add-hook 'before-save-hook #'my:org-roam-update-task-tag nil t))
+                 (when paper-note
+                   (add-hook 'after-save-hook #'org-roam-db-update-file nil t))))))
 
          (defvar my:org-agenda-files-prepared nil
            "Non-nil while an agenda or refile command shares its prepared file list.")
@@ -1982,12 +1994,6 @@ BODY defaults to a single newline."
                (eq (org-element-property :todo-type headline) 'todo))
              nil t))
 
-         (defun my:org-roam-note-buffer-p ()
-           "Return non-nil if the currently visited buffer is an Org Roam note."
-           (and buffer-file-name
-                (string-prefix-p (expand-file-name (file-name-as-directory org-roam-directory))
-                                 (file-name-directory buffer-file-name))))
-
          (defun my:org-roam-update-task-tag ()
            "Update `my:roam-task-tag' in the current buffer."
            (when (and (not (active-minibuffer-window))
@@ -2010,18 +2016,6 @@ BODY defaults to a single newline."
                        time-stamp-end "$"
                        time-stamp-format "\[%Y-%m-%d %a %H:%M\]")
            (add-hook 'before-save-hook #'time-stamp nil t))
-
-         (defun my:org-roam-setup-buffer (paper-note)
-           "Install buffer-local hooks for the visited path and its paper-note status.
-PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
-           (let ((roam-path (my:org-roam-note-buffer-p)))
-             (when (or roam-path paper-note)
-               (my:enable-note-time-stamp))
-             (when roam-path
-               (my:org-roam-read-only)
-               (add-hook 'before-save-hook #'my:org-roam-update-task-tag nil t))
-             (when paper-note
-               (add-hook 'after-save-hook #'org-roam-db-update-file nil t))))
 
          (defun my:org-roam-get-task-files ()
            "Return note files containing `my:roam-task-tag'."
@@ -2870,7 +2864,6 @@ PAPER-NOTE is non-nil for a paper note reached directly or through a symlink."
       (eshell-cmpl-ignore-case t)
       (eshell-cmpl-cycle-completions t)
       (eshell-cmpl-cycle-cutoff-length 5)
-      (eshell-ask-to-save-history (quote always))
       (eshell-hist-ignoredups t)
       (eshell-list-files-after-cd t)
       :bind (nil
