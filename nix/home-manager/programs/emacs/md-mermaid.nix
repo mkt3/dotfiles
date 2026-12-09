@@ -6,23 +6,8 @@ let
     rev = "e9c8b6a4393dcc28f5796d9cf6d69d7ff05198f2";
     hash = "sha256-opiXy+w92NmWd5C0bFe7nxuagmxxRJIf+Luo63HJFf8=";
   };
-  chromium = pkgs.stdenvNoCC.mkDerivation rec {
-    pname = "ungoogled-chromium";
-    version = "157.0.8103.78-1.1";
-    src = pkgs.fetchurl {
-      url = "https://github.com/ungoogled-software/ungoogled-chromium-macos/releases/download/${version}/ungoogled-chromium_${version}_arm64-macos.dmg";
-      sha256 = "bdfe0ee51e47b7ff49c94778c6d9adb08a626dfbd6089570bbbb455410f1a41a";
-    };
-    nativeBuildInputs = [ pkgs.undmg ];
-    sourceRoot = ".";
-    dontFixup = true;
-    installPhase = ''
-      mkdir -p "$out/Applications"
-      cp -R Chromium.app "$out/Applications/"
-    '';
-    meta.platforms = [ "aarch64-darwin" ];
-  };
-  cli = pkgs.mermaid-cli;
+  # On Linux the nixpkgs CLI wrapper sets Puppeteer's executable path.
+  cli = if isDarwin then pkgs.mermaid-cli else pkgs.mermaid-cli.override { chromium = pkgs.vivaldi; };
 in
 pkgs.runCommand "md-mermaid-live" { } ''
   mkdir -p "$out/scripts"
@@ -36,7 +21,7 @@ pkgs.runCommand "md-mermaid-live" { } ''
     # The upstream live extension looks for this filename for Puppeteer options.
     echo '${
       builtins.toJSON {
-        executablePath = "${chromium}/Applications/Chromium.app/Contents/MacOS/Chromium";
+        executablePath = "/Applications/Vivaldi.app/Contents/MacOS/Vivaldi";
       }
     }' \
       > "$out/puppeteer-no-sandbox.json"
