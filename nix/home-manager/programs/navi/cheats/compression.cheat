@@ -2,8 +2,8 @@
 
 $ path: ls
 $ file: find . -maxdepth 1 -type f
-$ tarzst_file: ls -1d -- *.tar.zst
-$ zst_file: ls -1d -- *.zst
+$ tarzst_file: find . -maxdepth 1 -type f -name '*.tar.zst'
+$ zst_file: find . -maxdepth 1 -type f -name '*.zst'
 
 # Create a ZIP for Windows (select files and directories with Tab)
 inputs=$(find . -mindepth 1 -maxdepth 1 -print0 | fzf --read0 --print0 --multi) && printf '%s' "$inputs" | bsdtar -cf "<archive>.zip" --format zip --options zip:compression-level=9 --no-mac-metadata --exclude '.DS_Store' --exclude '__MACOSX' --null -T -

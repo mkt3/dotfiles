@@ -42,9 +42,13 @@ prompt_common_0="%{%(?.${fg[$host_color]}.${fg[red]})%}[${USER_FONT}%n${OS_FONT}
 
 function _set_left_prompt {
     local timestamp=${1-}
-    local env_name="$VIRTUAL_ENV:h:t"
     prompt_env_label=""
-    if [[ "$env_name" != "." ]]; then
+    if [[ -n ${VIRTUAL_ENV:-} ]]; then
+        local env_dir=${VIRTUAL_ENV:a}
+        local env_name=${env_dir:h:t}
+        if [[ ${env_dir:t} != .venv ]]; then
+            env_name="${env_name:+${env_name}/}${env_dir:t}"
+        fi
         prompt_env_label="("$'\Ue606 '"${env_name//\%/%%})"
     fi
     local trailing_slash="/"
