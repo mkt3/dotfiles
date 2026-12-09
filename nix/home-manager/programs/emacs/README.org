@@ -1724,31 +1724,59 @@ The default tab name uses the buffer name."
            (interactive)
            (find-file my:f:org-gtd))
 
-         (defun my:org-clock-write-task (task &optional only-if-missing)
-           "Publish TASK, preserving an existing file when ONLY-IF-MISSING is set."
-           (make-directory (file-name-directory my:org-clock-current-task-file) t)
-           (let ((coding-system-for-write 'utf-8-unix))
-             (condition-case nil
+         (defvar my:org-clock-owned-task-file nil
+           "Private hard link to the task last published by this Emacs.")
+
+         (defun my:org-clock-release-task-file ()
+           (when my:org-clock-owned-task-file
+             (delete-file my:org-clock-owned-task-file)
+             (setq my:org-clock-owned-task-file nil)))
+
+         (defun my:org-clock-notify-bar ()
+           (when-let* (((eq system-type 'darwin))
+                       (sketchybar (executable-find "sketchybar")))
+             (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
+
+         (defun my:org-clock-publish-task (task)
+           "Atomically publish TASK and keep a link for this clock's eventual stop."
+           (let* ((coding-system-for-write 'utf-8-unix)
+                  (staged (make-temp-file (concat my:org-clock-current-task-file ".") nil nil task))
+                  (owned (concat staged ".owner"))
+                  linked)
+             (unwind-protect
                  (progn
-                   (write-region task nil my:org-clock-current-task-file nil 'silent nil
-                                 (and only-if-missing 'excl))
-                   (when-let* (((eq system-type 'darwin))
-                               (sketchybar (executable-find "sketchybar")))
-                     (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
-               (file-already-exists nil))))
+                   (add-name-to-file staged owned)
+                   (setq linked t)
+                   (rename-file staged my:org-clock-current-task-file t)
+                   (my:org-clock-release-task-file)
+                   (setq my:org-clock-owned-task-file owned))
+               (when (file-exists-p staged) (delete-file staged))
+               (when (and linked (not (equal owned my:org-clock-owned-task-file)))
+                 (delete-file owned))))
+           (my:org-clock-notify-bar))
 
          (defun my:org-clock-current-task-to-file (&optional initializing)
            "Publish the current task.  When INITIALIZING, preserve another clock's status."
-           (if (and (fboundp 'org-clocking-p) (org-clocking-p))
-               (my:org-clock-write-task org-clock-current-task)
-             (my:org-clock-write-task "" initializing)))
+           (make-directory (file-name-directory my:org-clock-current-task-file) t)
+           (cond
+            ((and (fboundp 'org-clocking-p) (org-clocking-p))
+             (my:org-clock-publish-task org-clock-current-task))
+            (initializing
+             (condition-case nil
+                 (progn (write-region "" nil my:org-clock-current-task-file nil 'silent nil 'excl)
+                        (my:org-clock-notify-bar))
+               (file-already-exists nil)))))
 
          (defun my:org-clock-clear-task-file ()
-           "Clear the clock task status file."
-           (my:org-clock-write-task ""))
+           "Clear only the inode published by this Emacs, even after another clock starts."
+           (when my:org-clock-owned-task-file
+             (write-region "" nil my:org-clock-owned-task-file nil 'silent)
+             (my:org-clock-release-task-file)
+             (my:org-clock-notify-bar)))
          :hook ((org-clock-in-hook . my:org-clock-current-task-to-file)
                 (org-clock-out-hook . my:org-clock-clear-task-file)
-                (org-clock-cancel-hook . my:org-clock-clear-task-file))
+                (org-clock-cancel-hook . my:org-clock-clear-task-file)
+                (kill-emacs-hook . my:org-clock-release-task-file))
          :init
          (my:replace-timer
           'my:copy-calendar-timer

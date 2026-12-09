@@ -1,7 +1,7 @@
 % mlflow
 
-# mlflow ui start
-mlflow ui -h 0.0.0.0
+# Start the MLflow UI on localhost
+mlflow ui -h 127.0.0.1
 
 # Complete deletion of deleted tasks on mlflow ui
  mlflow gc
