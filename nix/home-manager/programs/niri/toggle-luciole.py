@@ -6,14 +6,19 @@ import time
 
 
 STARTUP_TIMEOUT_SECONDS = 5
+IPC_TIMEOUT_SECONDS = 5
 
 
 def request(message):
     with socket.socket(socket.AF_UNIX) as connection:
-        connection.connect(os.environ["NIRI_SOCKET"])
-        connection.sendall(json.dumps(message).encode() + b"\n")
-        with connection.makefile("rb") as stream:
-            reply = json.loads(stream.readline())
+        connection.settimeout(IPC_TIMEOUT_SECONDS)
+        try:
+            connection.connect(os.environ["NIRI_SOCKET"])
+            connection.sendall(json.dumps(message).encode() + b"\n")
+            with connection.makefile("rb") as stream:
+                reply = json.loads(stream.readline())
+        except TimeoutError:
+            raise SystemExit(f"Niri IPC timed out after {IPC_TIMEOUT_SECONDS}s: {message}") from None
     if "Err" in reply:
         raise RuntimeError(reply["Err"])
     return reply["Ok"]
