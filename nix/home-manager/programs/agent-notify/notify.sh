@@ -36,7 +36,8 @@ build_osc() {
       printf '\033]777;notify;%s;%s\a' "$1" "$2"
       ;;
     uservar)
-      payload=$(printf '%s\n%s' "$1" "$2" | base64 | tr -d '\n') || return
+      payload=$(printf '%s\n%s' "$1" "$2" | base64) || return
+      payload=$(printf '%s' "$payload" | tr -d '\n') || return
       printf '\033]1337;SetUserVar=agent_notify=%s\a' "$payload"
       ;;
     *)

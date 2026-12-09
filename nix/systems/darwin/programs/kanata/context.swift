@@ -11,6 +11,7 @@ enum Context: String, CaseIterable {
 }
 
 let vicinaeApps = ["com.vicinaehq.Vicinae", "com.vicinae.Vicinae"]
+let vicinaeContext: Set<Context> = [.ctrlGApp]
 let appContexts: [String: Set<Context>] = {
     var contexts: [String: Set<Context>] = [
         "com.github.wez.wezterm": [.excluded],
@@ -23,7 +24,7 @@ let appContexts: [String: Set<Context>] = {
         "com.vivaldi.Vivaldi": [.ctrlGApp],
         "com.apple.finder": [.finder],
     ]
-    for app in vicinaeApps { contexts[app] = [.ctrlGApp] }
+    for app in vicinaeApps { contexts[app] = vicinaeContext }
     return contexts
 }()
 let macSKKSourceIDs = Set(["ascii", "hiragana", "katakana", "hankaku", "eisu"].map {
@@ -119,9 +120,14 @@ func encodeKeyActions(_ actions: [(name: String, action: String)]) -> Data {
     return Data(messages.utf8)
 }
 
+var shouldCheckPanel: Bool {
+    !vicinaeByPID.isEmpty && frontmostApp.flatMap { appContexts[$0] } != vicinaeContext
+}
+
 func updateContext() {
     guard let client = connection, ready else { return }
-    let app = visibleVicinaePanelBundleID(vicinaeByPID) ?? frontmostApp
+    let panel = shouldCheckPanel ? visibleVicinaePanelBundleID(vicinaeByPID) : nil
+    let app = panel ?? frontmostApp
     let active = currentContext(for: app, inputSourceID: inputSourceID)
     guard active != sentContext else { return }
     let actions = keyActions(from: sentContext, to: active)
@@ -132,7 +138,7 @@ func updateContext() {
 }
 
 func updatePanelTimer() {
-    if ready && !vicinaeByPID.isEmpty {
+    if ready && shouldCheckPanel {
         if panelTimer == nil {
             let timer = DispatchSource.makeTimerSource(queue: .main)
             timer.setEventHandler(handler: updateContext)
@@ -190,6 +196,7 @@ let appsObservation = workspace.observe(\.runningApplications, options: [.initia
 let frontmostObservation = workspace.observe(\.frontmostApplication, options: [.initial, .new]) { _, _ in
     DispatchQueue.main.async {
         frontmostApp = workspace.frontmostApplication?.bundleIdentifier
+        updatePanelTimer()
         updateContext()
     }
 }
