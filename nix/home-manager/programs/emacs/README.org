@@ -334,7 +334,9 @@
        :defer 1
        :custom
        (recentf-save-file (expand-file-name "recentf" my:d:emacs-state))
-       (recentf-exclude '("^/tmp/"
+       (recentf-exclude `("^/tmp/"
+                          ,(concat "\\`" (regexp-quote (file-name-as-directory
+                                                       (expand-file-name temporary-file-directory))))
                           "\\.gpg\\'"
                           (lambda (file)
                             (let ((path (expand-file-name file)))
@@ -749,6 +751,16 @@ The default tab name uses the buffer name."
        ;; `skk-kakutei' can autoload `skk' without loading the `ddskk'
        ;; feature, so load DDSKK here to ensure this block's `:config' runs.
        :demand t
+       :preface
+       (defun my:open-skk-input-buffer ()
+         "Open the SKK input tab and resume editing its text buffer."
+         (interactive)
+         (tab-bar-switch-to-tab "SKK Input")
+         (switch-to-buffer (get-buffer-create "*SKK Input*"))
+         (unless (derived-mode-p 'text-mode)
+           (text-mode))
+         (unless (bound-and-true-p skk-mode)
+           (skk-mode 1)))
        :bind* (("C-j" . skk-kakutei)
                ("C-q j" . my:open-skk-input-buffer)
                ("C-x @ j" . skk-kakutei)) ;; for ctrl-j from wezterm
@@ -757,7 +769,7 @@ The default tab name uses the buffer name."
        ;; Use a named startup hook below instead of DDSKK's anonymous preload
        ;; hook so reloading this configuration cannot schedule it twice.
        (skk-preload nil)
-       (skk-byte-compile-init-file t)
+       (skk-byte-compile-init-file nil)
        (skk-user-directory my:d:ddskk)
        (skk-init-file (expand-file-name "init.el" my:d:ddskk))
        :init
