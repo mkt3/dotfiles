@@ -762,6 +762,7 @@ The default tab name uses the buffer name."
          (unless (bound-and-true-p skk-mode)
            (skk-mode 1)))
        :bind* (("C-j" . skk-kakutei)
+               ("C-q C-q" . quoted-insert)
                ("C-q j" . my:open-skk-input-buffer)
                ("C-x @ j" . skk-kakutei)) ;; for ctrl-j from wezterm
        :custom
