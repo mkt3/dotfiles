@@ -34,8 +34,11 @@ configure_ubuntu_nix_daemon_settings() (
     trap 'rm -f "$tmp_file"' EXIT
 
     sudo mkdir -p "$(dirname "$nix_conf")"
-    sudo touch "$nix_conf"
-    sudo cat "$nix_conf" | ensure_trusted_users "$USER" > "$tmp_file"
+    if sudo test -e "$nix_conf"; then
+        sudo cat "$nix_conf" | ensure_trusted_users "$USER" > "$tmp_file"
+    else
+        ensure_trusted_users "$USER" < /dev/null > "$tmp_file"
+    fi
 
     if sudo cmp -s "$tmp_file" "$nix_conf"; then
         if ! sudo test -e "$restart_pending"; then
@@ -44,7 +47,11 @@ configure_ubuntu_nix_daemon_settings() (
         fi
     else
         sudo touch "$restart_pending" || return 1
-        sudo install -m 0644 "$tmp_file" "$nix_conf" || return 1
+        if sudo test -e "$nix_conf"; then
+            sudo cp -- "$tmp_file" "$nix_conf" || return 1
+        else
+            sudo install -m 0644 "$tmp_file" "$nix_conf" || return 1
+        fi
         info "Updated $nix_conf to trust the current user."
     fi
     if restart_ubuntu_nix_daemon; then

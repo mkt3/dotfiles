@@ -1492,9 +1492,12 @@ The default tab name uses the buffer name."
            (not (my:org-babel-trusted-file-p buffer-file-name)))
 
          (defun my:org-roam-config-buffer-p ()
-           "Return non-nil when the current file path contains /roam/config/."
+           "Return non-nil when the current file is in the Org-roam config directory."
            (and buffer-file-name
-                (string-match-p "/roam/config/" buffer-file-name)))
+                my:d:org-roam
+                (not (file-remote-p buffer-file-name))
+                (file-in-directory-p buffer-file-name
+                                     (expand-file-name "config/" my:d:org-roam))))
 
          (defun my:org-buffer-read-only-by-policy-p ()
            "Return non-nil when the current Org buffer should be read-only."
