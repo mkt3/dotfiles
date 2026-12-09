@@ -2,6 +2,7 @@
 
 set -euo pipefail
 export GIT_TERMINAL_PROMPT=0
+export GIT_SSH_COMMAND='ssh -o BatchMode=yes'
 
 label="$1"
 repository="$2"
