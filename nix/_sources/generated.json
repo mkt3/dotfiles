@@ -75,20 +75,5 @@
             "url": "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v8.9.0/Karabiner-DriverKit-VirtualHIDDevice-8.9.0.pkg"
         },
         "version": "8.9.0"
-    },
-    "omniwm": {
-        "cargoLock": null,
-        "date": null,
-        "extract": null,
-        "name": "omniwm",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "name": null,
-            "sha256": "sha256-yASw8mAXBvRs58Ue3xcy1Kjh4R0INDnNnsOZqyqCkVc=",
-            "type": "url",
-            "url": "https://github.com/OmniNull/OmniWM/releases/download/v0.9.0/OmniWM-v0.9.0.zip"
-        },
-        "version": "v0.9.0"
     }
 }
