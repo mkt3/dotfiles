@@ -1,7 +1,7 @@
 % gpu
 
-# Don't use GPU
-export CUDA_VISIBLE_DEVICES="-1"
+# Run a command without GPUs
+CUDA_VISIBLE_DEVICES="-1" <command>
 
-# Select GPUs by ID (e.g. 2 or 0,2,3)
-export CUDA_VISIBLE_DEVICES="<ids>"
+# Run a command on selected GPUs (e.g. 2 or 0,2,3)
+CUDA_VISIBLE_DEVICES="<ids>" <command>
