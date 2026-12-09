@@ -1,10 +1,12 @@
 #!/bin/sh
 
-# Some events send additional information specific to the event in the $INFO
-# variable. E.g. the front_app_switched event sends the name of the newly
-# focused application in the $INFO variable:
-# https://felixkratz.github.io/SketchyBar/config/events#events-and-scripting
+case "$SENDER" in
+  front_app_switched) app=$INFO ;;
+  forced)
+    app=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); ObjC.unwrap($.NSWorkspace.sharedWorkspace.frontmostApplication.localizedName)') || exit 0
+    ;;
+  *) exit 0 ;;
+esac
 
-if [ "$SENDER" = "front_app_switched" ]; then
-  sketchybar --set "$NAME" label="$INFO"
-fi
+[ -n "$app" ] || exit 0
+sketchybar --set "$NAME" label="$app"
