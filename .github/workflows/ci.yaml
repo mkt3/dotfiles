@@ -28,12 +28,12 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
 
-      - name: Check package formatting and workflows
+      - name: Check package formatting, workflows, and shell scripts
         if: runner.os == 'Linux'
-        run: make check-format check-workflow
+        run: make check-format check-workflow check-shell
 
-      - name: Check package catalog, shell scripts, and host configuration
-        run: make check-catalog check-shell check-flake
+      - name: Check package catalog and host configuration
+        run: make check-catalog check-flake
 
       - name: Evaluate NixOS configuration
         if: runner.os == 'Linux'
