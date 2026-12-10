@@ -33,8 +33,9 @@ let
   };
   logrotateConfig = pkgs.writeText "kanata-logrotate.conf" ''
     /var/log/kanata.log /var/log/kanata-driverkit.log {
-      size 5M
-      rotate 3
+      daily
+      maxsize 1M
+      rotate 1
       compress
       missingok
       notifempty

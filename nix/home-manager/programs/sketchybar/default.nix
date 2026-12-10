@@ -18,6 +18,18 @@ let
     NORD_FROST=${argb nord.accent}
   '';
   omniwmLogFile = "${config.home.homeDirectory}/Library/Logs/sketchybar-omniwm.log";
+  omniwmLogrotateConfig = pkgs.writeText "sketchybar-omniwm-logrotate.conf" ''
+    "${omniwmLogFile}" {
+      daily
+      maxsize 1M
+      rotate 1
+      compress
+      missingok
+      notifempty
+      # launchd keeps the watch process's output descriptors open.
+      copytruncate
+    }
+  '';
   omniwmRefreshEvent = "omniwm_refresh";
   omniwmPathPrefix = "/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin";
   pluginReplacements = {
@@ -86,6 +98,20 @@ in
       ];
       # Unspecified calendar fields are wildcards, so this fires every minute.
       StartCalendarInterval = [ { } ];
+      LimitLoadToSessionType = "Aqua";
+    };
+  };
+
+  launchd.agents.sketchybar-omniwm-logrotate = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        (lib.getExe pkgs.logrotate)
+        "--state"
+        "${omniwmLogFile}.status"
+        "${omniwmLogrotateConfig}"
+      ];
+      StartInterval = 3600;
       LimitLoadToSessionType = "Aqua";
     };
   };
