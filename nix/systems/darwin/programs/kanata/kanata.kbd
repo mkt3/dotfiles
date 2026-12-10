@@ -7,6 +7,7 @@
 (defvirtualkeys
   context-ready nop0
   excluded nop0
+  wezterm nop0
   office nop0
   powerpoint nop0
   ctrl-g-app nop0
@@ -17,8 +18,20 @@
 (deftemplate fn-key (key media)
   $key (switch ((input real fn)) $key break () $media break)
 )
+(deftemplate keyball-wezterm (key target)
+  $key (switch
+    ((and (device-history $keyball-id 1) (input virtual wezterm)
+          (not (or lctl rctl lsft rsft lalt ralt lmet rmet (input real fn)))))
+     $target break
+    () $key break)
+)
 (deflayermap (base)
   fn fn
+  (t! keyball-wezterm del C-d)
+  (t! keyball-wezterm rght C-f)
+  (t! keyball-wezterm left C-b)
+  (t! keyball-wezterm up C-p)
+  (t! keyball-wezterm down C-n)
   (t! fn-key f1 brdn)
   (t! fn-key f2 brup)
   (t! fn-key f3 mctl)

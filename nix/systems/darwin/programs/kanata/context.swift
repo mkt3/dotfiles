@@ -5,7 +5,7 @@ import Network
 
 enum Context: String, CaseIterable {
     case contextReady = "context-ready"
-    case excluded, office, powerpoint
+    case excluded, wezterm, office, powerpoint
     case ctrlGApp = "ctrl-g-app"
     case finder, slack, macskk
 }
@@ -14,7 +14,7 @@ let vicinaeApps = ["com.vicinaehq.Vicinae", "com.vicinae.Vicinae"]
 let vicinaeContext: Set<Context> = [.ctrlGApp]
 let appContexts: [String: Set<Context>] = {
     var contexts: [String: Set<Context>] = [
-        "com.github.wez.wezterm": [.excluded],
+        "com.github.wez.wezterm": [.excluded, .wezterm],
         "org.gnu.Emacs": [.excluded],
         "com.apple.Terminal": [.excluded],
         "com.microsoft.Excel": [.office],

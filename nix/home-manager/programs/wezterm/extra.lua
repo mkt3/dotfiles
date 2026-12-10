@@ -94,21 +94,10 @@ wezterm.on('user-var-changed', function(window, pane, name, value)
   end
 end)
 
-local function send_ctrl_key(key, target)
-  return { key = key, mods = '', action = act.SendKey { key = target, mods = 'CTRL' } }
-end
-
 local keys = {
   -- Preserve a distinct multiline key for programs such as Codex CLI.
   -- Plain Enter retains WezTerm's default CR (\r); Shift+Enter sends LF (Ctrl+J).
   { key = 'Enter', mods = 'SHIFT', action = act.SendString '\x0a' },
-
-  -- keyball
-  send_ctrl_key('Delete', 'd'),
-  send_ctrl_key('RightArrow', 'f'),
-  send_ctrl_key('LeftArrow', 'b'),
-  send_ctrl_key('UpArrow', 'p'),
-  send_ctrl_key('DownArrow', 'n'),
 
   { key = 'q', mods = 'CTRL', action = act.SendString '\x11' },
   { key = '/', mods = 'CTRL', action = act.SendKey { key = '_', mods = 'CTRL' } },

@@ -28,7 +28,7 @@ connection_icon() {
     $1 == "Device:" && $2 == device {print port; exit}
   ')
   case "$port" in
-    Wi-Fi|AirPort) printf '\n' ;;
+    Wi-Fi|AirPort|*[Ww][Ll][Aa][Nn]*) printf '\n' ;;
     *Ethernet*|*LAN*) printf '󰈀\n' ;;
     *) printf '󰛳\n' ;;
   esac

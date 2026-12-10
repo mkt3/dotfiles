@@ -6,6 +6,7 @@
 }:
 let
   magicKeyboard = "Apple Inc. Magic Keyboard";
+  keyball = "Yowkees Keyball44";
   weztermAppId = "org.wezfurlong.wezterm";
   slackNumberRemap = lib.listToAttrs (
     map (n: lib.nameValuePair "Super-${toString n}" "C-${toString n}") (lib.range 1 9)
@@ -38,7 +39,7 @@ in
           };
           device = {
             "not" = [
-              "Yowkees Keyball44"
+              keyball
               magicKeyboard
             ];
           };
@@ -58,6 +59,18 @@ in
         }
       ];
       keymap = [
+        {
+          name = "Keyball in WezTerm";
+          device.only = [ keyball ];
+          application.only = [ weztermAppId ];
+          remap = {
+            delete = "C-d";
+            right = "C-f";
+            left = "C-b";
+            up = "C-p";
+            down = "C-n";
+          };
+        }
         {
           name = "Default";
           application.not = [
