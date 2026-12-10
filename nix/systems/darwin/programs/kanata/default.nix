@@ -31,12 +31,32 @@ let
     StandardOutPath = path;
     StandardErrorPath = path;
   };
+  logrotateConfig = pkgs.writeText "kanata-logrotate.conf" ''
+    /var/log/kanata.log /var/log/kanata-driverkit.log {
+      size 5M
+      rotate 3
+      compress
+      missingok
+      notifempty
+      # launchd keeps the daemons' output descriptors open.
+      copytruncate
+    }
+  '';
 
 in
 {
   environment.systemPackages = [ kanata ];
 
   launchd.daemons = {
+    kanata-logrotate.serviceConfig = {
+      ProgramArguments = [
+        (lib.getExe pkgs.logrotate)
+        "--state"
+        "/var/db/kanata-logrotate.status"
+        "${logrotateConfig}"
+      ];
+      StartInterval = 3600;
+    };
     kanata-driverkit.serviceConfig = logPaths "/var/log/kanata-driverkit.log" // {
       Label = driverLabel;
       # Use the system shell so this job can start before /nix is mounted.

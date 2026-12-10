@@ -57,8 +57,12 @@ def toggle():
         ]
         if not windows:
             pending.seek(0)
-            deadline = pending.read()
-            if deadline and time.monotonic() < float(deadline):
+            try:
+                deadline = float(pending.read())
+            except ValueError:
+                deadline = 0.0
+            now = time.monotonic()
+            if now < deadline <= now + STARTUP_TIMEOUT_SECONDS:
                 return
             send_action("Spawn", command=["luciole"])
             pending.truncate(0)
