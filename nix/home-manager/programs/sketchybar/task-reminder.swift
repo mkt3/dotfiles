@@ -68,8 +68,16 @@ final class Reminder: NSObject {
     func refresh() {
         watchTaskFile()
         let now = Date()
-        let task = (try? String(contentsOf: taskFile, encoding: .utf8))?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let task: String
+        do {
+            task = try String(contentsOf: taskFile, encoding: .utf8)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        } catch CocoaError.fileReadNoSuchFile {
+            task = ""
+        } catch {
+            scheduleRefresh(at: now.addingTimeInterval(5), now: now)
+            return
+        }
         guard !task.isEmpty else {
             refreshMissingTask(at: now)
             scheduleRefresh(at: visiblePrompt == nil ? showAfter : nil, now: now)

@@ -134,7 +134,19 @@ def run(args):
     if os.geteuid() != 0:
         if action == "install":
             raise SystemExit("Use wg-vpn register FILE.conf")
-        os.execv("/usr/bin/sudo", ["sudo", "-n", "--", str(Path(__file__).resolve()), *args])
+        sudo = ["/usr/bin/sudo", "-n", "--", str(Path(__file__).resolve()), *args]
+        if action in ("up", "down"):
+            subprocess.run(sudo, check=True)
+            # Notify the caller's bar after the privileged operation releases its lock.
+            try:
+                subprocess.run(
+                    ["sketchybar", "--trigger", "vpn_changed"],
+                    stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=2,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            return
+        os.execv(sudo[0], sudo)
 
     os.chdir("/")
     os.umask(0o077)

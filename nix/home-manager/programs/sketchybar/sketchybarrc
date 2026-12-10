@@ -81,10 +81,11 @@ sketchybar --add event clock_minute                            \
                          update_freq=120                       \
            --subscribe battery system_woke power_source_change \
                                                                \
+           --add event vpn_changed                             \
            --add item network right                            \
            --set network script="$PLUGIN_DIR/network.sh"       \
-                         update_freq=10                        \
-           --subscribe network wifi_change
+                         update_freq=300                       \
+           --subscribe network vpn_changed wifi_change system_woke
 # sketchybar --hotload on
 sketchybar --update
 echo "sketchybar configuration loaded"
