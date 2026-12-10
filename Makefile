@@ -48,10 +48,6 @@ install_essential_packages:
 upgrade-nix: ## Upgrade the Ubuntu Nix installation
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/upgrade_nix.sh"
 
-.PHONY: install_packages
-install_packages: create_env_file
-	@$(WITH_ENV) /usr/bin/env bash "$(REPO_DIR)/scripts/apply.sh"
-
 .PHONY: _install_packages
 _install_packages:
 	@/usr/bin/env bash "$(REPO_DIR)/scripts/apply.sh"

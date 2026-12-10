@@ -80,7 +80,7 @@ sync_flake_sources() (
     fi
 
     local staging staged previous target
-    local -a installing=()
+    local -a installing=() source_entries=()
     staging=$(mktemp -d "$nix_main_flake_dir/.sync.XXXXXX") || return 1
     staged="$staging/new"
     previous="$staging/old"
@@ -113,13 +113,15 @@ sync_flake_sources() (
     trap 'exit 130' INT
     trap 'exit 143' TERM
     mkdir "$staged" "$previous" || return 1
-    for source_path in "${nix_config_dir}"/*; do
-        source_name="${source_path##*/}"
+    for source_path in "$nix_config_dir"/*; do
+        source_name=${source_path##*/}
         case "$source_name" in
             nix.conf|flake_template.nix) continue ;;
         esac
-        cp -R "$source_path" "$staged/" || return 1
+        source_entries+=("./$source_name")
     done
+    tar -C "$nix_config_dir" --exclude='*~' --exclude='.DS_Store' -cf - "${source_entries[@]}" |
+        tar -C "$staged" -xf - || return 1
     cp -f "${REPO_DIR}/packages.toml" "$staged/packages.toml" || return 1
     mv -f "$staged/flake.source.nix" "$staged/flake.nix" || return 1
 
