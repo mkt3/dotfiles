@@ -27,3 +27,6 @@ workspace_monitors
         isFocused: .isFocused
       }
   ]
+| if (unique_by(.item) | length) == length then .
+  else error("duplicate OmniWM workspace ID")
+  end

@@ -1703,7 +1703,8 @@ The default tab name uses the buffer name."
            "Start the calendar copy script unless it is already running."
            (when (file-readable-p my:copy-calendar-script)
              (my:start-process-unless-running
-              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script)))
+              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script)
+             (set-process-query-on-exit-flag my:copy-calendar-process nil)))
 
          (defun my:org-files-in-directories (directories)
            "Return distinct .org and .org.gpg files found recursively in DIRECTORIES."
