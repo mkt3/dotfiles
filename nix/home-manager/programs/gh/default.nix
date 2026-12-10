@@ -5,7 +5,7 @@
     settings = {
       git_protocol = "ssh";
       prompt = "enabled";
-      alias = {
+      aliases = {
         co = "pr checkout";
         pv = "pr view";
       };

@@ -2,15 +2,16 @@
 let
   moduleEntries = builtins.filter (entry: entry.kind == "module") entries;
   packageEntries = builtins.filter (entry: entry.kind == "package") entries;
+  moduleExists = name: builtins.pathExists (programsDir + "/${name}/default.nix");
   moduleName =
     entry:
-    if builtins.pathExists (programsDir + "/${entry.name}/default.nix") then
+    if moduleExists entry.name then
       entry.name
     else
       throw "module '${entry.name}' for ${entry.method} is missing ${entry.name}/default.nix";
   packageName =
     entry:
-    if builtins.pathExists (programsDir + "/${entry.name}") then
+    if moduleExists entry.name then
       throw "package '${entry.name}' for ${entry.method} conflicts with a module of the same name"
     else
       entry.name;
