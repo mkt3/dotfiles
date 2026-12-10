@@ -188,17 +188,7 @@ in
     "emacs/SKK-JISYO.shared".source =
       config.lib.file.mkOutOfStoreSymlink dotfilesPaths.skkDictionaryFile;
 
-    "zsh/defer.zsh".text = ''
-      if [[ "$TERM" == "dumb" ]]; then
-        unsetopt zle
-        unsetopt prompt_cr
-        unsetopt prompt_subst
-        (( $+functions[precmd] )) && unfunction precmd
-        (( $+functions[preexec] )) && unfunction preexec
-        PS1='$ '
-      fi
-    ''
-    + lib.optionalString isDarwin ''
+    "zsh/defer.zsh".text = lib.optionalString isDarwin ''
       alias emacs="${config.home.homeDirectory}/Applications/Home\ Manager\ Apps/Emacs.app/Contents/MacOS/Emacs -nw"
     ''
     + lib.optionalString isLinux ''

@@ -2951,6 +2951,7 @@ BODY defaults to a single newline."
              ("M-p" . my:ghostel-previous-input)
              ("M-n" . my:ghostel-next-input)
              :map project-prefix-map
+             ("s" . ghostel-project)
              ("m" . ghostel-project)
              ("M" . ghostel-project-list-buffers))
       :init
