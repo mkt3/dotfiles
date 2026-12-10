@@ -34,7 +34,8 @@ run_available_nh() {
 }
 
 install_apt_packages() {
-    local package_output
+    local package_output package_indexes index_file
+    local have_package_index=false
     local packages=()
 
     if [ "$DISTRO" != "Ubuntu" ]; then
@@ -49,6 +50,16 @@ install_apt_packages() {
     mapfile -t packages <<< "$package_output"
 
     title "Install/Update packages from apt"
+    package_indexes=$(apt-get indextargets --format "\$(FILENAME)" 'Created-By: Packages')
+    while IFS= read -r index_file; do
+        if [[ -s "$index_file" ]]; then
+            have_package_index=true
+            break
+        fi
+    done <<< "$package_indexes"
+    if [[ $have_package_index == false ]]; then
+        sudo apt-get update || return 1
+    fi
     sudo apt-get -y install "${packages[@]}"
 }
 
