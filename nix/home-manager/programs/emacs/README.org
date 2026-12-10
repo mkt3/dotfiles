@@ -65,8 +65,9 @@
              value)))
 
     (defun my:start-process-unless-running (variable name program &rest args)
-      "Start PROGRAM with ARGS as NAME unless VARIABLE holds a live process."
-      (let ((process (symbol-value variable)))
+      "Start PROGRAM in the local home directory unless VARIABLE holds a live process."
+      (let ((process (symbol-value variable))
+            (default-directory (expand-file-name "~/" "/")))
         (unless (and (processp process) (process-live-p process))
           (set variable (apply #'start-process name nil program args)))))
 
