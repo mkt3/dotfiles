@@ -25,7 +25,7 @@ let
       wezterm.font_with_fallback {
         { family = ${toLua monospaceFont}, assume_emoji_presentation = false },
         { family = 'Symbols Nerd Font Mono', assume_emoji_presentation = false },
-        { family = 'Noto Emoji', assume_emoji_presentation = true },
+        { family = 'Noto Color Emoji', assume_emoji_presentation = true },
       }
     '';
     webgpu_power_preference = "HighPerformance";

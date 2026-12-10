@@ -54,7 +54,6 @@ configure_ubuntu_nix_daemon_settings() (
         fi
         info "Updated $nix_conf to trust the current user."
     fi
-    if restart_ubuntu_nix_daemon; then
-        sudo rm -f -- "$restart_pending"
-    fi
+    restart_ubuntu_nix_daemon || return 1
+    sudo rm -f -- "$restart_pending"
 )
