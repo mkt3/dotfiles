@@ -4,6 +4,7 @@
   pkgs,
   os,
   isDarwin,
+  isDev,
   isGUI,
   username,
   homeDirectory,
@@ -48,7 +49,7 @@ in
     inherit username homeDirectory;
     stateVersion = "26.05";
     preferXdgDirectories = true;
-    extraOutputsToInstall = [ "dev" ];
+    extraOutputsToInstall = lib.optional isDev "dev";
   };
 
   xdg.enable = true;
