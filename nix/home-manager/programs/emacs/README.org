@@ -1739,6 +1739,7 @@ The default tab name uses the buffer name."
          (defun my:org-clock-notify-bar ()
            (when-let* (((eq system-type 'darwin))
                        (sketchybar (executable-find "sketchybar")))
+             ;; Destination 0 discards output and returns before SketchyBar exits.
              (call-process sketchybar nil 0 nil "--trigger" my:org-clock-change-event)))
 
          (defun my:org-clock-publish-task (task)
