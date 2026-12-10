@@ -2679,9 +2679,10 @@ BODY defaults to a single newline."
       :custom
       (dired-preview-delay 0.3)
       (dired-preview-max-size (expt 2 20))
-      (dired-preview-ignored-extensions '("gz" "zst" "tar" "xz" "rar" "zip" "iso" "epub"))
       (dired-preview-display-action-alist
        #'my:dired-preview-to-the-left)
+      :config
+      (setopt dired-preview-ignored-extensions (remove "pdf" dired-preview-ignored-extensions))
       :bind (nil
              :map dired-mode-map
              ("P"  . dired-preview-mode)))

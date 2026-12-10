@@ -411,11 +411,6 @@ binds {
   Mod+Ctrl+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
   Mod+Y { spawn "vicinae" "vicinae://launch/clipboard/history"; }
 
-  // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
-  // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
-  // For example, this is a standard bind to toggle the screen reader (orca).
-  Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
-
   // Volume keys
   XF86AudioRaiseVolume { spawn "noctalia" "msg" "volume-up"; }
   XF86AudioLowerVolume { spawn "noctalia" "msg" "volume-down"; }

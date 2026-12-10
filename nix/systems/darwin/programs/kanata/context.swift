@@ -142,7 +142,8 @@ func updatePanelTimer() {
         if panelTimer == nil {
             let timer = DispatchSource.makeTimerSource(queue: .main)
             timer.setEventHandler(handler: updateContext)
-            timer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100), leeway: .milliseconds(20))
+            let interval = DispatchTimeInterval.milliseconds(200)
+            timer.schedule(deadline: .now() + interval, repeating: interval, leeway: .milliseconds(20))
             panelTimer = timer
             timer.resume()
         }
