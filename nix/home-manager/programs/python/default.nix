@@ -15,7 +15,7 @@
 
   programs.zsh.envExtra = lib.mkAfter ''
     # python
-    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONPYCACHEPREFIX="$XDG_CACHE_HOME/python/pycache"
 
     # ipython path
     export IPYTHONDIR="${config.xdg.configHome}/jupyter"
