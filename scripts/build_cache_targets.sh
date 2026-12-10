@@ -39,4 +39,4 @@ printf 'Built cache target %s: %s\n' "$HOSTNAME_ENV" "$store_path" >&2
 if [[ -n $output_file ]]; then
     mv -f -- "$pending_file" "$output_file"
 fi
-cat -- "${output_file:-$pending_file}"
+printf '%s\n' "$store_path"
