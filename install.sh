@@ -6,6 +6,16 @@ repository=mkt3/dotfiles
 INSTALL_DIR="${INSTALL_DIR:-$HOME/workspace/ghq/github.com/$repository}"
 REPO_URL="https://github.com/$repository"
 
+# Ubuntu's Home Manager nix.conf may not exist during bootstrap.
+if [ -r /etc/os-release ] && (
+    # shellcheck source=/dev/null
+    . /etc/os-release
+    [ "${ID:-}" = ubuntu ]
+); then
+    export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}
+}use-xdg-base-directories = true"
+fi
+
 run_git() {
     nix shell nixpkgs#git --command git "$@"
 }

@@ -7,6 +7,7 @@
 let
   rgFiles = "rg --files --hidden";
   widgetFiles = "${rgFiles} --follow --ignore-file ${lib.escapeShellArg "${config.xdg.configHome}/ripgrep/ignore"}";
+  darwinHomeExclusions = lib.optionalString isDarwin " --glob '!/{Applications,Library,Movies,Music,Pictures,Public}/**'";
 in
 {
   programs.fzf = {
@@ -20,17 +21,13 @@ in
     ];
 
     fileWidget = {
-      command =
-        if isDarwin then
-          ''
-            if [ "$PWD" -ef "$HOME" ]; then
-              ${widgetFiles} --glob '!/{Applications,Library,Movies,Music,Pictures,Public}/**'
-            else
-              ${widgetFiles}
-            fi
-          ''
+      command = ''
+        if [ "$PWD" -ef "$HOME" ]; then
+          ${widgetFiles} --glob '!/.nix-profile'${darwinHomeExclusions}
         else
-          widgetFiles;
+          ${widgetFiles}
+        fi
+      '';
       options = [
         "--preview 'bat --color=always --style=header,grid --line-range :100 -- {}'"
       ];
