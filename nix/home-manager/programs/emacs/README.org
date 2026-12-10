@@ -1236,6 +1236,7 @@ The default tab name uses the buffer name."
            (flymake-ruff-load)))
        :hook (eglot-managed-mode-hook . my:flymake-ruff-maybe-load)
        :config
+       (add-to-list 'flymake-ruff-program-args "--force-exclude" t)
        ;; Let Ruff discover the config for --stdin-filename.
        (setq flymake-ruff--default-configs nil))
    #+end_src
@@ -1370,6 +1371,15 @@ The default tab name uses the buffer name."
         (c-default-style "linux")
         (c-basic-offset 4)
         :hook (c-mode-hook . my:set-tab-width-to-four))
+
+      (use-package c-ts-mode
+        :ensure nil
+        :preface
+        (defun my:c-ts-mode-setup ()
+          (my:set-tab-width-to-four)
+          (setq-local c-ts-mode-indent-offset 4)
+          (c-ts-mode-set-style 'linux))
+        :hook (c-ts-mode-hook . my:c-ts-mode-setup))
     #+end_src
 *** Python
     #+begin_src emacs-lisp
