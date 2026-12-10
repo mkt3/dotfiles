@@ -1,18 +1,24 @@
 --- a/ox-hugo.el
 +++ b/ox-hugo.el
-@@ -3491,6 +3491,11 @@
+@@ -3491,6 +3491,17 @@
       ;; Regular src block.
       (t
        (let* (;; See `org-element-src-block-parser' for all SRC-BLOCK properties.
 +             (tangle-filepath
-+              (let ((tangle-value (cdr (assoc :tangle parameters))))
-+                (if (or (null tangle-value) (string= tangle-value "no"))
-+                    lang
-+                  tangle-value)))
++              (pcase (cdr (assq :tangle parameters))
++                ("yes"
++                 (if-let* ((input-file (plist-get info :input-file)))
++                     (progn
++                       (require 'ob-tangle)
++                       (file-name-nondirectory
++                        (org-babel-effective-tangled-filename input-file lang "yes")))
++                   lang))
++                ((or 'nil "no") lang)
++                (path path)))
               (line-num-p (org-element-property :number-lines src-block)) ;Non-nil if -n or +n switch is used
               (linenos-style (or (cdr (assoc :linenos parameters))
                                  ;; If `org-hugo-src-block' is called from
-@@ -3597,7 +3602,11 @@
+@@ -3597,7 +3608,11 @@
            (if (org-string-nw-p code-attr-str)
                (setq code-attr-str (format "%s, style=%s" code-attr-str syntax-style))
              (setq code-attr-str (format "style=%s" syntax-style))))
