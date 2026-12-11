@@ -1953,8 +1953,8 @@ BODY defaults to a single newline."
                                     "#+title: %<%Y-%m>"
                                     ("%<%Y-%m-%d %a>")))))
          :config
-         (defun my:org-ensure-daily-heading (title &optional template)
-           "Return the direct child TITLE, inserting TEMPLATE contents on creation."
+         (defun my:org-ensure-daily-heading (title &optional template schedule state)
+           "Find or create child TITLE, optionally loading TEMPLATE or setting SCHEDULE and STATE."
            (save-excursion
              (let ((level (1+ (org-outline-level)))
                    (end (save-excursion (org-end-of-subtree t t)))
@@ -1970,7 +1970,8 @@ BODY defaults to a single newline."
                      (goto-char (org-entry-end-position))
                      (unless (bolp) (insert "\n"))
                      (prog1 (point)
-                       (insert (make-string level ?*) " " title "\n")
+                       (insert (make-string level ?*) " " (if state (concat state " ") "") title "\n")
+                       (when schedule (insert (make-string (1+ level) ?\s) "SCHEDULED: <" schedule ">\n"))
                        (when template
                          (forward-char (cadr (insert-file-contents template)))
                          (unless (bolp) (insert "\n")))))))))
@@ -1979,6 +1980,8 @@ BODY defaults to a single newline."
            "Ensure the current daily entry has a Clock summary table for DATE."
            (save-excursion
              (goto-char (my:org-ensure-daily-heading "Clock summary"))
+             (while (save-excursion (org-get-previous-sibling))
+               (org-move-subtree-up 1))
              (unless (re-search-forward
                       (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s\\(?:[ \t]\\|$\\)"
                               (regexp-quote date))
@@ -1990,6 +1993,58 @@ BODY defaults to a single newline."
                 (format "#+BEGIN: clocktable :scope my:org-clock-report-files :block %s :maxlevel 3 :fileskip0 t\n#+END:\n"
                         date)))))
 
+         (defun my:org-daily-template-tasks (template)
+           "Read timed checkbox items from TEMPLATE in their listed order."
+           (when (file-readable-p template)
+             (with-temp-buffer
+               (insert-file-contents template)
+               (let (tasks)
+                 (while (re-search-forward
+                         "^[ \t]*- \\[[ Xx]\\] \\([0-9]\\{2\\}:[0-9]\\{2\\}\\) +\\(.+?\\)[ \t]*$" nil t)
+                   (push (list (match-string 1) (match-string 2)) tasks))
+                 (nreverse tasks)))))
+
+         (defun my:org-ensure-daily-tasks (date tasks)
+           "Create timed TASKS for DATE as siblings of the current daily checklist."
+           (end-of-line)
+           (let ((after "Daily checklist"))
+             (dolist (task tasks)
+               (pcase-let ((`(,time ,title) task)
+                           (state "TODO"))
+                 (save-excursion
+                   (when (re-search-forward
+                          (concat "^[ \t]*- \\[\\([ Xx]\\)\\] " "[0-9][0-9]:[0-9][0-9]" " "
+                                  (regexp-quote title) "[ \t]*$")
+                          (org-entry-end-position) t)
+                     (unless (string= (match-string 1) " ") (setq state "DONE"))
+                     (delete-region (line-beginning-position)
+                                    (progn (forward-line 1) (point)))))
+                 (save-excursion
+                   ;; Lift tasks created by the former checklist layout with their notes.
+                   (when-let* ((child (save-restriction
+                                        (org-narrow-to-subtree)
+                                        (org-find-exact-headline-in-buffer title nil t))))
+                     (goto-char child)
+                     (when (= (org-outline-level) 3)
+                       (while (save-excursion (org-get-next-sibling))
+                         (org-move-subtree-down 1))
+                       (org-promote-subtree))))
+                 (save-excursion
+                   (org-up-heading-safe)
+                   (let ((anchor (my:org-ensure-daily-heading after)))
+                     (goto-char (my:org-ensure-daily-heading title nil (concat date " " time) state))
+                     (org-back-to-heading t)
+                     (unless (org-get-todo-state)
+                       (org-todo state))
+                     (let ((move (if (<= (point) anchor)
+                                     #'org-move-subtree-down
+                                   #'org-move-subtree-up)))
+                       (while (not (save-excursion
+                                     (and (org-get-previous-sibling)
+                                          (equal after (org-get-heading t t t t)))))
+                         (funcall move 1)))))
+                 (setq after title)))))
+
          (defun my:org-roam-dailies-capture-today ()
            "Visit today's journal and initialize its clocktable and checklist."
            (interactive)
@@ -1997,10 +2052,13 @@ BODY defaults to a single newline."
            (org-back-to-heading t)
            (while (> (org-outline-level) 1)
              (org-up-heading-safe))
-           (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
            (let ((template (expand-file-name "daily-checklist.txt" my:d:org-gtd)))
-             (when (file-readable-p template)
-               (my:org-ensure-daily-heading "Daily checklist" template)))
+             (save-excursion
+               (goto-char (my:org-ensure-daily-heading
+                           "Daily checklist" (and (file-readable-p template) template)))
+               (my:org-ensure-daily-tasks (format-time-string "%Y-%m-%d %a")
+                                          (my:org-daily-template-tasks template))))
+           (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
            (org-end-of-subtree t t)
            (unless (eobp)
              (forward-line -1)
@@ -2028,11 +2086,17 @@ BODY defaults to a single newline."
          (org-roam-db-autosync-mode 1)
 
          (defun my:org-roam-todo-entry-p ()
-           "Return non-nil if current buffer has any todo entry."
-           (org-element-map (org-element-parse-buffer 'headline) 'headline
-             (lambda (headline)
-               (eq (org-element-property :todo-type headline) 'todo))
-             nil t))
+           "Return non-nil for open tasks or scheduled entries in a daily note."
+           (let ((daily (and buffer-file-name
+                             (file-in-directory-p
+                              buffer-file-name
+                              (expand-file-name my:org-roam-dailies-directory my:d:org-roam)))))
+             (org-element-map (org-element-parse-buffer 'headline) 'headline
+               (lambda (headline)
+                 (or (eq (org-element-property :todo-type headline) 'todo)
+                     (and daily (org-element-property :scheduled headline)
+                          (null (org-element-property :todo-type headline)))))
+               nil t)))
 
          (defun my:org-roam-update-task-tag ()
            "Update `my:roam-task-tag' in the current buffer."
