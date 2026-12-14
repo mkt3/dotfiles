@@ -1871,6 +1871,43 @@ BODY defaults to a single newline."
            :if-new (file+head ,path ,(concat my:org-roam-capture-header (or body "\n")))
            :immediate-finish t :unnarrowed t))
 
+       (defun my:org-roam-create-project-directories ()
+         "Create supporting directories beside the captured project note."
+         (let ((root (file-name-directory (buffer-file-name (buffer-base-buffer)))))
+           (dolist (name '("meetings" "assets" "tmp"))
+             (make-directory (expand-file-name name root) t))))
+
+       (defun my:org-project-journal-today (&optional entry)
+         "Visit today's project journal.  With prefix ENTRY, append a work heading."
+         (interactive "P")
+         (unless (and (derived-mode-p 'org-mode) buffer-file-name
+                      (string-match-p "\\`project/[^/]+/main\\.org\\'"
+                                      (file-relative-name buffer-file-name my:d:org-roam)))
+           (user-error "Open a project main.org first"))
+         (widen)
+         (goto-char (point-min))
+         (unless (re-search-forward "^\\* Journal[ \t]*$" nil t)
+           (goto-char (point-max))
+           (unless (bolp) (insert "\n"))
+           (insert "* Journal\n")
+           (forward-line -1))
+         (let ((end (save-excursion (org-end-of-subtree t t)))
+               (date (format-time-string "%Y-%m-%d")))
+           (unless (re-search-forward
+                    (concat "^\\*\\* \\[" date "\\(?: [^]]+\\)?\\][ \t]*$") end t)
+             (goto-char end)
+             (unless (bolp) (insert "\n"))
+             (insert (format-time-string "** [%Y-%m-%d %a]\n"))
+             (forward-line -1)))
+         (beginning-of-line)
+         (org-fold-show-context 'tree)
+         (org-fold-show-subtree)
+         (when entry
+           (org-end-of-subtree t t)
+           (unless (bolp) (insert "\n"))
+           (insert "*** ")
+           (save-excursion (insert "\n"))))
+
        (use-package org-roam
          :ensure t
          :if (file-directory-p my:d:org-roam)
@@ -1882,6 +1919,7 @@ BODY defaults to a single newline."
                 ("C-c n r" . org-roam-ref-add)
                 ("C-c n l" . org-roam-buffer-toggle)
                 ("C-c n c" . citar-insert-citation)
+                ("C-c n J" . my:org-project-journal-today)
                 ("C-c n j" . my:org-roam-dailies-capture-today)
                 ("C-c n d" . org-roam-dailies-goto-date)
                 ("C-c n e" . org-roam-extract-subtree)
@@ -1936,8 +1974,10 @@ BODY defaults to a single newline."
           (list
            (my:org-roam-capture-template "i" "idea" "idea/${slug}.org" "#+hugo_draft: true\n\n")
            (my:org-roam-capture-template "n" "note" "note/${slug}.org" "#+hugo_draft: true\n\n")
-           (my:org-roam-capture-template "j" "project" "project/${slug}/main.org"
-                                         "\n* External links\n\n* Tasks\n\n* Work log\n")
+           (append (my:org-roam-capture-template
+                    "j" "project" "project/${slug}/main.org"
+                    "\n* Overview\n\n* Links\n\n* Tasks\n\n* Journal\n")
+                   (list :before-finalize #'my:org-roam-create-project-directories))
            (my:org-roam-capture-template "b" "book" "reference/book/${slug}.org"
                                          "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
            (my:org-roam-capture-template "w" "web" "reference/web/${slug}.org")
