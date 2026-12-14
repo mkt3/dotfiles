@@ -1,4 +1,4 @@
-{ pkgs, username, ... }:
+{ lib, pkgs, username, ... }:
 let
   wgVpn = pkgs.replaceVarsWith {
     src = ./wg_vpn.py;
@@ -8,6 +8,7 @@ let
     replacements = {
       python = "${pkgs.python3}/bin/python3";
       wgBin = "${pkgs.wireguard-tools}/bin";
+      sketchybar = lib.getExe pkgs.sketchybar;
     };
   };
   command = "${wgVpn}/bin/wg-vpn";

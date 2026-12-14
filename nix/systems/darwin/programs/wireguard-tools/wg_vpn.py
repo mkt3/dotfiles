@@ -140,7 +140,7 @@ def run(args):
             # Notify the caller's bar after the privileged operation releases its lock.
             try:
                 subprocess.run(
-                    ["sketchybar", "--trigger", "vpn_changed"],
+                    ["@sketchybar@", "--trigger", "vpn_changed"],
                     stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=2,
                 )
             except (OSError, subprocess.TimeoutExpired):
