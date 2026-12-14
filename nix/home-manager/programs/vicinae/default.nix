@@ -4,7 +4,6 @@
   lib,
   pkgs,
   isDarwin,
-  dotfilesPaths,
   ...
 }:
 let
@@ -38,6 +37,7 @@ let
     };
 
     providers = {
+      scripts.preferences.customDirs = [ "${wireguardScripts}/bin" ];
       "browser-extension".enabled = false;
       files.enabled = false;
       "raycast-compat".enabled = false;
@@ -59,10 +59,50 @@ let
       };
     };
   };
+  wireguardScripts = pkgs.writeShellScriptBin "toggle-wireguard.sh" (''
+    # @vicinae.schemaVersion 1
+    # @vicinae.title Toggle WireGuard
+    # @vicinae.mode silent
+
+    set -euo pipefail
+  '' + (if isDarwin then toggleDarwin else toggleLinux));
+  toggleDarwin = ''
+    wg=/run/current-system/sw/bin/wg-vpn
+    profile=$("$wg" list)
+    if [[ -z "$profile" || "$profile" == *$'\n'* ]]; then
+      echo "Expected exactly one registered wg-vpn profile."
+      exit 1
+    fi
+    interfaces=$("$wg" interfaces)
+    while IFS=$'\t' read -r iface name extra; do
+      if [[ "$name" == "$profile" && -z "$extra" ]]; then
+        exec "$wg" down "$profile"
+      fi
+    done <<< "$interfaces"
+    if [[ -n "$interfaces" ]]; then
+      echo "Cannot identify the active WireGuard profile."
+      exit 1
+    fi
+    exec "$wg" up "$profile"
+  '';
+  toggleLinux = ''
+    nmcli=${pkgs.networkmanager}/bin/nmcli
+    uuid=$("$nmcli" -t -f UUID,TYPE connection show |
+      ${pkgs.gawk}/bin/awk -F: '$2 == "wireguard" { print $1 }')
+    if [[ -z "$uuid" || "$uuid" == *$'\n'* ]]; then
+      echo "Expected exactly one WireGuard profile in NetworkManager."
+      exit 1
+    fi
+    active=$("$nmcli" -g UUID connection show --active)
+    if ${pkgs.gnugrep}/bin/grep -Fxq "$uuid" <<< "$active"; then
+      "$nmcli" connection down uuid "$uuid"
+    else
+      "$nmcli" connection up uuid "$uuid"
+    fi
+  '';
   platformSettings =
     if isDarwin then {
       providers.clipboard.entrypoints.history.shortcut = "control+Y";
-      providers.scripts.preferences.customDirs = [ "${dotfilesPaths.personalConfigDir}/wireguard" ];
     } else {
       theme.dark.icon_theme = config.gtk.iconTheme.name or "Nordzy-dark";
     };
