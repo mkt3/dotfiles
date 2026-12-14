@@ -1936,7 +1936,7 @@ BODY defaults to a single newline."
           (list
            (my:org-roam-capture-template "i" "idea" "idea/${slug}.org" "#+hugo_draft: true\n\n")
            (my:org-roam-capture-template "n" "note" "note/${slug}.org" "#+hugo_draft: true\n\n")
-           (my:org-roam-capture-template "j" "project" "project/${slug}.org"
+           (my:org-roam-capture-template "j" "project" "project/${slug}/main.org"
                                          "\n* External links\n\n* Tasks\n\n* Work log\n")
            (my:org-roam-capture-template "b" "book" "reference/book/${slug}.org"
                                          "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
