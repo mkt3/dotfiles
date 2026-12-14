@@ -125,6 +125,7 @@ common = [
 type = "basic"
 common = [
   { name = "git", method = "nix-hm", kind = "module" },
+  { name = "worktrunk", method = "nix-hm", kind = "module" },
   { name = "prek", method = "nix-hm", kind = "module" },
   { name = "gitleaks", method = "nix-hm", kind = "package" },
 ]
