@@ -1306,7 +1306,9 @@ The default tab name uses the buffer name."
            magit-insert-unpulled-from-pushremote
            magit-insert-unpulled-from-upstream))
         :bind (("C-x g" . magit-status)
-               ("C-x M-g" . magit-dispatch)))
+               ("C-x M-g" . magit-dispatch))
+        :config
+        (remove-hook 'magit-status-headers-hook #'magit-insert-tags-header))
 
       (use-package diff-hl
         :ensure t
