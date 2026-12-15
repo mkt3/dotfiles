@@ -1877,12 +1877,33 @@ BODY defaults to a single newline."
            (dolist (name '("meetings" "assets" "tmp"))
              (make-directory (expand-file-name name root) t))))
 
+       (defun my:org-project-name (file)
+         "Return the project directory name for a project main.org FILE."
+         (when-let* ((path (and file (file-relative-name file my:d:org-roam)))
+                     ((string-match "\\`project/\\([^/]+\\)/main\\.org\\'" path)))
+           (match-string 1 path)))
+
+       (defun my:org-roam-node-find (&optional other-window)
+         "Find a node, reusing a dedicated tab for each project main.org."
+         (interactive "P")
+         (require 'org-roam)
+         (let* ((node (org-roam-node-read))
+                (file (org-roam-node-file node))
+                (project (my:org-project-name file)))
+           (cond
+            (project
+             (tab-bar-switch-to-tab (concat "Org: " project))
+             (when-let* ((buffer (find-buffer-visiting file))
+                         (window (get-buffer-window buffer)))
+               (select-window window))
+             (org-roam-node-visit node))
+            (file (org-roam-node-visit node other-window))
+            (t (org-roam-capture- :node node :props '(:finalize find-file))))))
+
        (defun my:org-project-journal-today (&optional entry)
          "Visit today's project journal.  With prefix ENTRY, append a work heading."
          (interactive "P")
-         (unless (and (derived-mode-p 'org-mode) buffer-file-name
-                      (string-match-p "\\`project/[^/]+/main\\.org\\'"
-                                      (file-relative-name buffer-file-name my:d:org-roam)))
+         (unless (and (derived-mode-p 'org-mode) (my:org-project-name buffer-file-name))
            (user-error "Open a project main.org first"))
          (widen)
          (goto-char (point-min))
@@ -1912,7 +1933,7 @@ BODY defaults to a single newline."
          :ensure t
          :if (file-directory-p my:d:org-roam)
          :bind (("C-c n a" . org-roam-alias-add)
-                ("C-c n f" . org-roam-node-find)
+                ("C-c n f" . my:org-roam-node-find)
                 ("C-c n i" . org-roam-node-insert)
                 ("C-c n o" . org-id-get-create)
                 ("C-c n t" . org-roam-tag-add)
