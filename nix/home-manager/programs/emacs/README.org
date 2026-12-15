@@ -1976,7 +1976,7 @@ BODY defaults to a single newline."
            (my:org-roam-capture-template "n" "note" "note/${slug}.org" "#+hugo_draft: true\n\n")
            (append (my:org-roam-capture-template
                     "j" "project" "project/${slug}/main.org"
-                    "\n* Overview\n\n* Links\n\n* Tasks\n\n* Journal\n")
+                    "#+category: ${slug}\n\n* Overview\n\n* Links\n\n* Tasks\n\n* Journal\n")
                    (list :before-finalize #'my:org-roam-create-project-directories))
            (my:org-roam-capture-template "b" "book" "reference/book/${slug}.org"
                                          "\n* Location\n\n\n* Links\n  - \n\n* Review\n\n* Facts\n\n* Interpretations\n\n* Actions\n")
