@@ -56,7 +56,7 @@ install_nix() (
     installer="$(mktemp)"
     trap 'rm -f "$installer"' EXIT
 
-    curl -sSfL -o "$installer" https://artifacts.nixos.org/nix-installer
+    curl -sSfL -o "$installer" https://channels.nixos.org/nix-latest/nix-installer
     sh "$installer" install --enable-flakes
 )
 
