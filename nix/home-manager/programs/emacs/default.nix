@@ -22,7 +22,23 @@ let
     alwaysTangle = true;
     # Home Manager installs the generated configuration below.
     defaultInitFile = false;
-    override = _final: prev: {
+    override = final: prev: {
+      lean4-mode = final.melpaBuild {
+        pname = "lean4-mode";
+        version = "1.1.2";
+        src = pkgs.fetchFromGitHub {
+          owner = "leanprover-community";
+          repo = "lean4-mode";
+          rev = "32daa3e56120e6bfc88fcdfa297c4af04b3c08b0";
+          hash = "sha256-Zn2f98bm9tykyg/T0TfP+KbiI+OVCT636anJ2+zkCuA=";
+        };
+        files = ''("*.el" "data")'';
+        packageRequires = with final; [
+          dash
+          magit-section
+          lsp-mode
+        ];
+      };
       ox-hugo = prev.ox-hugo.overrideAttrs (old: {
         patches = (old.patches or [ ]) ++ [ ./patches/ox-hugo-tangle-filepath.patch ];
       });

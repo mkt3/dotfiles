@@ -1364,6 +1364,19 @@ The default tab name uses the buffer name."
         (with-eval-after-load 'eglot
           (setf (alist-get 'nix-mode eglot-server-programs) '("nixd"))))
     #+end_src
+*** Lean 4
+    Elan follows the project's =lean-toolchain=. For standalone files, run
+    =elan default leanprover/lean4:stable= once. Use =C-c C-i= to show goals.
+    #+begin_src emacs-lisp
+      (use-package lean4-mode
+        :ensure t
+        :mode ("\\.lean\\'" . lean4-mode)
+        :config
+        ;; Run before lean4-mode's default LSP hook.
+        (add-hook 'lean4-mode-hook
+                  (lambda () (setq-local lsp-diagnostics-provider :flymake))
+                  -10))
+    #+end_src
 *** C
     #+begin_src emacs-lisp
       (use-package cc-mode

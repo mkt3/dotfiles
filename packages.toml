@@ -313,6 +313,11 @@ common = [{ name = "nixd", method = "nix-hm", kind = "package" }]
 type = "dev"
 common = [{ name = "nixfmt", method = "nix-hm", kind = "package" }]
 
+## for Lean 4
+[elan]
+type = "dev"
+common = [{ name = "elan", method = "nix-hm", kind = "package" }]
+
 ## for python
 [python]
 type = "dev"
