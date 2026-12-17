@@ -2156,11 +2156,11 @@ BODY defaults to a single newline."
            (while (> (org-outline-level) 1)
              (org-up-heading-safe))
            (let ((template (expand-file-name "daily-checklist.txt" my:d:org-gtd)))
-             (save-excursion
-               (goto-char (my:org-ensure-daily-heading
-                           "Daily checklist" (and (file-readable-p template) template)))
-               (my:org-ensure-daily-tasks (format-time-string "%Y-%m-%d %a")
-                                          (my:org-daily-template-tasks template))))
+             (when (file-readable-p template)
+               (save-excursion
+                 (goto-char (my:org-ensure-daily-heading "Daily checklist" template))
+                 (my:org-ensure-daily-tasks (format-time-string "%Y-%m-%d %a")
+                                            (my:org-daily-template-tasks template)))))
            (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
            (org-end-of-subtree t t)
            (unless (eobp)
