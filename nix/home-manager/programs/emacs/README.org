@@ -1697,6 +1697,33 @@ The default tab name uses the buffer name."
      #+end_src
 **** Org GTD
      #+begin_src emacs-lisp
+       (defun my:org-reset-weekly-review ()
+         "Refresh the Weekly review checklist when Org repeats the task."
+         (when (and buffer-file-name (file-equal-p buffer-file-name my:f:org-gtd))
+           (org-with-wide-buffer
+             (org-back-to-heading t)
+             (when (equal (org-get-heading t t t t) "Weekly review")
+               (let* ((template (expand-file-name "weekly-checklist.txt" my:d:org-gtd))
+                      (items (when (file-readable-p template)
+                               (with-temp-buffer
+                                 (insert-file-contents template)
+                                 (split-string (buffer-string) "\n" t))))
+                      (end (save-excursion (org-entry-end-position)))
+                      (box "^   - \\[[ Xx-]\\] "))
+                 (when (and items (seq-every-p (lambda (s) (string-prefix-p "- [ ] " s)) items))
+                   (if (re-search-forward "^   # Weekly checklist$" end t)
+                       (forward-line 1)
+                     (org-end-of-meta-data)
+                     (insert "\n   # Weekly checklist\n\n")
+                     (forward-line -1))
+                   (let ((start (point)))
+                     (while (looking-at box) (forward-line 1))
+                     (delete-region start (point))
+                     (dolist (item items) (insert "   " item "\n")))))))))
+
+       (add-hook 'org-todo-repeat-hook #'my:org-reset-weekly-review)
+
+
        (use-package org-agenda
          :defer 5
          :if (file-directory-p my:d:org-gtd)
