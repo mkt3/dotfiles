@@ -36,10 +36,10 @@
   };
   kanata = {
     pname = "kanata";
-    version = "1.13.0-prerelease-1";
+    version = "1.13.0";
     src = fetchurl {
-      url = "https://github.com/jtroo/kanata/releases/download/v1.13.0-prerelease-1/macos-binaries-arm64.zip";
-      sha256 = "sha256-97SKTpV9ASfJswbVc+NXWfu+R6Rumuz3HVRmYxqIWDg=";
+      url = "https://github.com/jtroo/kanata/releases/download/v1.13.0/macos-binaries-arm64.zip";
+      sha256 = "sha256-i780TAVwjS310+sG2aA3WLkuVrl6/rJMNiLaiHADlAc=";
     };
   };
   kanata-driverkit = {
