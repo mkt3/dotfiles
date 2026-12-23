@@ -67,7 +67,8 @@ in
   );
 
   home.activation = lib.optionalAttrs disableLocalAgent {
-    stopGpgAgent = lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
+    # sd-switch would restart active units after loading their masks.
+    stopGpgAgent = lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" "importGpgKeys" ] ''
       if [ -x /usr/bin/systemctl ] && /usr/bin/systemctl --user show-environment >/dev/null 2>&1; then
         for unit in ${lib.escapeShellArgs gpgAgentUnits}; do
           if /usr/bin/systemctl --user is-active --quiet "$unit"; then
