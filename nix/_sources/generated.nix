@@ -19,16 +19,16 @@
   };
   immurok = {
     pname = "immurok";
-    version = "v0.9.5-beta";
+    version = "v0.9.6";
     src = fetchFromGitHub {
       owner = "immurok";
       repo = "app-linux-rs";
-      rev = "v0.9.5-beta";
+      rev = "v0.9.6";
       fetchSubmodules = false;
-      sha256 = "sha256-buFmAEOkUQ8gOHOJwMRnmAAgNamNCX3imtAZwvYiHqs=";
+      sha256 = "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=";
     };
     cargoLock."Cargo.lock" = {
-      lockFile = ./. + "/sha256-buFmAEOkUQ8gOHOJwMRnmAAgNamNCX3imtAZwvYiHqs=/Cargo.lock";
+      lockFile = ./. + "/sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=/Cargo.lock";
       outputHashes = {
         
       };

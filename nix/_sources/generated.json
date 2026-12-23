@@ -23,7 +23,7 @@
     "immurok": {
         "cargoLock": {
             "Cargo.lock": [
-                "sha256-buFmAEOkUQ8gOHOJwMRnmAAgNamNCX3imtAZwvYiHqs=/Cargo.lock",
+                "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=/Cargo.lock",
                 {}
             ]
         },
@@ -39,12 +39,12 @@
             "name": null,
             "owner": "immurok",
             "repo": "app-linux-rs",
-            "rev": "v0.9.5-beta",
-            "sha256": "sha256-buFmAEOkUQ8gOHOJwMRnmAAgNamNCX3imtAZwvYiHqs=",
+            "rev": "v0.9.6",
+            "sha256": "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.9.5-beta"
+        "version": "v0.9.6"
     },
     "kanata": {
         "cargoLock": null,
