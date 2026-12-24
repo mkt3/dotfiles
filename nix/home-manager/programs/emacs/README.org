@@ -1758,9 +1758,17 @@ The default tab name uses the buffer name."
          (defun my:copy-calendar ()
            "Start the calendar copy script unless it is already running."
            (when (file-readable-p my:copy-calendar-script)
-             (my:start-process-unless-running
-              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script my:d:org-gtd)
-             (set-process-query-on-exit-flag my:copy-calendar-process nil)))
+             (when-let* ((process (my:start-process-unless-running
+                                   'my:copy-calendar-process "copy-calendar" "bash"
+                                   my:copy-calendar-script my:d:org-gtd)))
+               (set-process-query-on-exit-flag process nil)
+               (set-process-sentinel
+                process
+                (lambda (proc _event)
+                  (when (and (eq (process-status proc) 'exit)
+                             (zerop (process-exit-status proc))
+                             (fboundp 'my:gcal-check))
+                    (my:gcal-check)))))))
 
          (defun my:org-files-in-directories (directories)
            "Return distinct .org and .org.gpg files found recursively in DIRECTORIES."
@@ -1845,7 +1853,7 @@ The default tab name uses the buffer name."
                      (executable-find "gdrive")
                      (file-readable-p (expand-file-name "org-calendar/Personal.id" (xdg-config-home)))
                      (file-readable-p (expand-file-name "org-calendar/Home.id" (xdg-config-home))))
-            (run-at-time 0 (* 5 60) #'my:copy-calendar)))
+            (run-at-time 0 (* 10 60) #'my:copy-calendar)))
          :custom
          (org-agenda-window-setup 'other-tab)
          (org-agenda-span 'day)
@@ -2271,8 +2279,9 @@ BODY defaults to a single newline."
              (my:schedule-one-shot-timer
               'my:appt-refresh-timer #'run-at-time 1 #'my:appt-refresh)))
 
-         (my:replace-timer 'my:gcal-timer
-                           (run-at-time 60 60 #'my:gcal-check))
+         (let ((interval (if (eq system-type 'gnu/linux) (* 5 60) 60)))
+           (my:replace-timer 'my:gcal-timer
+                             (run-at-time interval interval #'my:gcal-check)))
          (add-hook 'after-save-hook #'my:appt-after-save)
          (my:schedule-one-shot-timer 'my:appt-refresh-timer #'run-at-time 2 #'my:appt-refresh)
          (my:replace-timer 'my:appt-midnight-timer

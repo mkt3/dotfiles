@@ -1,5 +1,13 @@
 // Enable the advanced Calendar service (v3). Keep the existing getEvents trigger.
 function getEvents() {
+  exportEvents_(false);
+}
+
+function previewEvents() {
+  exportEvents_(true);
+}
+
+function exportEvents_(preview) {
   const props = PropertiesService.getScriptProperties();
   const work = props.getProperty("WORK_FOLDER_ID");
   const home = props.getProperty("HOME_FOLDER_ID");
@@ -7,11 +15,16 @@ function getEvents() {
   if (!!work === !!home) throw new Error("Set exactly one of WORK_FOLDER_ID and HOME_FOLDER_ID");
   if (home && (!family || family === "primary"))
     throw new Error("Set FAMILY_CALENDAR_ID to the shared calendar ID");
+  if (home && Calendar.Calendars.get("primary").id === Calendar.Calendars.get(family).id)
+    throw new Error("FAMILY_CALENDAR_ID must differ from the primary calendar");
   const sources = work
     ? [{name: "Work", calendar: "primary", excluded: ["自宅", "オフィス"]}]
     : [{name: "Personal", calendar: "primary"}, {name: "Home", calendar: family}];
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(1000)) return;
+  if (!lock.tryLock(1000)) {
+    if (preview) throw new Error("Export in progress. Retry preview later.");
+    return;
+  }
   try {
     const zone = Session.getScriptTimeZone();
     const now = new Date();
@@ -23,7 +36,7 @@ function getEvents() {
       fields: "nextPageToken,items(id,status,summary,updated,start,end,htmlLink)"
     };
     const folder = DriveApp.getFolderById(work || home);
-    const exports = sources.map(source => {
+    const outputs = sources.map(source => {
       const events = [];
       const params = {...options};
       do {
@@ -31,23 +44,29 @@ function getEvents() {
         events.push(...(page.items || []));
         params.pageToken = page.nextPageToken;
       } while (params.pageToken);
-      return [source.name + ".org", renderCalendar(events, zone, source)];
+      const content = renderCalendar(events, zone, source);
+      const name = source.name + ".org";
+      const files = folder.getFilesByName(name);
+      const file = files.hasNext() ? files.next() : null;
+      if (files.hasNext()) throw new Error("Multiple files named " + name);
+      const changed = !file || file.getBlob().getDataAsString() !== content;
+      return {name, content, file, changed};
     });
-    for (const [name, content] of exports) saveCalendar(folder, name, content);
+    for (const {name, content, file, changed} of outputs) {
+      if (preview) {
+        const count = (content.match(/^\* /gm) || []).length;
+        const cancelled = (content.match(/^#\+GCAL_CANCELLED: /gm) || []).length;
+        const action = !file ? "create" : changed ? "update" : "unchanged";
+        console.log(`${name}: events=${count}, cancelled=${cancelled}, ${action}`);
+      } else if (!file) {
+        folder.createFile(name, content, MimeType.PLAIN_TEXT);
+      } else if (changed) {
+        file.setContent(content);
+      }
+    }
   } finally {
     lock.releaseLock();
   }
-}
-
-function saveCalendar(folder, name, content) {
-  const files = folder.getFilesByName(name);
-  if (!files.hasNext()) {
-    folder.createFile(name, content, MimeType.PLAIN_TEXT);
-    return;
-  }
-  const file = files.next();
-  if (files.hasNext()) throw new Error("Multiple files named " + name);
-  if (file.getBlob().getDataAsString() !== content) file.setContent(content);
 }
 
 function renderCalendar(events, zone, source) {

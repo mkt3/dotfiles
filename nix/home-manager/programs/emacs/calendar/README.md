@@ -29,8 +29,9 @@ Drive と Nextcloud の共有範囲を確認し、実際の ID、予定ファイ
 2. 「プロジェクトの設定」でタイムゾーンを端末と合わせる。日本時間なら `Asia/Tokyo` を選ぶ。
 3. 同じ画面の「スクリプト プロパティ」に、下表から対象環境の行だけを追加する。
 4. エディタの「サービス」の「＋」から Google Calendar API（v3、識別子 `Calendar`）を追加する。標準の Google Cloud プロジェクトを関連付けている場合は、[高度なサービスの設定](https://developers.google.com/apps-script/guides/services/advanced)に従って Cloud 側でも API を有効にする。
-5. [Code.gs](Code.gs) を貼り付けて保存し、`getEvents` を手動実行する。要求された権限を確認して承認し、Drive の出力ファイルを確認する。
-6. 「トリガーを追加」で実行する関数に `getEvents` を指定し、時間主導型の分ベースのタイマーを設定する。実行間隔は例えば5分おきにする。
+5. [Code.gs](Code.gs) を貼り付けて保存し、`previewEvents` を手動実行する。要求された権限を確認して承認する。Drive には書き込まず、実行ログに各ファイルの予定数、キャンセル数、処理予定（`create`、`update`、`unchanged`）を表示する。
+6. 自宅用では `Personal.org` と `Home.org` の両方が表示されることを確認する。旧ジョブが稼働中なら、旧同期フォルダの外に非共有のテスト用フォルダを作り、`HOME_FOLDER_ID` に指定する。`getEvents` を手動実行して出力内容を確認する。
+7. 旧ジョブと同じファイルを更新しないことを確認してから、「トリガーを追加」で実行する関数に `getEvents` を指定し、時間主導型の分ベースのタイマーを設定する。自宅用は30分おきにする。
 
 | 環境 | プロパティ | 値 |
 | --- | --- | --- |
@@ -58,8 +59,10 @@ printf '%s\n' 'Home.orgのファイルID' > "$config/Home.id"
 bash ~/.config/emacs/calendar/download.sh ~/Nextcloud/orgnotes/gtd
 ```
 
-GUI 版の Emacs を再起動すると、[download.sh](download.sh) が起動時と5分ごとに2ファイルを取得する。
+GUI 版の Emacs を再起動すると、[download.sh](download.sh) が起動時と10分ごとに2ファイルを取得する。
 両方の取得と形式の確認が済んでから、内容が変わったファイルを置き換える。
+取得に成功すると Emacs がすぐに変更を確認し、変更があれば再読み込みする。
+ローカルの変更は NixOS では5分ごと、macOS では1分ごとにも確認する。
 出力ファイルを Drive 上で削除して作り直した場合は、対応するファイル ID を更新する。
 
 ## Emacs で動作を確認する
