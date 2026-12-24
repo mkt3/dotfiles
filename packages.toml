@@ -618,6 +618,11 @@ common = [{ name = "nodejs", method = "nix-hm", kind = "module" }]
 type = "dev"
 common = [{ name = "agent-notify", method = "nix-hm", kind = "module" }]
 
+## cad
+[solidcraft]
+type = "gui"
+darwin = [{ name = "solidcraft", method = "cask", kind = "package" }]
+
 ## font
 [font]
 type = "gui"
