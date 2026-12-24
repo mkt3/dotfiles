@@ -195,6 +195,7 @@ in
       ${elispDefconst "my:d:paper-notes-papers" dotfilesPaths.paperNotesPapersDir}
     '';
     "emacs/early-init.el".source = ./early-init.el;
+    "emacs/calendar/download.sh" = lib.mkIf isLinux { source = ./calendar/download.sh; };
     "emacs/org-calendar-sync.el".source = ./org-calendar-sync.el;
     "emacs/init.el".source = ./init.el;
     "emacs/templates".source = ./templates;

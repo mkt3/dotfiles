@@ -1752,14 +1752,14 @@ The default tab name uses the buffer name."
          (defvar my:copy-calendar-process nil
            "Process used to copy calendar data.")
          (defvar my:copy-calendar-script
-           (expand-file-name "calendar/copy_calendar.sh" my:d:personal-config)
+           (expand-file-name "calendar/download.sh" user-emacs-directory)
            "Script used to copy calendar data.")
 
          (defun my:copy-calendar ()
            "Start the calendar copy script unless it is already running."
            (when (file-readable-p my:copy-calendar-script)
              (my:start-process-unless-running
-              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script)
+              'my:copy-calendar-process "copy-calendar" "bash" my:copy-calendar-script my:d:org-gtd)
              (set-process-query-on-exit-flag my:copy-calendar-process nil)))
 
          (defun my:org-files-in-directories (directories)
@@ -1842,7 +1842,9 @@ The default tab name uses the buffer name."
           'my:copy-calendar-timer
           (when (and (eq system-type 'gnu/linux)
                      (display-graphic-p)
-                     (executable-find "gdrive"))
+                     (executable-find "gdrive")
+                     (file-readable-p (expand-file-name "org-calendar/Personal.id" (xdg-config-home)))
+                     (file-readable-p (expand-file-name "org-calendar/Home.id" (xdg-config-home))))
             (run-at-time 0 (* 5 60) #'my:copy-calendar)))
          :custom
          (org-agenda-window-setup 'other-tab)
@@ -1972,6 +1974,9 @@ BODY defaults to a single newline."
            (save-excursion (insert "\n"))))
 
        (load (expand-file-name "org-calendar-sync.el" user-emacs-directory) nil t)
+       (setq my:gcal-names (if (eq system-type 'darwin)
+                               '("Work.org")
+                             '("Personal.org" "Home.org")))
        (use-package org-roam
          :ensure t
          :if (file-directory-p my:d:org-roam)
@@ -2225,7 +2230,7 @@ BODY defaults to a single newline."
            "Update the value of `org-agenda-files' and `my:refile-targets'."
            (let ((task-files (my:org-roam-get-task-files)))
              (setq org-agenda-files
-                   (delete-dups (append (list my:d:org-gtd) my:gcal-files task-files)))
+                   (delete-dups (append (my:gcal-agenda-files) my:gcal-files task-files)))
              (let ((projects (expand-file-name "project" my:d:org-roam)))
                (setq my:refile-targets
                      (delete-dups
@@ -2234,21 +2239,23 @@ BODY defaults to a single newline."
                                 (file-expand-wildcards (expand-file-name "*/main.org" projects)))))))
              (setq org-refile-targets '((my:refile-targets :maxlevel . 1))))))
 
-       (when (and (eq system-type 'darwin) (display-graphic-p))
-         (require 'appt)
+       (when (display-graphic-p)
          (setq org-agenda-skip-function-global #'my:gcal-skip-source)
          (defvar my:appt-refresh-timer nil)
          (defvar my:appt-midnight-timer nil)
 
          (defun my:appt-refresh ()
-           "Rebuild today's appointments from the current Org and Roam files."
+           "Refresh calendar notes and rebuild macOS appointment notifications."
            (condition-case err
                (my:gcal-poll)
              (error (message "Calendar import: %s" (error-message-string err))))
-           (my:org-agenda-prepare-org-roam #'org-agenda-to-appt t))
+           (if (eq system-type 'darwin)
+               (my:org-agenda-prepare-org-roam #'org-agenda-to-appt t)
+             (require 'org-roam)
+             (my:org-agenda-update-files)))
 
          (defun my:gcal-refresh ()
-           "Rescan Work.org and saved notes, then refresh appointment notifications."
+           "Rescan calendar exports and saved notes, then refresh the agenda sources."
            (interactive)
            (setq my:gcal-last-sync nil)
            (my:appt-refresh))
@@ -2264,6 +2271,15 @@ BODY defaults to a single newline."
              (my:schedule-one-shot-timer
               'my:appt-refresh-timer #'run-at-time 1 #'my:appt-refresh)))
 
+         (my:replace-timer 'my:gcal-timer
+                           (run-at-time 60 60 #'my:gcal-check))
+         (add-hook 'after-save-hook #'my:appt-after-save)
+         (my:schedule-one-shot-timer 'my:appt-refresh-timer #'run-at-time 2 #'my:appt-refresh)
+         (my:replace-timer 'my:appt-midnight-timer
+                           (run-at-time "00:00" 86400 #'my:appt-refresh)))
+
+       (when (and (eq system-type 'darwin) (display-graphic-p))
+         (require 'appt)
          (defun my:appt-popup (minutes _time messages)
            "Group simultaneous reminders on one panel per screen."
            (let (lines)
@@ -2303,13 +2319,7 @@ BODY defaults to a single newline."
                appt-display-format 'window
                appt-disp-window-function #'my:appt-popup
                appt-delete-window-function #'ignore)
-         (my:replace-timer 'my:gcal-timer
-                           (run-at-time 60 60 #'my:gcal-check))
-         (appt-activate 1)
-         (add-hook 'after-save-hook #'my:appt-after-save)
-         (my:schedule-one-shot-timer 'my:appt-refresh-timer #'run-at-time 2 #'my:appt-refresh)
-         (my:replace-timer 'my:appt-midnight-timer
-                           (run-at-time "00:00" 86400 #'my:appt-refresh)))
+         (appt-activate 1))
 
        (use-package org-roam-ui
          :ensure t

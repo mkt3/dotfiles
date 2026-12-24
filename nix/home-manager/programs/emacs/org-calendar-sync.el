@@ -1,4 +1,4 @@
-;;; org-calendar-sync.el --- Import Work.org into Org notes -*- lexical-binding: t; -*-
+;;; org-calendar-sync.el --- Import calendar exports into Org notes -*- lexical-binding: t; -*-
 (require 'org)
 (require 'org-agenda)
 (require 'subr-x)
@@ -11,12 +11,24 @@
 (defvar my:gcal-running nil)
 (defvar my:gcal-timer nil)
 
-(defun my:gcal-source () (expand-file-name "Work.org" my:d:org-gtd))
+(defvar my:gcal-names '("Work.org")
+  "Calendar exports selected by the host configuration.")
+
+(defun my:gcal-sources ()
+  (mapcar (lambda (name) (expand-file-name name my:d:org-gtd)) my:gcal-names))
+
+(defun my:gcal-agenda-files ()
+  "Keep normal GTD files but omit calendars belonging to other hosts."
+  (when (file-directory-p my:d:org-gtd)
+    (let ((excluded (seq-difference '("Work.org" "Personal.org" "Home.org") my:gcal-names)))
+      (cl-loop for file in (directory-files my:d:org-gtd t org-agenda-file-regexp)
+               unless (or (file-directory-p file) (member (file-name-nondirectory file) excluded))
+               collect file))))
 
 (defun my:gcal-skip-source ()
   "Skip imported duplicates and overdue meetings, leaving child tasks visible."
   (when (and my:gcal-ids buffer-file-name
-             (or (and (equal buffer-file-name (my:gcal-source))
+             (or (and (member buffer-file-name (my:gcal-sources))
                       (gethash (org-entry-get nil "GCAL_ID") my:gcal-ids))
                  (and (member buffer-file-name my:gcal-files)
                       (not (org-get-todo-state))
@@ -214,10 +226,22 @@
      (atomic-change-group (funcall fn))
      (when (buffer-modified-p) (save-buffer)))))
 
+(defun my:gcal-read-sources ()
+  "Combine the selected exports before updating any note."
+  (let ((events (make-hash-table :test 'equal)) order found)
+    (dolist (path (my:gcal-sources))
+      (when-let* ((data (and (file-readable-p path) (my:gcal-read path))))
+        (setq found t)
+        (maphash (lambda (id event)
+                   (when (gethash id events) (error "Duplicate calendar ID across exports"))
+                   (puthash id event events))
+                 (car data))
+        (setq order (append order (cdr data)))))
+    (and found (cons events order))))
+
 (defun my:gcal-sync (&optional day)
   (let* ((day (or day (format-time-string "%Y-%m-%d")))
-         (source (my:gcal-source))
-         (data (and (file-readable-p source) (my:gcal-read source)))
+         (data (my:gcal-read-sources))
          (my:gcal-running t)
          (daily (expand-file-name (concat "daily_notes/" (substring day 0 7) ".org") my:d:org-roam))
          (updates (make-hash-table :test 'equal)) additions)
@@ -246,19 +270,22 @@
         (when additions (my:gcal-index))))))
 
 (defun my:gcal-signature ()
-  (let ((attrs (file-attributes (my:gcal-source))))
-    (and attrs (list (format-time-string "%Y-%m-%d")
-                     (file-attribute-modification-time attrs)
-                     (file-attribute-size attrs)))))
+  (cons (format-time-string "%Y-%m-%d")
+        (mapcar (lambda (path)
+                  (when-let* ((attrs (file-attributes path)))
+                    (list path (file-attribute-modification-time attrs)
+                          (file-attribute-size attrs))))
+                (my:gcal-sources))))
 
 (defun my:gcal-poll ()
   (let ((signature (my:gcal-signature)))
-    (when (and signature (not (equal signature my:gcal-last-sync)))
-      (when-let* ((buf (find-buffer-visiting (my:gcal-source))))
-        (with-current-buffer buf
-          (when (buffer-modified-p) (user-error "Unsaved Work.org"))
-          (unless (verify-visited-file-modtime buf)
-            (revert-buffer t t t))))
+    (unless (equal signature my:gcal-last-sync)
+      (dolist (path (my:gcal-sources))
+        (when-let* ((buf (and (file-readable-p path) (find-buffer-visiting path))))
+          (with-current-buffer buf
+            (when (buffer-modified-p) (user-error "Unsaved calendar export %s" path))
+            (unless (verify-visited-file-modtime buf)
+              (revert-buffer t t t)))))
       (my:gcal-sync (car signature))
       (setq my:gcal-last-sync signature))))
 
