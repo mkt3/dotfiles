@@ -1,38 +1,30 @@
 import AppKit
 
-private func reviewMinuteDue(at now: Date, calendar: Calendar, lastReviewMinute: Date?) -> Date? {
-    guard calendar.component(.minute, from: now) == 59,
-          let minute = calendar.dateInterval(of: .minute, for: now)?.start,
-          lastReviewMinute != minute else { return nil }
-    return minute
-}
-
 final class Reminder: NSObject {
     private enum Prompt: Equatable {
+        case appointment(String)
         case missingTask
-        case review(String)
 
         func labels(snoozeMinutes: Int) -> (message: String, buttonTitle: String) {
             switch self {
+            case .appointment(let message):
+                return (message, "閉じる")
             case .missingTask:
                 return ("作業タスクが未設定です", "\(snoozeMinutes)分間閉じる")
-            case .review(let task):
-                return ("作業タスクを変更しますか？\n\(task)", "閉じる")
             }
         }
     }
 
     private let snoozeMinutes = 5
-    private let taskFile: URL
+    private let taskFile: URL?
     private var windows: [NSPanel] = []
     private var showAfter: Date?
     private var visiblePrompt: Prompt?
-    private var lastReviewMinute: Date?
     private var directoryWatcher: DispatchSourceFileSystemObject?
     private var fileWatcher: DispatchSourceFileSystemObject?
     private var timer: Timer?
 
-    init(taskFile: URL) {
+    init(taskFile: URL?) {
         self.taskFile = taskFile
     }
 
@@ -47,7 +39,7 @@ final class Reminder: NSObject {
         return source
     }
 
-    private func watchTaskFile() {
+    private func watchTaskFile(_ taskFile: URL) {
         if directoryWatcher == nil {
             let directory = taskFile.deletingLastPathComponent()
             directoryWatcher = watch(directory, events: [.write, .rename, .delete, .revoke]) { [weak self] in
@@ -66,7 +58,8 @@ final class Reminder: NSObject {
     }
 
     func refresh() {
-        watchTaskFile()
+        guard let taskFile else { return }
+        watchTaskFile(taskFile)
         let now = Date()
         let task: String
         do {
@@ -85,15 +78,8 @@ final class Reminder: NSObject {
         }
 
         showAfter = nil
-        if let minute = reviewMinuteDue(at: now, calendar: .current, lastReviewMinute: lastReviewMinute) {
-            lastReviewMinute = minute
-            show(.review(task))
-        } else if visiblePrompt != .review(task) {
-            hide()
-        }
-        let nextReview = Calendar.current.nextDate(after: now, matching: DateComponents(minute: 59, second: 0),
-                                                   matchingPolicy: .nextTime)
-        scheduleRefresh(at: nextReview, now: now)
+        hide()
+        scheduleRefresh(at: nil, now: now)
     }
 
     private func scheduleRefresh(at deadline: Date?, now: Date) {
@@ -112,7 +98,6 @@ final class Reminder: NSObject {
     }
 
     private func refreshMissingTask(at now: Date) {
-        if case .review = visiblePrompt { hide() }
         // Allow a minute to choose the next task after clocking out.
         guard let deadline = showAfter else {
             showAfter = now.addingTimeInterval(60)
@@ -120,6 +105,10 @@ final class Reminder: NSObject {
         }
         guard now >= deadline, visiblePrompt == nil else { return }
         show(.missingTask)
+    }
+
+    func showAppointment(_ message: String) {
+        show(.appointment(message))
     }
 
     private func show(_ prompt: Prompt) {
@@ -133,6 +122,7 @@ final class Reminder: NSObject {
     }
 
     @objc func dismiss() {
+        if case .appointment = visiblePrompt { NSApp.terminate(nil); return }
         if visiblePrompt == .missingTask {
             showAfter = Date().addingTimeInterval(TimeInterval(snoozeMinutes * 60))
         }
@@ -187,20 +177,27 @@ final class Reminder: NSObject {
 }
 
 guard CommandLine.arguments.count == 2 else {
-    fputs("Usage: org-task-reminder TASK_FILE\n", stderr)
+    fputs("Usage: org-task-reminder TASK_FILE | --appointment\n", stderr)
     exit(2)
 }
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let reminder = Reminder(taskFile: URL(fileURLWithPath: CommandLine.arguments[1]))
+let argument = CommandLine.arguments[1]
+let reminder = Reminder(taskFile: argument == "--appointment" ? nil : URL(fileURLWithPath: argument))
 NotificationCenter.default.addObserver(reminder, selector: #selector(Reminder.screensChanged),
                                        name: NSApplication.didChangeScreenParametersNotification, object: nil)
-NSWorkspace.shared.notificationCenter.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
+if argument == "--appointment" {
+    let data = FileHandle.standardInput.readDataToEndOfFile()
+    guard !data.isEmpty else { exit(2) }
+    reminder.showAppointment(String(decoding: data, as: UTF8.self))
+} else {
+    NSWorkspace.shared.notificationCenter.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
                                                   name: NSWorkspace.didWakeNotification, object: nil)
-for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
-    NotificationCenter.default.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
-                                           name: name, object: nil)
+    for name in [Notification.Name.NSSystemClockDidChange, .NSSystemTimeZoneDidChange] {
+        NotificationCenter.default.addObserver(reminder, selector: #selector(Reminder.timeChanged(_:)),
+                                               name: name, object: nil)
+    }
+    reminder.refresh()
 }
-reminder.refresh()
 app.run()

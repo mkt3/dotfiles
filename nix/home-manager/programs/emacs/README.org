@@ -1971,6 +1971,7 @@ BODY defaults to a single newline."
            (insert "*** ")
            (save-excursion (insert "\n"))))
 
+       (load (expand-file-name "org-calendar-sync.el" user-emacs-directory) nil t)
        (use-package org-roam
          :ensure t
          :if (file-directory-p my:d:org-roam)
@@ -2083,8 +2084,7 @@ BODY defaults to a single newline."
            "Ensure the current daily entry has a Clock summary table for DATE."
            (save-excursion
              (goto-char (my:org-ensure-daily-heading "Clock summary"))
-             (while (save-excursion (org-get-previous-sibling))
-               (org-move-subtree-up 1))
+
              (unless (re-search-forward
                       (format "^[ \t]*#\\+BEGIN: clocktable .*:block %s\\(?:[ \t]\\|$\\)"
                               (regexp-quote date))
@@ -2108,45 +2108,31 @@ BODY defaults to a single newline."
                  (nreverse tasks)))))
 
          (defun my:org-ensure-daily-tasks (date tasks)
-           "Create timed TASKS for DATE as siblings of the current daily checklist."
-           (end-of-line)
-           (let ((after "Daily checklist"))
-             (dolist (task tasks)
-               (pcase-let ((`(,time ,title) task)
-                           (state "TODO"))
-                 (save-excursion
-                   (when (re-search-forward
-                          (concat "^[ \t]*- \\[\\([ Xx]\\)\\] " "[0-9][0-9]:[0-9][0-9]" " "
-                                  (regexp-quote title) "[ \t]*$")
-                          (org-entry-end-position) t)
-                     (unless (string= (match-string 1) " ") (setq state "DONE"))
-                     (delete-region (line-beginning-position)
-                                    (progn (forward-line 1) (point)))))
-                 (save-excursion
-                   ;; Lift tasks created by the former checklist layout with their notes.
-                   (when-let* ((child (save-restriction
-                                        (org-narrow-to-subtree)
-                                        (org-find-exact-headline-in-buffer title nil t))))
-                     (goto-char child)
-                     (when (= (org-outline-level) 3)
-                       (while (save-excursion (org-get-next-sibling))
-                         (org-move-subtree-down 1))
-                       (org-promote-subtree))))
-                 (save-excursion
-                   (org-up-heading-safe)
-                   (let ((anchor (my:org-ensure-daily-heading after)))
-                     (goto-char (my:org-ensure-daily-heading title nil (concat date " " time) state))
-                     (org-back-to-heading t)
-                     (unless (org-get-todo-state)
-                       (org-todo state))
-                     (let ((move (if (<= (point) anchor)
-                                     #'org-move-subtree-down
-                                   #'org-move-subtree-up)))
-                       (while (not (save-excursion
-                                     (and (org-get-previous-sibling)
-                                          (equal after (org-get-heading t t t t)))))
-                         (funcall move 1)))))
-                 (setq after title)))))
+           "Create timed checklist entries only if no matching personal task exists."
+           (dolist (task tasks)
+             (pcase-let ((`(,time ,title) task)
+                         (state "TODO"))
+               (save-excursion
+                 (end-of-line)
+                 (when (re-search-forward
+                        (concat "^[ \t]*- \\[\\([ Xx]\\)\\] [0-9:]+ " (regexp-quote title) "[ \t]*$")
+                        (org-entry-end-position) t)
+                   (unless (string= (match-string 1) " ") (setq state "DONE"))
+                   (delete-region (line-beginning-position) (progn (forward-line) (point)))))
+               (save-excursion
+                 (org-up-heading-safe)
+                 (save-restriction
+                   (org-narrow-to-subtree)
+                   (unless (save-excursion
+                             (catch 'found
+                               (while (re-search-forward "^\\*\\*\\*? " nil t)
+                                 (when (and (equal title (org-get-heading t t t t))
+                                            (not (org-entry-get nil "GCAL_ID")))
+                                   (throw 'found t)))))
+                     (goto-char (my:daily-child "Tasks"))
+                     (org-end-of-subtree t t)
+                     (unless (bolp) (insert "\n"))
+                     (insert "*** " state " " title "\n    SCHEDULED: <" date " " time ">\n")))))))
 
          (defun my:org-roam-dailies-capture-today ()
            "Visit today's journal and initialize its clocktable and checklist."
@@ -2158,10 +2144,11 @@ BODY defaults to a single newline."
            (let ((template (expand-file-name "daily-checklist.txt" my:d:org-gtd)))
              (when (file-readable-p template)
                (save-excursion
-                 (goto-char (my:org-ensure-daily-heading "Daily checklist" template))
+                 (goto-char (my:org-ensure-daily-heading "Daily checklist" template nil "TODO"))
                  (my:org-ensure-daily-tasks (format-time-string "%Y-%m-%d %a")
                                             (my:org-daily-template-tasks template)))))
            (my:org-ensure-daily-clocktable (format-time-string "%Y-%m-%d"))
+           (my:daily-layout)
            (org-end-of-subtree t t)
            (unless (eobp)
              (forward-line -1)
@@ -2237,9 +2224,92 @@ BODY defaults to a single newline."
          (defun my:org-agenda-update-files (&rest _)
            "Update the value of `org-agenda-files' and `my:refile-targets'."
            (let ((task-files (my:org-roam-get-task-files)))
-             (setq org-agenda-files (cons my:d:org-gtd task-files))
-             (setq my:refile-targets (cons my:f:org-gtd task-files))
+             (setq org-agenda-files
+                   (delete-dups (append (list my:d:org-gtd) my:gcal-files task-files)))
+             (let ((projects (expand-file-name "project" my:d:org-roam)))
+               (setq my:refile-targets
+                     (delete-dups
+                      (append (list my:f:org-gtd) task-files
+                              (when (file-directory-p projects)
+                                (file-expand-wildcards (expand-file-name "*/main.org" projects)))))))
              (setq org-refile-targets '((my:refile-targets :maxlevel . 1))))))
+
+       (when (and (eq system-type 'darwin) (display-graphic-p))
+         (require 'appt)
+         (setq org-agenda-skip-function-global #'my:gcal-skip-source)
+         (defvar my:appt-refresh-timer nil)
+         (defvar my:appt-midnight-timer nil)
+
+         (defun my:appt-refresh ()
+           "Rebuild today's appointments from the current Org and Roam files."
+           (condition-case err
+               (my:gcal-poll)
+             (error (message "Calendar import: %s" (error-message-string err))))
+           (my:org-agenda-prepare-org-roam #'org-agenda-to-appt t))
+
+         (defun my:gcal-refresh ()
+           "Rescan Work.org and saved notes, then refresh appointment notifications."
+           (interactive)
+           (setq my:gcal-last-sync nil)
+           (my:appt-refresh))
+
+         (defun my:gcal-check ()
+           (when (and (not my:gcal-running)
+                      (not (equal my:gcal-last-sync (my:gcal-signature))))
+             (my:appt-refresh)))
+
+         (defun my:appt-after-save ()
+           (when (and (derived-mode-p 'org-mode) (not my:gcal-running))
+             (setq my:gcal-last-sync nil)
+             (my:schedule-one-shot-timer
+              'my:appt-refresh-timer #'run-at-time 1 #'my:appt-refresh)))
+
+         (defun my:appt-popup (minutes _time messages)
+           "Group simultaneous reminders on one panel per screen."
+           (let (lines)
+             (cl-mapc
+              (lambda (minute message)
+                (when (member minute '("1" "0"))
+                  (push (format "%s  %s" (if (equal minute "0") "開始" "1分前") message)
+                        lines)))
+              (ensure-list minutes) (ensure-list messages))
+             (when lines
+               (my:show-reminder (string-join (nreverse lines) "\n")))))
+
+         (defun my:show-reminder (text)
+           (let ((process (make-process
+                           :name "org-appointment" :noquery t
+                           :command '("org-task-reminder" "--appointment")
+                           :connection-type 'pipe :coding 'utf-8-unix)))
+             (process-send-string process text)
+             (process-send-eof process)))
+
+         (defun my:clock-review ()
+           (when (org-clocking-p)
+             (when-let* ((text (my:clock-review-message (current-time) org-clock-marker)))
+               (my:show-reminder text))))
+
+         (let ((next (decode-time)))
+           (when (>= (decoded-time-minute next) 5)
+             (cl-incf (decoded-time-hour next)))
+           (setf (decoded-time-minute next) 5 (decoded-time-second next) 0)
+           (my:replace-timer 'my:clock-review-timer
+                             (run-at-time (encode-time next) 3600 #'my:clock-review)))
+
+         ;; Check every minute so overlapping warning periods keep their own times.
+         (setq appt-message-warning-time 1
+               appt-display-interval 1
+               appt-audible nil
+               appt-display-format 'window
+               appt-disp-window-function #'my:appt-popup
+               appt-delete-window-function #'ignore)
+         (my:replace-timer 'my:gcal-timer
+                           (run-at-time 60 60 #'my:gcal-check))
+         (appt-activate 1)
+         (add-hook 'after-save-hook #'my:appt-after-save)
+         (my:schedule-one-shot-timer 'my:appt-refresh-timer #'run-at-time 2 #'my:appt-refresh)
+         (my:replace-timer 'my:appt-midnight-timer
+                           (run-at-time "00:00" 86400 #'my:appt-refresh)))
 
        (use-package org-roam-ui
          :ensure t

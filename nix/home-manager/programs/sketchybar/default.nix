@@ -76,6 +76,8 @@ in
     ];
   };
 
+  home.packages = [ taskReminder ];
+
   launchd.agents.org-task-reminder = {
     enable = true;
     config = {

@@ -195,6 +195,7 @@ in
       ${elispDefconst "my:d:paper-notes-papers" dotfilesPaths.paperNotesPapersDir}
     '';
     "emacs/early-init.el".source = ./early-init.el;
+    "emacs/org-calendar-sync.el".source = ./org-calendar-sync.el;
     "emacs/init.el".source = ./init.el;
     "emacs/templates".source = ./templates;
     "emacs/ddskk.d" = {
