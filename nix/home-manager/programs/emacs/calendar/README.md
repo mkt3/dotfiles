@@ -71,6 +71,6 @@ macOS でも初回は dotfiles のルートで `make apply` を実行し、GUI �
 各ファイルの先頭に `#+GCAL_VERSION: 1` があり、各予定に `GCAL_ID` と `GCAL_UPDATED` があることを確認する。
 
 `M-x my:gcal-refresh` でローカルのファイルを読み直せる。
-[同期処理](../org-calendar-sync.el) は当日開始の予定を `orgnotes/roam/daily_notes/YYYY-MM.org` の当日見出しにある `Tasks` に取り込む。
+[同期処理](../org-calendar-sync.el) は当日開始の予定を `orgnotes/roam/daily_notes/YYYY-MM.org` の当日見出しの直下に取り込む。
 手書きのメモは daily note や移動先の project に残す。
 Swift の最前面通知は macOS でのみ動作する。

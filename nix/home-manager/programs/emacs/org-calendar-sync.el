@@ -83,62 +83,67 @@
                   (cl-pushnew file files :test #'equal))))))))
     (setq my:gcal-files files my:gcal-ids ids)))
 
-(defun my:daily-child (title)
-  "Return the direct child named TITLE, creating it if needed."
-  (save-excursion
-    (let ((level (1+ (org-outline-level)))
-          (end (save-excursion (org-end-of-subtree t t))))
-      (forward-line)
-      (or (catch 'found
-            (while (re-search-forward org-heading-regexp end t)
-              (when (and (= level (org-outline-level))
-                         (equal title (org-get-heading t t t t)))
-                (throw 'found (line-beginning-position)))))
-          (progn
-            (goto-char end)
-            (unless (bolp) (insert "\n"))
-            (prog1 (point) (insert (make-string level ?*) " " title "\n")))))))
+(defun my:daily-refile-files ()
+  "Return existing monthly journals from this month onward."
+  (let ((dir (expand-file-name "daily_notes" my:d:org-roam)))
+    (when (file-directory-p dir)
+      (cl-loop for file in (directory-files dir t "\\`[0-9]\\{4\\}-[0-9][0-9]\\.org\\'")
+               unless (string< (file-name-base file) (format-time-string "%Y-%m"))
+               collect file))))
+
+(defun my:refile-target-p ()
+  "Restrict journal targets to existing headings dated today or later."
+  (save-match-data
+    (or (not (and buffer-file-name
+                  (file-in-directory-p buffer-file-name
+                                       (expand-file-name "daily_notes" my:d:org-roam))))
+        (and (looking-at "^\\* +\\([0-9]\\{4\\}-[0-9][0-9]-[0-9][0-9]\\)\\(?: +\\|$\\)")
+             (not (string< (match-string 1) (format-time-string "%Y-%m-%d")))))))
 
 (defun my:daily-sort-key ()
-  (let ((stamp (org-entry-get nil "SCHEDULED")))
-    (cond ((null stamp) "99:99")
+  (let ((stamp (org-entry-get nil "SCHEDULED"))
+        (title (org-get-heading t t t t)))
+    (cond ((equal title "Daily checklist") "")
+          ((equal title "Clock summary") "99:99")
+          ((null stamp) "98:00")
           ((string-match "[0-9][0-9]:[0-9][0-9]" stamp) (match-string 0 stamp))
           (t "00:00"))))
 
+(defun my:daily-flatten-tasks ()
+  "Remove the old empty Tasks wrapper without discarding notes or properties."
+  (goto-char (point-min))
+  (while (re-search-forward "^\\*\\* Tasks[ \t]*$" nil t)
+    (let ((start (line-beginning-position)))
+      (forward-line)
+      (skip-chars-forward " \t\n")
+      (when (or (eobp) (looking-at-p "^\\*+ "))
+        (let ((end (point)) children)
+          (goto-char start)
+          (save-restriction
+            (org-narrow-to-subtree)
+            (while (re-search-forward "^\\*\\*\\* " nil t)
+              (when (org-at-heading-p) (push (line-beginning-position) children))))
+          ;; Work backwards so promotion leaves earlier positions valid.
+          (dolist (child children)
+            (goto-char child)
+            (org-promote-subtree))
+          (delete-region start end)
+          (goto-char start))))))
+
 (defun my:daily-layout ()
-  "Collect timed entries under Tasks, keeping each subtree intact."
+  "Sort the direct children of a date, keeping their subtrees intact."
   (org-back-to-heading t)
   (save-excursion
     (save-restriction
       (org-narrow-to-subtree)
-      (goto-char (my:daily-child "Tasks"))
-      (while (save-excursion
-               (and (org-get-previous-sibling)
-                    (not (and (equal (org-get-heading t t t t) "Daily checklist")
-                              (not (org-get-previous-sibling))))))
-        (org-move-subtree-up 1))
-      ;; Move each old level-two task immediately below Tasks, then nest it.
-      (while (org-get-next-sibling)
-        (when (or (org-entry-get nil "GCAL_ID") (org-entry-get nil "SCHEDULED"))
-          (while (save-excursion (org-get-previous-sibling)
-                                 (not (equal (org-get-heading t t t t) "Tasks")))
-            (org-move-subtree-up 1))
-          (org-demote-subtree)
-          (org-up-heading-safe)))
+      (my:daily-flatten-tasks)
       (goto-char (point-min))
       (when (catch 'checklist
               (while (re-search-forward "^\\*\\* " nil t)
                 (when (equal (org-get-heading t t t t) "Daily checklist")
                   (throw 'checklist t))))
-        (unless (org-get-todo-state) (insert "TODO "))
-        (beginning-of-line)
-        (while (save-excursion (org-get-previous-sibling)) (org-move-subtree-up 1)))
+        (unless (org-get-todo-state) (insert "TODO ")))
       (goto-char (point-min))
-      (when (re-search-forward "^\\*\\* Clock summary[ \t]*$" nil t)
-        (beginning-of-line)
-        (while (save-excursion (org-get-next-sibling)) (org-move-subtree-down 1)))
-      (goto-char (point-min))
-      (goto-char (my:daily-child "Tasks"))
       (when (save-excursion
               (when (org-goto-first-child)
                 (let ((previous (my:daily-sort-key)))
@@ -160,12 +165,11 @@
       (forward-line -1))
     (beginning-of-line)
     (save-excursion
-      (goto-char (my:daily-child "Tasks"))
       (org-end-of-subtree t t)
       (unless (bolp) (insert "\n"))
       (dolist (entry entries)
         (pcase-let ((`(,id ,title ,updated ,stamp ,link) entry))
-          (insert "*** " title "\n    SCHEDULED: " stamp "\n    :PROPERTIES:\n    :GCAL_ID: " id
+          (insert "** " title "\n    SCHEDULED: " stamp "\n    :PROPERTIES:\n    :GCAL_ID: " id
                   "\n    :GCAL_UPDATED: " updated "\n    :GCAL_STAMP: " (substring stamp 1 -1) "\n")
           (when link (insert "    :GCAL_URL: " link "\n"))
           (insert "    :END:\n"))))

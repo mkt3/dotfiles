@@ -2138,14 +2138,13 @@ BODY defaults to a single newline."
                    (org-narrow-to-subtree)
                    (unless (save-excursion
                              (catch 'found
-                               (while (re-search-forward "^\\*\\*\\*? " nil t)
+                               (while (re-search-forward "^\\*\\* " nil t)
                                  (when (and (equal title (org-get-heading t t t t))
                                             (not (org-entry-get nil "GCAL_ID")))
                                    (throw 'found t)))))
-                     (goto-char (my:daily-child "Tasks"))
                      (org-end-of-subtree t t)
                      (unless (bolp) (insert "\n"))
-                     (insert "*** " state " " title "\n    SCHEDULED: <" date " " time ">\n")))))))
+                     (insert "** " state " " title "\n    SCHEDULED: <" date " " time ">\n")))))))
 
          (defun my:org-roam-dailies-capture-today ()
            "Visit today's journal and initialize its clocktable and checklist."
@@ -2154,6 +2153,10 @@ BODY defaults to a single newline."
            (org-back-to-heading t)
            (while (> (org-outline-level) 1)
              (org-up-heading-safe))
+           (save-excursion
+             (save-restriction
+               (org-narrow-to-subtree)
+               (my:daily-flatten-tasks)))
            (let ((template (expand-file-name "daily-checklist.txt" my:d:org-gtd)))
              (when (file-readable-p template)
                (save-excursion
@@ -2242,10 +2245,11 @@ BODY defaults to a single newline."
              (let ((projects (expand-file-name "project" my:d:org-roam)))
                (setq my:refile-targets
                      (delete-dups
-                      (append (list my:f:org-gtd) task-files
+                      (append (list my:f:org-gtd) (my:daily-refile-files) task-files
                               (when (file-directory-p projects)
                                 (file-expand-wildcards (expand-file-name "*/main.org" projects)))))))
-             (setq org-refile-targets '((my:refile-targets :maxlevel . 1))))))
+             (setq org-refile-target-verify-function #'my:refile-target-p
+                   org-refile-targets '((my:refile-targets :maxlevel . 1))))))
 
        (when (display-graphic-p)
          (setq org-agenda-skip-function-global #'my:gcal-skip-source)
