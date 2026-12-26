@@ -1,5 +1,4 @@
 .DS_Store
 *~
-!.gitkeep
 /results
 nix/nix.conf
