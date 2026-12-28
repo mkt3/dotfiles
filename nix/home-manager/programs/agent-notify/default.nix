@@ -1,6 +1,14 @@
-{ config, lib, ... }:
+{ lib, pkgs, ... }:
 let
-  notifyScript = ".local/bin/notify.sh";
+  notify = pkgs.writeShellApplication {
+    name = "agent-notify";
+    runtimeInputs = [
+      pkgs.hostname
+      pkgs.coreutils
+      pkgs.tmux
+    ];
+    text = builtins.readFile ./notify.sh;
+  };
 in
 {
   lib.agentNotify.messages = {
@@ -12,7 +20,7 @@ in
     type = "command";
     command =
       lib.escapeShellArgs [
-        "${config.home.homeDirectory}/${notifyScript}"
+        (lib.getExe notify)
         title
         message
       ]
@@ -20,8 +28,4 @@ in
     timeout = 5;
   };
 
-  home.file.${notifyScript} = {
-    source = ./notify.sh;
-    executable = true;
-  };
 }

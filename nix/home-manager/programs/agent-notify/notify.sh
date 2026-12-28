@@ -1,6 +1,4 @@
-#!/usr/bin/env sh
-set -eu
-
+#!/usr/bin/env bash
 title=${1:-Agent}
 if [ "$#" -gt 0 ]; then
   shift
@@ -41,7 +39,7 @@ build_osc() {
       printf '\033]1337;SetUserVar=agent_notify=%s\a' "$payload"
       ;;
     *)
-      printf 'notify.sh: unsupported AGENT_NOTIFY_TRANSPORT: %s\n' "$AGENT_NOTIFY_TRANSPORT" >&2
+      printf 'agent-notify: unsupported AGENT_NOTIFY_TRANSPORT: %s\n' "$AGENT_NOTIFY_TRANSPORT" >&2
       return 2
       ;;
   esac
