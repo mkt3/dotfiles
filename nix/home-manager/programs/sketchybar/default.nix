@@ -47,7 +47,19 @@ let
   taskReminder = import ../../../build-swift-binary.nix {
     inherit pkgs;
     name = "org-task-reminder";
-    src = ./task-reminder.swift;
+    # Embed the calendar so the launch agent works offline without Python.
+    src = pkgs.runCommand "task-reminder.swift" {
+      nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.holidays ])) ];
+    } ''
+      python - <<'PY' > "$out"
+      from pathlib import Path
+      import holidays
+
+      dates = holidays.JP(years=range(2020, 2100))
+      source = Path("${./task-reminder.swift}").read_text()
+      print(source.replace("@japanHolidays@", " ".join(map(str, sorted(dates)))))
+      PY
+    '';
   };
   configDirectory = pkgs.runCommandLocal "sketchybar-config" { } ''
     mkdir -p "$out/plugins"

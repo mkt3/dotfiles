@@ -1,5 +1,19 @@
 import AppKit
 
+private let japanHolidays = Set("@japanHolidays@".split(separator: " ").map(String.init))
+
+private let japanCalendar: Calendar = {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+    return calendar
+}()
+
+func isDayOff(_ date: Date) -> Bool {
+    let day = japanCalendar.dateComponents([.year, .month, .day, .weekday], from: date)
+    if day.weekday == 1 || day.weekday == 7 { return true }
+    return japanHolidays.contains(String(format: "%04d-%02d-%02d", day.year!, day.month!, day.day!))
+}
+
 final class Reminder: NSObject {
     private enum Prompt: Equatable {
         case appointment(String)
@@ -61,6 +75,12 @@ final class Reminder: NSObject {
         guard let taskFile else { return }
         watchTaskFile(taskFile)
         let now = Date()
+        if isDayOff(now) {
+            showAfter = nil
+            hide()
+            scheduleRefresh(at: nil, now: now)
+            return
+        }
         let task: String
         do {
             task = try String(contentsOf: taskFile, encoding: .utf8)
@@ -86,8 +106,9 @@ final class Reminder: NSObject {
         timer?.invalidate()
         // On first login Emacs may not have created its state directory yet.
         let retry = now.addingTimeInterval(5)
-        let next = directoryWatcher == nil ? min(deadline ?? retry, retry) : deadline
-        guard let next else { return }
+        let midnight = japanCalendar.dateInterval(of: .day, for: now)!.end
+        var next = min(deadline ?? midnight, midnight)
+        if directoryWatcher == nil && !isDayOff(now) { next = min(next, retry) }
         let timer = Timer(fire: next, interval: 0, repeats: false) { [weak self] _ in self?.refresh() }
         self.timer = timer
         RunLoop.main.add(timer, forMode: .common)
