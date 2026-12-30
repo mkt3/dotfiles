@@ -456,8 +456,6 @@ darwin = [
   { name = "immurok/tap/immurok", method = "cask", kind = "package" },
   { name = "immurok", method = "nix", kind = "module" },
 ]
-# The NixOS module enables immurok only on personal-dt.
-nixos = [{ name = "immurok", method = "nix", kind = "module" }]
 
 ## printer & scanner
 [printer]

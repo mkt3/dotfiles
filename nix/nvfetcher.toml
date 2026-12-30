@@ -2,11 +2,6 @@
 src.github = "koron/cmigemo"
 fetch.github = "koron/cmigemo"
 
-[immurok]
-src.github = "immurok/app-linux-rs"
-fetch.github = "immurok/app-linux-rs"
-cargo_lock = ["Cargo.lock"]
-
 # The default sorter ranks Kanata's prerelease tags below older stable releases.
 [kanata]
 src.github_tag = "jtroo/kanata"

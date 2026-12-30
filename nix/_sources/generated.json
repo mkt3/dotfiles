@@ -20,32 +20,6 @@
         },
         "version": "v1.8.0"
     },
-    "immurok": {
-        "cargoLock": {
-            "Cargo.lock": [
-                "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=/Cargo.lock",
-                {}
-            ]
-        },
-        "date": null,
-        "extract": null,
-        "name": "immurok",
-        "passthru": null,
-        "pinned": false,
-        "src": {
-            "deepClone": false,
-            "fetchSubmodules": false,
-            "leaveDotGit": false,
-            "name": null,
-            "owner": "immurok",
-            "repo": "app-linux-rs",
-            "rev": "v0.9.6",
-            "sha256": "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=",
-            "sparseCheckout": [],
-            "type": "github"
-        },
-        "version": "v0.9.6"
-    },
     "kanata": {
         "cargoLock": null,
         "date": null,

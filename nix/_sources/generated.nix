@@ -17,23 +17,6 @@
       sha256 = "sha256-mRSA8dX4Sr2ayljPGeI/9+NxZfTCNrGHEid3FCkZkXI=";
     };
   };
-  immurok = {
-    pname = "immurok";
-    version = "v0.9.6";
-    src = fetchFromGitHub {
-      owner = "immurok";
-      repo = "app-linux-rs";
-      rev = "v0.9.6";
-      fetchSubmodules = false;
-      sha256 = "sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=";
-    };
-    cargoLock."Cargo.lock" = {
-      lockFile = ./. + "/sha256-+C8mFJLsmQ2OWh3iOgJjfG0Kl2SMFdX0KST96+EdKfg=/Cargo.lock";
-      outputHashes = {
-        
-      };
-    };
-  };
   kanata = {
     pname = "kanata";
     version = "1.13.0";

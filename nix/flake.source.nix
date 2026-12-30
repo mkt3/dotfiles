@@ -121,7 +121,6 @@
       nixosConfigurations."${hostname}" = nixpkgs.lib.nixosSystem {
         inherit pkgs;
         specialArgs = specialArgs // {
-          useImmurok = hostProfile.useImmurok or false;
         };
         modules = [
           ./systems/common/host-users.nix

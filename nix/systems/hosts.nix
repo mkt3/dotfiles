@@ -13,6 +13,5 @@
       ./nixos/nvidia.nix
       ./nixos/defaultboot.nix
     ];
-    useImmurok = true;
   };
 }
