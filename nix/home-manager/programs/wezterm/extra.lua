@@ -91,7 +91,26 @@ end
 wezterm.on('user-var-changed', function(window, pane, name, value)
   if name == 'agent_notify' then
     notify(parse_agent_notification(value))
+  elseif name == 'tmux_state' or name == 'ssh_host' then
+    -- cli list exposes tab_title but not user variables.
+    local vars = pane:get_user_vars()
+    local host = vars.ssh_host or 'local'
+    local state = vars.tmux_state or ''
+    local tab = pane:tab()
+    if tab then
+      tab:set_title(state == '' and (vars.ssh_host or '') or
+        ('ghq:' .. host .. ':' .. pane:pane_id() .. ':' .. state))
+    end
   end
+end)
+
+wezterm.on('format-tab-title', function(tab)
+  local vars = tab.active_pane.user_vars
+  local state = vars.tmux_state or ''
+  local label = state:match('^%d+:repo:.*/([^/]+)$') or state:match('^%d+:other:(.+)$')
+  if state:match('^%d+:main$') then label = 'main' end
+  if label then return (vars.ssh_host or 'local') .. ':' .. label end
+  if vars.ssh_host then return vars.ssh_host end
 end)
 
 local keys = {

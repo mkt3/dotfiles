@@ -3,6 +3,7 @@
   pkgs,
   lib,
   tmuxMainSessionName,
+  dotfilesPaths,
   ...
 }:
 let
@@ -23,6 +24,7 @@ let
   tmuxSession = pkgs.writeShellApplication {
     name = "tmux-session";
     runtimeEnv.TMUX_MAIN_SESSION_NAME = tmuxMainSessionName;
+    runtimeEnv.GHQ_ROOT = dotfilesPaths.ghqRoot;
     runtimeInputs = [
       config.programs.tmux.package
       config.programs.fzf.package
@@ -85,6 +87,11 @@ in
       set -s extended-keys on
       set -g set-clipboard on
       set -g allow-passthrough on
+
+      # hook_client identifies the affected terminal even after detach or a switch from another client.
+      set-hook -g client-attached 'run-shell "${lib.getExe tmuxSession} --publish #{q:hook_client}"'
+      set-hook -g client-session-changed 'run-shell "${lib.getExe tmuxSession} --publish #{q:hook_client}"'
+      set-hook -g client-detached 'run-shell "${lib.getExe tmuxSession} --clear #{q:hook_client}"'
 
       bind r source-file ${config.xdg.configHome}/tmux/tmux.conf \; display "tmux.conf has been reloaded"
 

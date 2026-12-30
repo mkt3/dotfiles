@@ -11,6 +11,11 @@ let
   tmux = config.programs.tmux.package;
   tmuxCommand = if tmux == null then null else lib.getExe' tmux "tmux";
   notifySend = if isDarwin then null else lib.getExe' pkgs.libnotify "notify-send";
+  openRepo = pkgs.writeShellApplication {
+    name = "wezterm-ghq";
+    runtimeInputs = [ pkgs.jq ] ++ lib.optional (!isDarwin) pkgs.openssh;
+    text = builtins.readFile ./ghq.sh;
+  };
   sshPicker = pkgs.writeShellApplication {
     name = "wezterm-ssh-picker";
     runtimeEnv.SSH_EXTRA_CONFIG_FILE = config.lib.sshConfig.extraConfigFile;
@@ -48,7 +53,7 @@ let
   };
 in
 {
-  home.packages = lib.optionals (!isDarwin) [ pkgs.libnotify ];
+  home.packages = [ openRepo ] ++ lib.optionals (!isDarwin) [ pkgs.libnotify ];
 
   programs.wezterm = {
     enable = true;

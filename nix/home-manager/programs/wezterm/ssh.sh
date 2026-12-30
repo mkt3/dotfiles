@@ -9,5 +9,5 @@ if [[ -z "$ssh_host" ]]; then
   exit 0
 fi
 
-printf '\033]0;%s\033\134' "$ssh_host"
+printf '\033]1337;SetUserVar=ssh_host=%s\007' "$(printf %s "$ssh_host" | base64)"
 exec ssh -- "$ssh_host"
