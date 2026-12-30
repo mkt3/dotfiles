@@ -44,10 +44,10 @@
   };
   kanata-driverkit = {
     pname = "kanata-driverkit";
-    version = "9.1.0";
+    version = "10.0.0";
     src = fetchurl {
-      url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v9.1.0/Karabiner-DriverKit-VirtualHIDDevice-9.1.0.pkg";
-      sha256 = "sha256-CaZJuOn/lCrYyoFPiLX0T8TGuPdg3hCk/AkyYgk6NAk=";
+      url = "https://github.com/pqrs-org/Karabiner-DriverKit-VirtualHIDDevice/releases/download/v10.0.0/Karabiner-DriverKit-VirtualHIDDevice-10.0.0.pkg";
+      sha256 = "sha256-o7ToofmNk2FlvfK1pRmSo8i7QJdA1+ukmw4V+1XEO+w=";
     };
   };
 }
