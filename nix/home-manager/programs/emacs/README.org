@@ -1911,10 +1911,10 @@ The default tab name uses the buffer name."
          :hook (org-agenda-mode-hook . org-super-agenda-mode))
       #+end_src
 **** Org-roam
-     Add =#+repo: local/github.com/mkt3/dotfiles= or =#+repo: lab/github.com/owner/repo=
+     Add =#+repo: local:github.com/mkt3/dotfiles= or =#+repo: lab:github.com/owner/repo=
      to project/<slug>/main.org. C-c n R opens the repository, prompting if several
-     repo keywords are present. Alternatively, use =[[ghq:local/github.com/mkt3/dotfiles][dotfiles]]=
-     or =[[ghq:lab/github.com/owner/repo][lab]]= with an SSH alias.
+     repo keywords are present. Alternatively, use =[[ghq:local:github.com/mkt3/dotfiles][dotfiles]]=
+     or =[[ghq:lab:github.com/owner/repo][lab]]= with an SSH alias.
      Open with C-c C-o. Both machines need tmux-session on PATH.
 
      #+begin_src emacs-lisp
@@ -1939,11 +1939,10 @@ The default tab name uses the buffer name."
           :sentinel (apply-partially #'my:org-ghq-finished path host)))
 
        (defun my:org-open-ghq (path _arg)
-         "Open HOST/REPO in a WezTerm project tab."
-         (unless (string-match "\\`\\([A-Za-z0-9_][A-Za-z0-9_.-]*\\)/[A-Za-z0-9_][A-Za-z0-9_./-]*\\'" path)
-           (user-error "Expected ghq:HOST/ghq-relative-path"))
-         (let ((host (match-string 1 path)))
-           (my:org-run-ghq path (unless (equal host "local") host))))
+         "Open HOST:REPO in a WezTerm project tab."
+         (when (string-match "\\`\\([A-Za-z0-9_][A-Za-z0-9_.-]*\\):[A-Za-z0-9_][A-Za-z0-9_./-]*\\'" path)
+           (let ((host (match-string 1 path)))
+             (my:org-run-ghq path (unless (equal host "local") host)))))
 
        (with-eval-after-load 'org
          (org-link-set-parameters "ghq" :follow #'my:org-open-ghq))
@@ -1957,7 +1956,7 @@ The default tab name uses the buffer name."
                         (widen)
                         (remove "" (cdr (assoc "REPO" (org-collect-keywords '("REPO"))))))))
            (unless repos
-             (user-error "Add #+repo: HOST/ghq-relative-path"))
+             (user-error "Add #+repo: HOST:ghq-relative-path"))
            (my:org-open-ghq (if (cdr repos)
                                 (completing-read "Repository: " repos nil t)
                               (car repos))

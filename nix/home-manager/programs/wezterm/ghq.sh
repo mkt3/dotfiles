@@ -1,8 +1,7 @@
 # shellcheck shell=bash
 target=${1:-}
-if [[ ! $target =~ ^([a-zA-Z0-9_][a-zA-Z0-9_.-]*)/([a-zA-Z0-9_][a-zA-Z0-9_./-]*)$ ]]; then
-    echo "Expected HOST/ghq-relative-path" >&2
-    exit 2
+if [[ ! $target =~ ^([a-zA-Z0-9_][a-zA-Z0-9_.-]*):([a-zA-Z0-9_][a-zA-Z0-9_./-]*)$ ]]; then
+    exit 0
 fi
 host=${BASH_REMATCH[1]}
 repo=${BASH_REMATCH[2]}
