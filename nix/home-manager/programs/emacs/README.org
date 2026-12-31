@@ -1918,31 +1918,22 @@ The default tab name uses the buffer name."
      Open with C-c C-o. Both machines need tmux-session on PATH.
 
      #+begin_src emacs-lisp
-       (defun my:org-ghq-finished (path host proc _event)
-         "Ask before starting SSH if the first lookup could not focus an existing tab."
+       (defun my:org-ghq-finished (proc _event)
+         "Report errors from wezterm-ghq and discard its output buffer."
          (when (memq (process-status proc) '(exit signal))
-           (let ((status (process-exit-status proc))
-                 (output (with-current-buffer (process-buffer proc)
-                           (prog1 (string-trim (buffer-string)) (kill-buffer)))))
-             (cond
-              ((and host (eq (process-status proc) 'exit) (= status 77))
-               (when (yes-or-no-p (format "SSH to %s? " host))
-                 (my:org-run-ghq path nil)))
-              ((not (zerop status))
-               (message "wezterm-ghq failed (%d): %s" status output))))))
-
-       (defun my:org-run-ghq (path host)
-         "Open PATH, deferring SSH to HOST until confirmed."
-         (make-process
-          :name "wezterm-ghq" :buffer (generate-new-buffer " *wezterm-ghq*")
-          :command (append (list "wezterm-ghq" path) (when host '("--no-ssh")))
-          :sentinel (apply-partially #'my:org-ghq-finished path host)))
+           (with-current-buffer (process-buffer proc)
+             (unless (zerop (process-exit-status proc))
+               (message "wezterm-ghq failed (%d): %s" (process-exit-status proc)
+                        (string-trim (buffer-string))))
+             (kill-buffer))))
 
        (defun my:org-open-ghq (path _arg)
          "Open HOST:REPO in a WezTerm project tab."
-         (when (string-match "\\`\\([A-Za-z0-9_][A-Za-z0-9_.-]*\\):[A-Za-z0-9_][A-Za-z0-9_./-]*\\'" path)
-           (let ((host (match-string 1 path)))
-             (my:org-run-ghq path (unless (equal host "local") host)))))
+         (when (string-match-p "\\`[A-Za-z0-9_][A-Za-z0-9_.-]*:[A-Za-z0-9_][A-Za-z0-9_./-]*\\'" path)
+           (make-process
+            :name "wezterm-ghq" :buffer (generate-new-buffer " *wezterm-ghq*")
+            :command (list "wezterm-ghq" path)
+            :sentinel #'my:org-ghq-finished)))
 
        (with-eval-after-load 'org
          (org-link-set-parameters "ghq" :follow #'my:org-open-ghq))
